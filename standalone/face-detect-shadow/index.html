@@ -30,7 +30,9 @@
     text-shadow:0 0 3px #000; white-space:pre; pointer-events:none; }
   #tools { position:fixed; right:max(10px, env(safe-area-inset-right)); bottom:max(10px, env(safe-area-inset-bottom));
     display:flex; gap:8px; z-index:3; opacity:.5; }
-  #tools button { font-size:11px; padding:.5em .9em; letter-spacing:.05em; background:rgba(0,0,0,.35); }
+  #evtest { position:fixed; right:max(10px, env(safe-area-inset-right)); bottom:calc(max(10px, env(safe-area-inset-bottom)) + 40px);
+    display:flex; gap:8px; z-index:3; opacity:.6; }
+  #evtest button, #tools button { font-size:11px; padding:.5em .9em; letter-spacing:.05em; background:rgba(0,0,0,.35); }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -40,17 +42,20 @@
 
 <div id="start">
   <h1>顔検知の試作</h1>
-  <p>カメラにあなたの顔を映したまま、しばらく画面を見ていてください。音が出ます。<br>映像はこの端末の中だけで処理され、どこにも送られません。</p>
+  <p>カメラにあなたの顔を映したまま、しばらく画面を見ていてください。<br>映像はこの端末の中だけで処理され、どこにも送られません。</p>
   <button id="go">カメラを使って始める</button>
   <div id="msg" role="status"></div>
 </div>
 
 <div id="count" hidden></div>
 <div id="hud" hidden></div>
+<div id="evtest" hidden>
+  <button data-ev="shadow">影</button><button data-ev="spider">蜘蛛</button><button data-ev="blink">瞬き</button><button data-ev="cross">横切り</button>
+</div>
 <div id="tools" hidden>
   <button id="bDebug">検知を表示</button>
   <button id="bFlip">カメラ切替</button>
-  <button id="bSound">音を切る</button>
+  <button id="bSound">音を出す</button>
 </div>
 
 <script>
@@ -377,7 +382,7 @@ async function openCamera() {
 }
 
 // ---------- 音 ----------
-let ac = null, master = null, toneG = null, droneG = null, sas = null, noiseBuf = null, soundOn = true;
+let ac = null, master = null, toneG = null, droneG = null, sas = null, noiseBuf = null, soundOn = false;
 const DRONE = [0, 0, 0.008, 0.016, 0.03, 0.05];
 function initAudio() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -607,14 +612,17 @@ function vanish(nextWait) {
 function stepDirector(dtReal) {
   const dt = dtReal * (window.__speed || 1);
   const W = view.width, has = !!face;
-  const blinkEdge = has && face.blink && !dir.prevBlink; dir.prevBlink = has && face.blink;
+  const blinkEdge = has && face.blink && !dir.prevBlink; dir.prevBlink = has && face.blink; dir.blinkEdge = blinkEdge;
   const away = has && Math.abs(face.yaw) > 0.28;
   dir.lostT = has ? 0 : dir.lostT + dtReal;
   let ph = false;
 
   if (dir.mode === "quiet") {
     if (has) dir.t += dt;
-    if (has && dir.t > dir.wait) {
+    const ev = (has && dir.t > dir.wait) ? (dir.force || nextEvent()) : null;
+    if (ev) dir.force = null;
+    if (ev && ev !== "shadow") { dir.mode = "event"; dir.ev = ev; dir.t = 0; dir.started = false; }
+    else if (ev) {
       // 現れる側：画面の余白が広いほう。余白が同じくらいなら前回と逆
       const V = visRect(), rr = V.x1 - face.cx, rl = face.cx - V.x0;
       const room = rr - rl > V.w * .15 ? 1 : rl - rr > V.w * .15 ? -1 : 0;
@@ -624,6 +632,12 @@ function stepDirector(dtReal) {
       dir.omenBox = { x: A.x, y: A.y, s: A.hw * 1.25 };
       dir.mode = "omen"; dir.t = 0; dir.omenDur = rand(.5, .9); dir.omenWait = dir.cycles ? rand(4, 8) : rand(2.5, 4.5);
     }
+  } else if (dir.mode === "event") {             // 影以外の異変。始められる条件がそろうのを少し待つ
+    dir.t += dtReal;
+    if (!dir.started) {
+      const ok = dir.ev === "spider" ? spiderStart() : dir.ev === "cross" ? crossStart() : mbStart(performance.now() / 1000);
+      if (ok) dir.started = true; else if (dir.t > 12) endEvent(3, 6);
+    } else if (!(spider.on || cross.on || mb.on)) endEvent(10, 22);
   } else if (dir.mode === "omen") {              // 前触れ：誰もいないところに、一瞬だけ顔の枠が出る
     dir.t += dt;
     if (dir.t < dir.omenDur) { ph = true; phantom.x = dir.omenBox.x; phantom.y = dir.omenBox.y; phantom.s = dir.omenBox.s; }
@@ -644,7 +658,7 @@ function stepDirector(dtReal) {
       } else {
         dir.hold += dt;
         if (!dir.whispered && dir.hold > 2.5) { dir.whispered = true; if (sas) sas.say("near", { vol: 1.25, pan: screenPan(ghost.x) || 0.6 }); }
-        if ((blinkEdge && dir.hold > 6) || dir.hold > 16) { vanish(rand(25, 50)); return finishPhantom(false, dtReal); }
+        if ((blinkEdge && dir.hold > 6) || dir.hold > 16) { vanish(rand(12, 24)); return finishPhantom(false, dtReal); }
       }
       // 顔の枠が、ときどき影のほうにも付く
       if (dir.level >= 3) {
@@ -681,13 +695,154 @@ function stepGhost(dt, t) {
   ghost.tilt = lerp(ghost.tilt, want, ease(dt, 1.8));
 }
 
+// ================= 異変いろいろ =================
+const PX = i => [face.lm[i].x * view.width, face.lm[i].y * view.height];
+
+// ---- 蜘蛛：顔の上を這う。顔の点をたどるので、顔が動いても貼りついたまま ----
+// 道順（顔の点の番号）。額→眉間→鼻筋→頬→あご、耳→頬→鼻→頬→耳、あご→口の端→頬→目尻→こめかみ、など
+const SP_ROUTES = [[103, 9, 6, 280, 361], [332, 9, 6, 50, 132], [234, 50, 4, 280, 454], [454, 280, 4, 50, 234],
+  [152, 61, 205, 33, 21], [152, 291, 425, 263, 251], [10, 8, 133, 50, 172], [10, 8, 362, 280, 397]];
+const SP_LINGER = { 33: 1, 133: 1, 263: 1, 362: 1, 4: 1, 6: 1 };       // 目のきわと鼻では長く止まる
+const [spCv, spx] = mkCanvas(96, 96);
+const spider = { on: false, route: null, s: 0, run: false, tLeft: 0, x: 0, y: 0, ang: 0, gait: 0, twitch: 0, lostT: 0, u: 4 };
+function spNode(k) {                              // 0 と最後は顔の外（髪や首のほう）
+  const r = spider.route, n = r.length;
+  if (k <= 0 || k >= n + 1) { const p = PX(k <= 0 ? r[0] : r[n - 1]), cx = face.cx, cy = face.cy + face.h * 0.05;
+    return [p[0] + (p[0] - cx) * 0.55, p[1] + (p[1] - cy) * 0.55]; }
+  return PX(r[k - 1]);
+}
+function spPoint(s) { const k = Math.floor(s), f = s - k, a = spNode(k), b = spNode(k + 1), e = f * f * (3 - 2 * f); return [lerp(a[0], b[0], e), lerp(a[1], b[1], e)]; }
+function spiderStart() {
+  if (!face) return false;
+  spider.route = SP_ROUTES[Math.random() * SP_ROUTES.length | 0]; spider.s = 0; spider.run = true; spider.tLeft = rand(.4, .8);
+  spider.on = true; spider.lostT = 0; spider.twitch = 0;
+  const p = spPoint(0), q = spPoint(0.1); spider.x = p[0]; spider.y = p[1]; spider.ang = Math.atan2(q[1] - p[1], q[0] - p[0]);
+  return true;
+}
+function stepSpider(dt, blinkEdge) {
+  if (!spider.on) return;
+  if (!face) { spider.lostT += dt; if (spider.lostT > 1.2) spider.on = false; return; }
+  spider.lostT = 0;
+  const total = spider.route.length + 1;
+  if (spider.run) {                               // 走っては止まる
+    const k = Math.floor(spider.s), a = spNode(k), b = spNode(k + 1), len = Math.max(8, Math.hypot(b[0] - a[0], b[1] - a[1]));
+    spider.s += face.w * 1.5 * dt / len; spider.gait += dt * 60; spider.tLeft -= dt;
+    if (spider.s >= total) { spider.on = false; return; }
+    const crossed = Math.floor(spider.s) !== k;
+    if (crossed || spider.tLeft <= 0) {
+      if (crossed) spider.s = Math.floor(spider.s);
+      const node = spider.route[Math.floor(spider.s) - 1];
+      spider.run = false; spider.tLeft = (crossed && SP_LINGER[node]) ? rand(2.5, 5) : rand(.5, 2.2);
+    }
+  } else {                                        // 止まっている。まばたきをすると、その瞬間に動きだす
+    spider.tLeft -= dt; if (Math.random() < dt * 0.6) spider.twitch = 1;
+    if (spider.tLeft <= 0 || blinkEdge) { spider.run = true; spider.tLeft = rand(.25, .7); }
+  }
+  spider.twitch = Math.max(0, spider.twitch - dt * 6);
+  const s = Math.min(spider.s, total - 1e-3), p = spPoint(s), q = spPoint(Math.min(s + 0.05, total - 1e-3));
+  if (spider.run && Math.hypot(q[0] - p[0], q[1] - p[1]) > 0.5) { let d = Math.atan2(q[1] - p[1], q[0] - p[0]) - spider.ang; d = Math.atan2(Math.sin(d), Math.cos(d)); spider.ang += d * ease(dt, .07); }
+  spider.x = p[0]; spider.y = p[1]; spider.u = face.w * 0.03;
+}
+function drawSpider() {                           // 小さく描いて拡大する（輪郭をはっきりさせない）
+  const g = spx, U = 4; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 96, 96); g.translate(48, 48);
+  g.strokeStyle = g.fillStyle = "rgb(13,10,9)"; g.lineCap = "round";
+  for (let side = -1; side <= 1; side += 2) for (let i = 0; i < 4; i++) {
+    const ang = [0.6, 1.2, 1.9, 2.5][i], reach = [4.6, 4.0, 3.9, 4.9][i] * U;
+    const sw = spider.run ? Math.sin(spider.gait * 0.35 + ((i + (side > 0 ? 1 : 0)) % 2) * Math.PI) : 0;
+    const tw = (i === 0 && side > 0) ? spider.twitch * 0.6 : 0;
+    const bx = (0.9 - i * 0.45) * U, by = side * 0.6 * U;
+    const fx = bx + Math.cos(ang) * reach + (sw * 1.1 + tw) * U, fy = by + side * Math.sin(ang) * reach;
+    const kx = (bx + fx) / 2 + Math.cos(ang) * 0.9 * U, ky = (by + fy) / 2 + side * 1.2 * U;
+    g.lineWidth = 1.5; g.beginPath(); g.moveTo(bx, by); g.lineTo(kx, ky); g.stroke();
+    g.lineWidth = 1.0; g.beginPath(); g.moveTo(kx, ky); g.lineTo(fx, fy); g.stroke();
+  }
+  g.beginPath(); g.ellipse(-1.5 * U, 0, 1.7 * U, 1.3 * U, 0, 0, 6.3); g.fill();
+  g.beginPath(); g.ellipse(0.5 * U, 0, 1.05 * U, 0.9 * U, 0, 0, 6.3); g.fill();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  const total = spider.route.length + 1, fade = clamp(spider.s / 0.45, 0, 1) * clamp((total - spider.s) / 0.45, 0, 1), k = spider.u / U;
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.globalCompositeOperation = "source-over";
+  ctx.translate(spider.x + spider.u * 0.5, spider.y + spider.u * 0.7); ctx.rotate(spider.ang); ctx.scale(k * 1.08, k * 1.08);
+  ctx.globalAlpha = 0.22 * fade; ctx.drawImage(spCv, -48, -48);                       // 肌に落ちる影
+  ctx.restore(); ctx.save(); ctx.translate(spider.x, spider.y); ctx.rotate(spider.ang); ctx.scale(k, k);
+  ctx.globalAlpha = 0.86 * fade; ctx.drawImage(spCv, -48, -48); ctx.restore(); ctx.globalAlpha = 1;
+}
+
+// ---- 映像だけのまばたき：本人がまばたきした瞬間の「閉じた目」を覚えておき、目を開けているときに貼る ----
+const EYES = [[33, 133], [362, 263]];
+const eyeCap = EYES.map(() => mkCanvas(96, 64));
+const [featCv, fgx] = mkCanvas(96, 64);
+{ fgx.translate(48, 32); fgx.scale(1, 0.6); const rg = fgx.createRadialGradient(0, 0, 18, 0, 0, 46);
+  rg.addColorStop(0, "rgba(0,0,0,1)"); rg.addColorStop(1, "rgba(0,0,0,0)"); fgx.fillStyle = rg; fgx.fillRect(-48, -60, 96, 120); }
+const cap = { time: -99, yaw: 0, w: 1, score: 0 };
+const mb = { on: false, t: 0, dur: .18, count: 0 };
+function eyeGeom(e) { const a = PX(e[0]), b = PX(e[1]); return { cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2, d: Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ang: Math.atan2(b[1] - a[1], b[0] - a[0]) }; }
+function watchBlink(t) {                          // いちばん深く閉じたコマを取っておく
+  if (!face) return;
+  if (face.blinkS < 0.3) { cap.score = 0; return; }
+  if (face.blinkS < 0.7 || face.blinkS <= cap.score || mb.on) return;
+  cap.score = face.blinkS; cap.time = t; cap.yaw = face.yaw; cap.w = face.w;
+  EYES.forEach((e, i) => { const q = eyeGeom(e), g = eyeCap[i][1], s = 48 / q.d;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, 96, 64);
+    g.translate(48, 32); g.scale(s, s); g.rotate(-q.ang); g.translate(-q.cx, -q.cy); g.drawImage(cam, 0, 0, view.width, view.height);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "destination-in"; g.drawImage(featCv, 0, 0); });
+}
+const mbReady = t => face && face.blinkS < 0.25 && t - cap.time < 30 && Math.abs(face.yaw - cap.yaw) < 0.1 && Math.abs(face.w / cap.w - 1) < 0.15;
+function mbStart(t) {
+  if (!mbReady(t)) return false;
+  mb.on = true; mb.t = 0; mb.dur = mb.count === 0 ? 0.2 : (Math.random() < 0.5 ? rand(.16, .24) : rand(1.0, 1.8));   // 2回目からは、閉じたままのこともある
+  mb.count++; return true;
+}
+function drawMirrorBlink(dt, t) {                 // カメラ映像の直後に貼る（あとの色の処理が同じようにかかる）
+  if (!mb.on) return;
+  mb.t += dt; if (mb.t > mb.dur || !face || Math.abs(face.yaw - cap.yaw) > 0.16) { mb.on = false; return; }
+  const a = clamp(Math.min(mb.t, mb.dur - mb.t) / 0.06, 0, 1);
+  EYES.forEach((e, i) => { const q = eyeGeom(e), k = q.d / 48; ctx.save(); ctx.translate(q.cx, q.cy); ctx.rotate(q.ang); ctx.scale(k, k);
+    ctx.globalAlpha = a; ctx.drawImage(eyeCap[i][0], -48, -32); ctx.restore(); });
+  ctx.globalAlpha = 1;
+}
+
+// ---- 横切る影：人物の後ろを、何かがすばやく通りすぎる ----
+const cross = { on: false, t: 0, dur: .6, dirn: 1, y: 0, hw: 10 };
+function crossStart() {
+  if (!face || dir.level) return false;
+  const V = visRect(); cross.on = true; cross.t = 0; cross.dur = rand(.45, .7); cross.dirn = Math.random() < .5 ? 1 : -1;
+  cross.hw = Math.min(face.w * 0.8, V.w * 0.3); cross.y = clamp(face.cy - face.w * 0.3, V.y0 + cross.hw, V.y1 - cross.hw * 2);
+  return true;
+}
+function drawCross(dt) {
+  const gw = ghostCv.width, gh = ghostCv.height, V = visRect(), g = rctx;
+  cross.t += dt; if (cross.t > cross.dur) { cross.on = false; return 0; }
+  const f = cross.t / cross.dur, hw = cross.hw * GS, span = V.w + cross.hw * 5;
+  const x = (cross.dirn > 0 ? V.x0 - cross.hw * 2.5 + span * f : V.x1 + cross.hw * 2.5 - span * f) * GS, ny = cross.y * GS + hw * 0.5;
+  g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, gw, gh); g.imageSmoothingEnabled = true; g.globalAlpha = 0.26;
+  for (let k = 0; k < 7; k++) {                    // 進む向きに引きのばして、ぶれた像にする
+    const nx = x - cross.dirn * k * hw * 0.2;
+    g.drawImage(bodySpr, nx - 1.8 * hw, ny - BODY_TOP * hw, BODY_W * hw, (BODY_H + BODY_TOP) * hw);
+    g.drawImage(headSpr, nx - 1.0 * hw + cross.dirn * hw * 0.12, ny - 1.6 * hw, HEAD_W * hw, HEAD_H * hw);
+  }
+  g.globalAlpha = 1; g.globalCompositeOperation = "source-atop"; g.fillStyle = ghostCol; g.fillRect(0, 0, gw, gh); g.globalCompositeOperation = "source-over";
+  gctx.globalCompositeOperation = "source-over"; gctx.globalAlpha = 1; gctx.clearRect(0, 0, gw, gh); gctx.drawImage(rawCv, 0, 0);
+  if (maskReady && face) { gctx.globalCompositeOperation = "destination-out"; gctx.drawImage(maskCv, 0, 0, gw, gh); gctx.drawImage(maskCv, 0, 0, gw, gh); gctx.globalCompositeOperation = "source-over"; }
+  return 0.9;
+}
+
+// ---- 次に何を起こすか。ひととおり出てから、順番を混ぜなおす ----
+let bag = ["blink", "shadow", "spider", "cross"];  // 最初の一巡は 横切る影 → 蜘蛛 → 影 → まばたき
+function nextEvent() { if (!bag.length) bag = ["shadow", "spider", "blink", "cross"].sort(() => Math.random() - .5); return bag.pop(); }
+function endEvent(a, b) { dir.mode = "quiet"; dir.t = 0; dir.wait = rand(a, b); }
+window.__trigger = name => {                      // 検証用：いますぐ起こす
+  if (dir.level) vanish(0);
+  spider.on = cross.on = mb.on = false; dir.mode = "quiet"; dir.t = 0; dir.wait = 0; dir.force = name; if (name === "shadow") dir.cycles = 0;
+};
+
 function tile(g, img, x0, y0, x1, y1, size, ox, oy) {
   for (let y = y0 - ((oy % size) + size) % size; y < y1; y += size)
     for (let x = x0 - ((ox % size) + size) % size; x < x1; x += size) g.drawImage(img, x, y, size, size);
 }
 function drawGhostLayer(t) {
   const gw = ghostCv.width, gh = ghostCv.height;
-  if (!dir.level || ghost.vis < 0.01) { if (ghost.hardCut) { pctx.clearRect(0, 0, gw, gh); ghost.hardCut = false; } return false; }
+  if (!dir.level && cross.on) return drawCross(dtFrame);
+  if (!dir.level || ghost.vis < 0.01) { if (ghost.hardCut) { pctx.clearRect(0, 0, gw, gh); ghost.hardCut = false; } return 0; }
   const hw = ghost.hw * GS, x = ghost.x * GS, y = ghost.y * GS, g = rctx;
   const breath = Math.sin(t * 1.25) * hw * 0.012, nx = x, ny = y + hw * 0.5;
   const x0 = Math.max(0, x - hw * 2.1), y0 = Math.max(0, y - hw * 1.6), x1 = Math.min(gw, x + hw * 2.1), y1 = Math.min(gh, y + hw * 6.6);
@@ -715,7 +870,7 @@ function drawGhostLayer(t) {
   gctx.globalCompositeOperation = "source-over"; gctx.globalAlpha = 1; gctx.clearRect(0, 0, gw, gh); gctx.drawImage(perCv, 0, 0);
   if (maskReady && face) { gctx.globalCompositeOperation = "destination-out"; gctx.imageSmoothingEnabled = true;
     gctx.drawImage(maskCv, 0, 0, gw, gh); gctx.drawImage(maskCv, 0, 0, gw, gh); gctx.globalCompositeOperation = "source-over"; }
-  return true;
+  return ghost.vis * ghost.a;
 }
 
 // カメラアプリが顔に付けるような、四隅だけの枠
@@ -729,6 +884,7 @@ function bracket(cx, cy, w, h, alpha) {
 const fbox = { cx: 0, cy: 0, w: 0, h: 0, a: 0 };
 
 // ---------- 毎コマの処理 ----------
+let dtFrame = 0.033;
 let lastT = 0, lastVT = -1, fps = 0, inferMs = 0, frameN = 0, lastCount = -1;
 function frame(now) {
   requestAnimationFrame(frame);
@@ -750,11 +906,11 @@ function frame(now) {
       const a = lm[234], b = lm[454], top = lm[10], chin = lm[152], nose = lm[1];
       const w = Math.hypot((b.x - a.x) * W, (b.y - a.y) * H), h = Math.hypot((chin.x - top.x) * W, (chin.y - top.y) * H);
       const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-      let blink = false;
+      let blink = false, blinkS = 0;
       const bs = res.faceBlendshapes && res.faceBlendshapes[0];
       if (bs) { let l = 0, r = 0; for (const c of bs.categories) { if (c.categoryName === "eyeBlinkLeft") l = c.score; else if (c.categoryName === "eyeBlinkRight") r = c.score; }
-        blink = (l + r) / 2 > 0.5; }
-      face = { cx: mx * W, cy: my * H, w, h, blink, yaw: (nose.x - mx) * W / (w || 1) };
+        blinkS = (l + r) / 2; blink = blinkS > 0.5; }
+      face = { cx: mx * W, cy: my * H, w, h, blink, blinkS, lm, yaw: (nose.x - mx) * W / (w || 1) };
     } else face = null;
     segmenter.segmentForVideo(inCv, now, r => {
       const ms = r.confidenceMasks; if (!ms || !ms.length) return;
@@ -764,20 +920,26 @@ function frame(now) {
   } catch (e) { console.error(e); }
   inferMs = lerp(inferMs, performance.now() - t0, 0.1);
   const T = window.__test;                                   // 検証用：顔の状態を外から上書きする
-  if (T) { if (T.noface) face = null; else if (face) { if (T.blink != null) face.blink = T.blink; if (T.yaw != null) face.yaw = T.yaw; } }
+  if (T) { if (T.noface) face = null; else if (face) { if (T.blink != null) { face.blink = T.blink; face.blinkS = T.blink ? 1 : 0; } if (T.yaw != null) face.yaw = T.yaw; } }
   if ((frameN & 15) === 0) sampleScene();
 
+  watchBlink(t);
   stepDirector(dt);
   stepGhost(dt, t);
+  stepSpider(dt, dir.blinkEdge);
+  dtFrame = dt;
 
   // 1) カメラ映像（少し暗く、色を抜く）
   ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
   ctx.drawImage(cam, 0, 0, W, H);
+  drawMirrorBlink(dt, t);
   ctx.globalCompositeOperation = "saturation"; ctx.globalAlpha = 0.55; ctx.fillStyle = "#808080"; ctx.fillRect(0, 0, W, H);
   ctx.globalCompositeOperation = "multiply"; ctx.globalAlpha = 1; ctx.fillStyle = "#8f98a6"; ctx.fillRect(0, 0, W, H);
   // 2) 影（人物で抜いたもの）
   ctx.globalCompositeOperation = "source-over";
-  if (drawGhostLayer(t)) { ctx.globalAlpha = ghost.vis * ghost.a; ctx.imageSmoothingEnabled = true; ctx.drawImage(ghostCv, 0, 0, W, H); ctx.globalAlpha = 1; }
+  const ga = drawGhostLayer(t);
+  if (ga > 0) { ctx.globalAlpha = ga; ctx.imageSmoothingEnabled = true; ctx.drawImage(ghostCv, 0, 0, W, H); ctx.globalAlpha = 1; }
+  if (spider.on && face) drawSpider();
   // 3) 粒状感と周辺の暗さ
   ctx.globalCompositeOperation = "overlay"; ctx.globalAlpha = 0.13;
   const ox = (Math.random() * 128) | 0, oy = (Math.random() * 128) | 0;
@@ -801,10 +963,10 @@ function frame(now) {
     if ((frameN & 3) === 0) hud.textContent =
       `${fps.toFixed(0)}コマ/秒  推論 ${inferMs.toFixed(0)}ms  ${delegateUsed}  ${W}×${H}\n` +
       `影 濃さ${(ghost.vis * ghost.a).toFixed(2)} ${pale ? "白" : "黒"} 背景${localLum | 0}  位置 ${ghost.x | 0},${ghost.y | 0}\n` +
-      `場面 ${dir.mode}${noRoom ? "（立つ場所なし）" : ""}  段階 ${dir.level}  ${face ? (face.blink ? "まばたき" : "目あき") + "  向き " + face.yaw.toFixed(2) : "顔なし"}`;
+      `場面 ${dir.mode}${dir.mode === "event" ? ":" + dir.ev : ""}${noRoom ? "（立つ場所なし）" : ""}  段階 ${dir.level}  ${face ? (face.blink ? "まばたき" : "目あき") + "  向き " + face.yaw.toFixed(2) : "顔なし"}`;
   }
   frameN++;
-  window.__dbg = { dir, ghost, place, setDrone, coverage, visRect, anchorOn, mask: () => [maskCv.width, maskCv.height, maskReady] };
+  window.__dbg = { spider, cross, mb, cap, dir, ghost, place, setDrone, coverage, visRect, anchorOn, mask: () => [maskCv.width, maskCv.height, maskReady] };
   window.__state = { face, mode: dir.mode, level: dir.level, side: dir.side, ghost: { x: ghost.x | 0, y: ghost.y | 0, hw: ghost.hw | 0, vis: +ghost.vis.toFixed(2) },
     phantom: phantom.on, count: n, fps, inferMs, delegateUsed, ghostCol, sceneLum };
 }
@@ -812,7 +974,6 @@ function frame(now) {
 // ---------- 開始 ----------
 $("go").addEventListener("click", async () => {
   $("go").disabled = true; msg.textContent = "準備中…（初回はモデルの読み込みに少しかかります）";
-  try { initAudio(); } catch (e) { console.warn("音を用意できませんでした", e); }
   try {
     if (!navigator.mediaDevices?.getUserMedia) throw new Error("NOCAM");
     await openCamera();
@@ -827,13 +988,17 @@ $("go").addEventListener("click", async () => {
     $("go").disabled = false;
   }
 });
-$("bDebug").addEventListener("click", () => { debug = !debug; hud.hidden = !debug; $("bDebug").textContent = debug ? "検知を隠す" : "検知を表示"; });
+$("bDebug").addEventListener("click", () => { debug = !debug; hud.hidden = !debug; $("evtest").hidden = !debug; $("bDebug").textContent = debug ? "検知を隠す" : "検知を表示"; });
+document.querySelectorAll("#evtest button").forEach(b => b.addEventListener("click", () => window.__trigger(b.dataset.ev)));
 $("bFlip").addEventListener("click", async () => {
   facing = facing === "user" ? "environment" : "user";
   try { await openCamera(); } catch (e) { facing = facing === "user" ? "environment" : "user"; }
 });
 $("bSound").addEventListener("click", () => {
-  soundOn = !soundOn; if (master) master.gain.setTargetAtTime(soundOn ? 0.9 : 0, ac.currentTime, 0.05);
+  soundOn = !soundOn;
+  if (soundOn && !ac) { try { initAudio(); setDrone(dir.level); } catch (e) { console.warn("音を用意できませんでした", e); } }
+  if (ac && soundOn) ac.resume().catch(() => {});
+  if (master) master.gain.setTargetAtTime(soundOn ? 0.9 : 0, ac.currentTime, 0.05);
   $("bSound").textContent = soundOn ? "音を切る" : "音を出す";
 });
 document.addEventListener("visibilitychange", () => { if (ac) (document.hidden ? ac.suspend() : ac.resume()).catch(() => {}); });
