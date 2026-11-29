@@ -2568,7 +2568,7 @@ function Renderer(cv,scene,lite){
    時計は 01:55:40 から。上陸は T=260（午前2時ちょうど）。1周は 440 秒。 */
 const MOON=nrm([-.74,.36,-.57]);
 const TL={start:1*3600+55*60+40, howl:20, boat1:40, ebb0:48, ebb1:76, rumble:70, bc1:84, siren:118, bc2:132, shobo:160, zoomIn:184, voice:198, voiceHit:202, zoomOut:214,
-  bc3:221, liaison:222, lhOff:244, surge:236, land:258, black:258.5, arc1:273.5, walk0:262, look:306, alarm:296, quiet:345, bc4:362, back:392, cut:428, end:440};
+  bc3:221, liaison:222, lhOff:244, surge:236, land:258, black:258.5, arc1:273.5, walk0:236, look:306, alarm:296, quiet:345, bc4:362, back:392, cut:428, end:440};
 const ease=(a,b,x)=>sst(a,b,x),lerp=mix,RMOTION=typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function Show(scene,G){
   const S={t:0,gc:new Float32Array(36),on:0,blk:0,lh:0,gr:0,fk:1,glow:1,cloud:0,flS:new Float32Array(3),expo:1.6,wl:0,rough:1,hump:new Float32Array(4),flood:new Float32Array(4),moonC:new Float32Array([.02,.0235,.03]),
@@ -2616,14 +2616,14 @@ function Show(scene,G){
   // 沖の漁船
   const BOATS=[{x:-330,z:1500,off:TL.boat1},{x:240,z:1150,off:62},{x:-90,z:2100,off:122},{x:430,z:1750,off:158},{x:-150,z:1000,off:219},{x:90,z:800,off:231}];
   /* ---- 何か：やせた人の形。腕が地面まで垂れる ---- */
-  const CW=[[-36,640],[-30,520],[-22,400],[-4,320],[14,262],[44,226],[86,196],[140,170],[230,146],[380,120]];
+  const CW=[[-44,1000],[-40,820],[-36,640],[-30,520],[-22,400],[-4,320],[14,262],[44,226],[86,196],[140,170],[230,146],[380,120]];
   const CP=(()=>{const P=[];for(let i=0;i<CW.length-1;i++)for(let k=0;k<12;k++)P.push([mix(CW[i][0],CW[i+1][0],k/12),mix(CW[i][1],CW[i+1][1],k/12)]);P.push(CW[CW.length-1]);
     for(let it=0;it<6;it++)for(let i=1;i<P.length-1;i++)P[i]=[(P[i-1][0]+P[i][0]*2+P[i+1][0])/4,(P[i-1][1]+P[i][1]*2+P[i+1][1])/4];
     const acc=[0];for(let i=1;i<P.length;i++)acc.push(acc[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));return{P,acc,len:acc[acc.length-1]}})();
   const cAt=s=>{s=clamp(s,0,CP.len-.01);let i=1;while(i<CP.acc.length-1&&CP.acc[i]<s)i++;const t=(s-CP.acc[i-1])/(CP.acc[i]-CP.acc[i-1]),a=CP.P[i-1],b=CP.P[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
     return{x:mix(a[0],b[0],t),z:mix(a[1],b[1],t),fx:dx/l,fz:dz/l}};
   /* 何か：脚のとても長いもの。胴は画面のはるか上にあって、見えるのは、降りてくる脚と、垂れた細いものだけ */
-  const CV=5.74,NLEG=6,LEGOFF=[[-95,140],[95,140],[-165,0],[165,0],[-95,-140],[95,-140]],SLOT=[0,3,4,1,2,5],GAP=3.3,PC=NLEG*GAP,SW=5.4,HUBH=340,S0=180;
+  const CV=5.74,NLEG=6,LEGOFF=[[-95,140],[95,140],[-165,0],[165,0],[-95,-140],[95,-140]],SLOT=[0,3,4,1,2,5],GAP=3.3,PC=NLEG*GAP,SW=7.6,HUBH=340,S0=391;
   const ground=(x,z)=>Math.max(scene.terrH(x,z),-9);
   // 歩みの時間：途中で一度、立ち止まる
   const tau=T=>{const t=T-TL.walk0;const stop=TL.look-TL.walk0;return t<stop?t:t<stop+9?stop:t-9};
@@ -2636,7 +2636,7 @@ function Show(scene,G){
     const plant=(k,m)=>{const tl=SLOT[k]*GAP+m*PC+SW,c=cAt(S0+CV*(tl+(PC-SW)*.5)),o=LEGOFF[k],x=c.x+c.fz*o[0]+c.fx*o[1],z=c.z-c.fx*o[0]+c.fz*o[1];return[x,ground(x,z),z]};
     const caps=[];const cap=(a,b,r)=>caps.push([a,b,r]);
     for(let k=0;k<NLEG;k++){const tk=SLOT[k]*GAP,m=Math.floor((tt-tk)/PC),u=tt-tk-m*PC;let ft;
-      if(u<SW){const a=plant(k,m-1),b=plant(k,m),q=u/SW,e=q*q*q*(q*(q*6-15)+10);ft=[mix(a[0],b[0],e),mix(a[1],b[1],e)+Math.sin(q*Math.PI)*72,mix(a[2],b[2],e)]}
+      if(u<SW){const a=plant(k,m-1),b=plant(k,m),q=u/SW,e=q*q*q*(q*(q*6-15)+10);ft=[mix(a[0],b[0],e),mix(a[1],b[1],e)+Math.pow(Math.sin(q*Math.PI),.8)*235,mix(a[2],b[2],e)]}
       else{ft=plant(k,m);if(cr.landed[k]!==m){if(cr.init&&cr.landed[k]!=null)emit('step',{p:ft,n:m*NLEG+k});cr.landed[k]=m}}
       if(!cr.init&&cr.landed[k]==null)cr.landed[k]=u<SW?m-1:m;
       const dx=ft[0]-hub[0],dz=ft[2]-hub[2],kn=[hub[0]+dx*.56,hub[1]+78+10*Math.sin(tt*.6+k),hub[2]+dz*.56];
@@ -2729,7 +2729,7 @@ function Show(scene,G){
       const sw=w.down?1:.55+.45*Math.sin(T*w.w*3.1+w.ph)*Math.sin(T*.7+w.ph),fd=Math.min(1,(T-w.t0)*.4,(w.pa.len-s)*.3);put(n++,v,5.2*px*clamp(200/v.d,.6,1.8),1,[1,.93,.8],1.25*sw*fd)}
     S.npt=n;
     /* 何か */
-    if(T>248&&T<TL.quiet+10){const caps=rig(T,Math.min(dt,.05));let x0=1,y0=1,x1=0,y1=0;S.nc=Math.min(NC,caps.length);
+    if(T>TL.walk0-1&&T<TL.quiet+10){const caps=rig(T,Math.min(dt,.05));let x0=1,y0=1,x1=0,y1=0;S.nc=Math.min(NC,caps.length);
       for(let i=0;i<S.nc;i++){const [a,b,r]=caps[i];S.ca.set([a[0],a[1],a[2],r],i*4);S.cb.set(b,i*3);
         for(const q of [a,b]){const p=G.project(q);if(!p){x0=y0=0;x1=y1=1;continue}const m=r/(p.w*G.cam.tanx)*.62,my=r/(p.w*G.cam.tany)*.62;x0=Math.min(x0,p.x-m);x1=Math.max(x1,p.x+m);y0=Math.min(y0,p.y-my);y1=Math.max(y1,p.y+my)}}
       S.crb.set([x0,y0,x1,y1]);S.cry=wl-.5}else S.nc=0;
@@ -2766,12 +2766,12 @@ function soundJobs(show){
    {id:'waves',kind:'waves',spec:{}},{id:'crickets',kind:'crickets',spec:{}},
    {id:'rumble',kind:'fx',spec:{name:'rumble',o:{sec:14,seed:3},loop:1,peak:.6,sr:12000}},
    {id:'chimeUp',kind:'chime',spec:{st:ST_ALL,echo:ECHO}},
-   PAJ('bc1a',"こちらわ、<pause 0.45>ぼうさい ばつばつむら です。",V1),
+   PAJ('bc1a',"こちらわ、<pause 0.45>ぼうさい <vol 0.45><rate 1.35>ういあい<vol 1><rate 1>そん です。",V1),
    PAJ('bc1b',"ただ'いま、<pause 0.3>おきあいで、<pause 0.3>いじょうな ちょ'ういの へ'んかが、<pause 0.3>かんそく されま'した。",V1),
    PAJ('bc1c',"かいがん ふき'んの かた'わ、<pause 0.35>ただ'ちに、<pause 0.3>たかだいえ ひなん して くださ'い。",V1),
    {id:'chimeDown',kind:'chime',spec:{down:1,st:ST_ALL,echo:ECHO}},
    {id:'siren',kind:'fx',spec:{name:'siren',o:{sec:40,seed:6},loop:1,peak:.4,sr:16000}},
-   PAJ('bc2a',"ひなんし'じ。<pause 0.5>ひなんし'じ。<pause 0.6>ばつばつむら ぜ'んいきに、<pause 0.3>ひなんし'じが でま'した。",V2),
+   PAJ('bc2a',"ひなんし'じ。<pause 0.5>ひなんし'じ。<pause 0.6><vol 0.45><rate 1.35>ういあい<vol 1><rate 1>そん ぜ'んいきに、<pause 0.3>ひなんし'じが でま'した。",V2),
    PAJ('bc2b',"かいがんに いる ひとわ、<pause 0.3>いま'すぐ、にげて くださ'い。",V2),
    PAJ('bc2c',"う'みを み'に いかな'いで くださ'い。",V2,ST_ALT,{alts:[{text:"う'みを、<pause 0.7>み'て くださ'い。"}]}),
    {id:'mega',kind:'mega',spec:{text:"おおき'な なみ'が きま'す。<pause 0.4>たかだいえ に'げて くださ'い。",o:{voice:'shibui',speed:.95,seed:8},path:megaPath(show)}},
@@ -2784,7 +2784,7 @@ function soundJobs(show){
    {id:'arc',kind:'arc',spec:{len:.55,place:{az:6,dist:300}}},{id:'arc2',kind:'arc',spec:{len:.4,seed:13,place:{az:30,dist:250}}},
    {id:'alarm',kind:'alarm',spec:{sec:38,place:{az:26,dist:250}}},
    {id:'chime4',kind:'chime',spec:{st:ST_NEAR,echo:{size:1.9,amount:.9,tail:1.2}}},
-   PAJ('bc4a',"<acc 0.3>こちらわ、<pause 0.5>ぼうさい ばつばつむら です。",V4,ST_NEAR),
+   PAJ('bc4a',"<acc 0.3>こちらわ、<pause 0.5>ぼうさい <vol 0.45><rate 1.35>ういあい<vol 1><rate 1>そん です。",V4,ST_NEAR),
    PAJ('bc4b',"<acc 0.3>さきほどの ほうそうわ、<pause 0.5>あやま'りです。",V4,ST_NEAR),
    PAJ('bc4c',"<acc 0.3>ひなんの ひつようわ、<pause 0.4>ありませ'ん。",V4,ST_NEAR),
    PAJ('bc4d',"<acc 0.3>みな'さん、<pause 0.5>じたくに、<pause 0.3>おもどり ください。",V4,ST_NEAR),
