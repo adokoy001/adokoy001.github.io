@@ -26,7 +26,8 @@
     text-shadow:0 0 3px #000; white-space:pre; pointer-events:none; }
   #tools { position:fixed; right:max(10px, env(safe-area-inset-right)); bottom:max(10px, env(safe-area-inset-bottom));
     display:flex; gap:8px; z-index:3; opacity:.5; }
-  #evtest { position:fixed; right:max(10px, env(safe-area-inset-right)); bottom:calc(max(10px, env(safe-area-inset-bottom)) + 40px);
+  #evtest { flex-wrap:wrap; justify-content:flex-end; max-width:70vw;
+    position:fixed; right:max(10px, env(safe-area-inset-right)); bottom:calc(max(10px, env(safe-area-inset-bottom)) + 40px);
     display:flex; gap:8px; z-index:3; opacity:.6; }
   #evtest button, #tools button { font-size:11px; padding:.5em .9em; letter-spacing:.05em; background:rgba(0,0,0,.35); }
   [hidden] { display:none !important; }
@@ -45,7 +46,7 @@
 
 <div id="hud" hidden></div>
 <div id="evtest" hidden>
-  <button data-ev="shadow">影</button><button data-ev="spider">蜘蛛</button><button data-ev="blink">瞬き</button><button data-ev="cross">横切り</button>
+  <button data-ev="shadow">影</button><button data-ev="spider">蜘蛛</button><button data-ev="blink">瞬き</button><button data-ev="cross">横切り</button><button data-ev="room">部屋</button><button data-ev="hair">髪</button>
 </div>
 <div id="tools" hidden>
   <button id="bDebug">検知を表示</button>
@@ -475,6 +476,7 @@ function resizeTo(w, h) {
   view.width = w; view.height = h;
   for (const c of [rawCv, perCv, ghostCv]) { c.width = Math.round(w * GS); c.height = Math.round(h * GS); }
   inCv.width = IN_W; inCv.height = Math.round(IN_W * h / w);
+  FH = Math.round(FW * h / w); flowCv.height = FH; fPrev = null;
   const v = ctx.createRadialGradient(w/2, h/2, Math.min(w,h)*0.35, w/2, h/2, Math.hypot(w,h)*0.62);
   v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,0.72)");
   vignette = v;
@@ -524,6 +526,118 @@ function sampleScene() {
   if (pale) { const v = localLum + 34; r = v * .92; g = v * .97; b = v * 1.04; }
   else { const cap = Math.max(3, localLum - 40); const m = Math.max(r, g, b, 1), f = Math.min(1, cap / m); r *= f; g *= f; b *= f; }
   ghostCol = `rgb(${r | 0},${g | 0},${b | 0})`;
+}
+
+// ---------- カメラの動き：背景の画素の動きと、ジャイロから求める ----------
+// mot.dx, mot.dy … このコマで背景が何画素動いたか（映像の画素）。部屋にあるものは、これと同じだけ動かす
+// mot.roll …… 重力の向きから出した画面の傾き（キャンバスの回転角）。立っているものを、本当の「上下」に合わせる
+const mot = { dx: 0, dy: 0, conf: false, confT: 9, roll: 0, jerk: false, speed: 0, src: "-" };
+const FW = 128; let FH = 96;
+const [flowCv, fctx] = mkCanvas(FW, FH, { willReadFrequently: true });
+let fPrev = null;
+function down2(a) {                                // 2×2 の平均で半分の大きさに
+  const w = a.w >> 1, h = a.h >> 1, d = new Float32Array(w * h), s = a.d, W2 = a.w;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * 2) * W2 + x * 2; d[y * w + x] = (s[i] + s[i + 1] + s[i + W2] + s[i + W2 + 1]) * 0.25; }
+  return { d, w, h };
+}
+// 1段ぶんの推定。「いまのコマ ＝ 前のコマを (u,v) だけずらしたもの ＋ 明るさの変化 b」として、最小二乗で (u,v,b) を解く。
+// 明るさの傾き（空間の微分）と、コマ間の差（時間の微分）だけを使う
+function lkLevel(P, C, Wt, u, v, iters) {
+  const w = C.w, h = C.h, p = P.d, c = C.d, wt = Wt.d; let ok = true, minEig = 0, sumW = 0;
+  for (let it = 0; it < iters; it++) {
+    let a11 = 0, a12 = 0, a13 = 0, a22 = 0, a23 = 0, a33 = 0, b1 = 0, b2 = 0, b3 = 0;
+    for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) {
+      const i = y * w + x, ww = wt[i]; if (ww < 0.05) continue;
+      const sx = x - u, sy = y - v; if (sx < 0 || sy < 0 || sx >= w - 1 || sy >= h - 1) continue;
+      const x0 = sx | 0, y0 = sy | 0, fx = sx - x0, fy = sy - y0, j = y0 * w + x0;
+      const pw = (p[j] * (1 - fx) + p[j + 1] * fx) * (1 - fy) + (p[j + w] * (1 - fx) + p[j + w + 1] * fx) * fy;
+      const ix = (c[i + 1] - c[i - 1]) * 0.5, iy = (c[i + w] - c[i - w]) * 0.5, r = pw - c[i];
+      a11 += ww * ix * ix; a12 += ww * ix * iy; a13 += ww * ix; a22 += ww * iy * iy; a23 += ww * iy; a33 += ww;
+      b1 += ww * ix * r; b2 += ww * iy * r; b3 += ww * r;
+    }
+    const det = a11 * (a22 * a33 - a23 * a23) - a12 * (a12 * a33 - a23 * a13) + a13 * (a12 * a23 - a22 * a13);
+    sumW = a33;
+    if (a33 < 1 || Math.abs(det) < 1e-6) { ok = false; break; }
+    const du = (b1 * (a22 * a33 - a23 * a23) - a12 * (b2 * a33 - a23 * b3) + a13 * (b2 * a23 - a22 * b3)) / det;
+    const dv = (a11 * (b2 * a33 - a23 * b3) - b1 * (a12 * a33 - a23 * a13) + a13 * (a12 * b3 - b2 * a13)) / det;
+    // 模様の乏しさの目安：明るさの傾きのばらつき（平均を引いたもの）の、小さいほうの固有値
+    const g11 = a11 / a33 - (a13 / a33) ** 2, g22 = a22 / a33 - (a23 / a33) ** 2, g12 = a12 / a33 - a13 * a23 / a33 / a33;
+    minEig = (g11 + g22) / 2 - Math.sqrt(((g11 - g22) / 2) ** 2 + g12 * g12);
+    if (!isFinite(du) || !isFinite(dv) || Math.abs(du) > 4 || Math.abs(dv) > 4) { ok = false; break; }
+    u += du; v += dv;
+  }
+  return { u, v, ok, minEig, sumW };
+}
+function estimateFlow() {
+  fctx.drawImage(inCv, 0, 0, FW, FH);
+  const px = fctx.getImageData(0, 0, FW, FH).data, g = new Float32Array(FW * FH), wt = new Float32Array(FW * FH);
+  const mw = maskCv.width, mh = maskCv.height;
+  for (let y = 0, i = 0; y < FH; y++) for (let x = 0; x < FW; x++, i++) {
+    g[i] = px[i * 4] * .3 + px[i * 4 + 1] * .59 + px[i * 4 + 2] * .11;
+    wt[i] = maskReady ? 1 - maskAlpha[((y * mh / FH) | 0) * mw + ((x * mw / FW) | 0)] : 1;       // 人物のところは数えない
+  }
+  const L0 = { d: g, w: FW, h: FH }, L1 = down2(L0), L2 = down2(L1), W0 = { d: wt, w: FW, h: FH }, W1 = down2(W0), W2 = down2(W1);
+  const cur = [L0, L1, L2], prev = fPrev; fPrev = cur;
+  if (!prev || prev[0].w !== FW || prev[0].h !== FH) return null;
+  let r = lkLevel(prev[2], L2, W2, 0, 0, 3); if (!r.ok) return null;                  // 粗い段から順に細かく
+  r = lkLevel(prev[1], L1, W1, r.u * 2, r.v * 2, 2); if (!r.ok) return null;
+  r = lkLevel(prev[0], L0, W0, r.u * 2, r.v * 2, 2); if (!r.ok) return null;
+  if (r.minEig < 1.5 || r.sumW < FW * FH * 0.12) return null;                         // 模様が乏しい／背景がほとんど映っていない
+  const k = view.width / FW; return { dx: r.u * k, dy: r.v * k };
+}
+
+// ジャイロ。回転の速さはコマとコマの間で足しこみ、重力の向きは端末の姿勢から出す
+const gy = { has: false, ax: 0, ay: 0, peak: 0, gx: 0, gy: -1, gz: 0, grav: false,
+  Sgg: [1e-6, 0, 0, 1e-6], Sfg: [0, 0, 0, 0], n: 0 };
+function onMotion(e) {
+  const r = e.rotationRate; if (!r || r.beta == null) return;
+  const dt = (e.interval > 1 ? e.interval / 1000 : e.interval) || 0.016;             // 秒で来る機種とミリ秒で来る機種がある
+  gy.has = true; gy.ax += r.beta * dt; gy.ay += r.gamma * dt;
+  gy.peak = Math.max(gy.peak, Math.hypot(r.alpha || 0, r.beta, r.gamma));
+}
+function onOrient(e) {
+  if (e.beta == null || e.gamma == null) return;
+  const b = e.beta * Math.PI / 180, c = e.gamma * Math.PI / 180;                     // 端末から見た重力の向き（x:右、y:上、z:画面の手前）
+  gy.gx = Math.cos(b) * Math.sin(c); gy.gy = -Math.sin(b); gy.gz = -Math.cos(b) * Math.cos(c); gy.grav = true;
+}
+function requestMotion() {                         // iPhoneは、ボタンを押した操作の中で許可を求める決まり
+  const ps = [];
+  try { if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") ps.push(DeviceMotionEvent.requestPermission()); } catch (e) {}
+  try { if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") ps.push(DeviceOrientationEvent.requestPermission()); } catch (e) {}
+  return Promise.allSettled(ps).then(() => { window.addEventListener("devicemotion", onMotion); window.addEventListener("deviceorientation", onOrient); });
+}
+const wrapPi = a => Math.atan2(Math.sin(a), Math.cos(a));
+function stepCamera(dt) {
+  const f = estimateFlow();
+  const gxr = gy.ax, gyr = gy.ay, peak = gy.peak; gy.ax = gy.ay = gy.peak = 0;
+  // ジャイロの回転と画素の動きの関係（向き・符号・画角をまとめた 2×2 の係数）は、両方がそろっている間に自動で合わせる
+  if (f && gy.has && Math.hypot(gxr, gyr) > 0.02) {
+    const q = 0.97, S = gy.Sgg, F = gy.Sfg;
+    S[0] = S[0] * q + gxr * gxr; S[1] = S[1] * q + gxr * gyr; S[2] = S[1]; S[3] = S[3] * q + gyr * gyr;
+    F[0] = F[0] * q + f.dx * gxr; F[1] = F[1] * q + f.dx * gyr; F[2] = F[2] * q + f.dy * gxr; F[3] = F[3] * q + f.dy * gyr; gy.n++;
+  }
+  let dx = 0, dy = 0; mot.src = "-";
+  if (f) { dx = f.dx; dy = f.dy; mot.src = "画素"; }
+  else if (gy.has && gy.n > 25) {                   // 画素から求められないコマは、ジャイロで埋める
+    const S = gy.Sgg, F = gy.Sfg, det = S[0] * S[3] - S[1] * S[2];
+    if (Math.abs(det) > 1e-9) { const i0 = S[3] / det, i1 = -S[1] / det, i3 = S[0] / det;
+      dx = (F[0] * i0 + F[1] * i1) * gxr + (F[0] * i1 + F[1] * i3) * gyr; dy = (F[2] * i0 + F[3] * i1) * gxr + (F[2] * i1 + F[3] * i3) * gyr; mot.src = "ジャイロ"; }
+  }
+  mot.dx = dx; mot.dy = dy; mot.sx = (mot.sx || 0) + dx; mot.sy = (mot.sy || 0) + dy; mot.conf = mot.src !== "-"; mot.confT = mot.conf ? 0 : mot.confT + dt;
+  mot.speed = Math.hypot(dx, dy) / Math.max(dt, 0.01);
+  mot.jerk = peak > 220 || mot.speed > view.width * 1.6;                              // 急に振った
+  // 傾き：重力が画面のどちらへ向いているか。端末が寝ているとき（画面内の重力が弱いとき）は使わない
+  let want = 0;
+  if (gy.grav) {
+    const inPlane = Math.hypot(gy.gx, gy.gy), wgt = clamp((inPlane - 0.3) / 0.25, 0, 1);
+    const dxs = mirror ? -gy.gx : gy.gx, dys = -gy.gy; let th = Math.atan2(-dxs, dys);
+    // 画面が横向きのときは90度単位でずれる。回す向きは機種差があるので、まっすぐに近いほうを採る
+    const so = ((screen.orientation && screen.orientation.angle) || 0) * Math.PI / 180;
+    if (so) { const a = wrapPi(th - so), b = wrapPi(th + so); th = Math.abs(a) < Math.abs(b) ? a : b; }
+    want = clamp(th, -1.1, 1.1) * wgt;
+  }
+  mot.roll = lerp(mot.roll, want, ease(dt, 0.12));
+  if (mot.jerk) { if (sh.on) shadowEnd(); if (rm.on) roomEnd(); if (hair.on) hair.snap = true; }
 }
 
 // ---------- 進行（何がいつ起きるか） ----------
@@ -609,6 +723,7 @@ function stepShadow(dt, t) {
   const hw = face.w * lerp(a.s, b.s, p);
   const tx = clamp(face.cx + lerp(a.x, b.x, p) * face.w, V.x0 + hw * 0.4, V.x1 - hw * 0.4);
   const ty = clamp(face.cy + lerp(a.y, b.y, p) * face.w, V.y0 + hw * 0.7, Math.max(V.y0 + hw * 0.7, V.y1 - hw));
+  ghost.x += mot.dx; ghost.y += mot.dy;           // 手ぶれのぶんは、背景と一緒にその場で動かす
   const k = ease(dt, 0.09);                       // 顔の動きに、ほとんど遅れずについてくる
   ghost.x = lerp(ghost.x, tx, k); ghost.y = lerp(ghost.y, ty, k); ghost.hw = lerp(ghost.hw, hw, k);
   ghost.ax = ghost.x; ghost.ay = ghost.y; ghost.ahw = ghost.hw;
@@ -621,14 +736,15 @@ function stepDirector(dtReal) {
   const dt = dtReal * (window.__speed || 1), has = !!face;
   dir.blinkEdge = has && face.blink && !dir.prevBlink; dir.prevBlink = has && face.blink;
   if (dir.mode === "quiet") {
-    if (has) dir.t += dt;
-    if (has && dir.t > dir.wait) { dir.ev = dir.force || nextEvent(); dir.force = null; dir.mode = "event"; dir.t = 0; dir.started = false; }
+    dir.t += dt;
+    if (dir.t > dir.wait) { dir.ev = dir.force || nextEvent(has); dir.force = null; dir.mode = "event"; dir.t = 0; dir.started = false; }
   } else {                                       // 始められる条件がそろうのを少し待ち、終わったら静かな時間に戻る
     dir.t += dtReal;
     if (!dir.started) {
-      const ok = dir.ev === "shadow" ? shadowStart() : dir.ev === "spider" ? spiderStart() : dir.ev === "cross" ? crossStart() : mbStart(performance.now() / 1000);
+      const ok = dir.ev === "shadow" ? shadowStart() : dir.ev === "spider" ? spiderStart() : dir.ev === "cross" ? crossStart()
+        : dir.ev === "room" ? roomStart() : dir.ev === "hair" ? hairStart() : mbStart(performance.now() / 1000);
       if (ok) dir.started = true; else if (dir.t > 12) endEvent(3, 6);
-    } else if (!(spider.on || cross.on || mb.on || sh.on)) endEvent(10, 22);
+    } else if (!(spider.on || cross.on || mb.on || sh.on || rm.on || hair.on)) endEvent(10, 22);
   }
 }
 
@@ -741,9 +857,9 @@ function drawMirrorBlink(dt, t) {                 // カメラ映像の直後に
 // ---- 横切る影：人物の後ろを、何かがすばやく通りすぎる ----
 const cross = { on: false, t: 0, dur: .6, dirn: 1, y: 0, hw: 10 };
 function crossStart() {
-  if (!face || dir.level) return false;
-  const V = visRect(); cross.on = true; cross.t = 0; cross.dur = rand(.45, .7); cross.dirn = Math.random() < .5 ? 1 : -1;
-  cross.hw = Math.min(face.w * 0.8, V.w * 0.3); cross.y = clamp(face.cy - face.w * 0.3, V.y0 + cross.hw, V.y1 - cross.hw * 2);
+  if (dir.level) return false;
+  const V = visRect(), R = face ? face.w : V.h * 0.16; cross.on = true; cross.t = 0; cross.dur = rand(.45, .7); cross.dirn = Math.random() < .5 ? 1 : -1;
+  cross.hw = Math.min(R * 0.8, V.w * 0.3); cross.y = clamp(face ? face.cy - R * 0.3 : V.y0 + V.h * 0.4, V.y0 + cross.hw, V.y1 - cross.hw * 2);
   return true;
 }
 function drawCross(dt) {
@@ -759,17 +875,92 @@ function drawCross(dt) {
   }
   g.globalAlpha = 1; g.globalCompositeOperation = "source-atop"; g.fillStyle = ghostCol; g.fillRect(0, 0, gw, gh); g.globalCompositeOperation = "source-over";
   gctx.globalCompositeOperation = "source-over"; gctx.globalAlpha = 1; gctx.clearRect(0, 0, gw, gh); gctx.drawImage(rawCv, 0, 0);
-  if (maskReady && face) { gctx.globalCompositeOperation = "destination-out"; gctx.drawImage(maskCv, 0, 0, gw, gh); gctx.drawImage(maskCv, 0, 0, gw, gh); gctx.globalCompositeOperation = "source-over"; }
+  if (maskReady) { gctx.globalCompositeOperation = "destination-out"; gctx.drawImage(maskCv, 0, 0, gw, gh); gctx.drawImage(maskCv, 0, 0, gw, gh); gctx.globalCompositeOperation = "source-over"; }
   return 0.9;
 }
 
+// ---- 部屋に立つ影：顔ではなく部屋に固定される。カメラをそらして戻すと、近くなっている ----
+const rm = { on: false, t: 0, x: 0, y: 0, hw: 10, stage: 1, out: false, outT: 0, a: 0 };
+function roomStart() {
+  if (mot.confT > 0.5 || sh.on) return false;      // カメラの動きが取れていないと、部屋に固定できない
+  const V = visRect(), R = face ? face.w : V.h * 0.16, hw = R * 0.3;
+  const y = face ? clamp(face.cy, V.y0 + hw * 2, V.y1 - hw * 2) : V.y0 + V.h * 0.5;
+  const xs = [.14, .28, .72, .86, .5].sort(() => Math.random() - .5).map(f => V.x0 + V.w * f);
+  const x = xs.find(x => coverage(x, y, hw) < 0.2 && (!face || Math.abs(x - face.cx) > face.w * 0.9));
+  if (x == null) return false;
+  Object.assign(rm, { on: true, t: 0, x, y, hw, stage: 1, out: false, outT: 0, a: 0 });
+  dir.level = 1; ghost.x = x; ghost.y = y; ghost.hw = hw; ghost.hardCut = true; ghost.tilt = 0; ghost.vis = 0;
+  return true;
+}
+function roomEnd() { rm.on = false; dir.level = 0; ghost.vis = 0; ghost.hardCut = true; }
+function stepRoom(dt, t) {
+  if (!rm.on) return;
+  rm.t += dt; rm.x += mot.dx; rm.y += mot.dy;      // 背景と同じだけ動かす＝部屋の中では動いていない
+  const V = visRect(), m = rm.hw * 1.2;
+  const inFrame = rm.x > V.x0 - m && rm.x < V.x1 + m && rm.y > V.y0 - m && rm.y < V.y1 + m * 3;
+  if (!inFrame) { rm.out = true; rm.outT += dt; if (rm.outT > 7) return roomEnd(); }
+  else {
+    if (rm.out && rm.outT > 0.35) {                // 視界に戻ってきた。そのたびに近い。3度目には、もういない
+      if (++rm.stage > 3) return roomEnd();
+      rm.hw *= 1.75; rm.y -= rm.hw * 0.15; rm.x += (V.x0 + V.w / 2 - rm.x) * 0.18; rm.t = Math.min(rm.t, 3); ghost.hardCut = true;
+    }
+    rm.out = false; rm.outT = 0;
+  }
+  const life = 13;                                  // 見つめ続けていると、やがて薄れて消える
+  rm.a = lerp(rm.a, rm.t > life ? 0 : 1, ease(dt, rm.t > life ? 0.5 : 0.35));
+  if (rm.t > life + 2) return roomEnd();
+  dir.level = [1, 3, 4][rm.stage - 1]; ghost.x = ghost.ax = rm.x; ghost.y = ghost.ay = rm.y; ghost.hw = ghost.ahw = rm.hw;
+  ghost.a = [.8, .9, .96][rm.stage - 1]; ghost.vis = rm.a;
+  ghost.tilt = lerp(ghost.tilt, .04 * Math.sin(t * .3), ease(dt, 1.5));
+}
+
+// ---- 上から垂れる髪：レンズのすぐ前に下りてくる。本当の重力の向きに垂れ、カメラを動かすと遅れて揺れる ----
+const [hairCv, hctx] = mkCanvas(2, 2);
+const hair = { on: false, t: 0, grow: 0, ang: 0, angV: 0, snap: false, strands: [], cx: .5 };
+function hairStart() {
+  hair.on = true; hair.t = 0; hair.grow = 0; hair.ang = mot.roll; hair.angV = 0; hair.snap = false; hair.cx = rand(.2, .8);
+  hair.strands = Array.from({ length: 28 }, () => ({ o: rand(-1, 1) * Math.abs(rand(-1, 1)), len: rand(.55, 1), ph: rand(0, 6.3), w: rand(1.2, 3.4), curl: rand(-1, 1), a: rand(.55, .92) }));
+  return true;
+}
+function stepHair(dt) {
+  if (!hair.on) return;
+  hair.t += dt;
+  const GROW = 6.5, HOLD = 3.5;
+  if (hair.snap) hair.grow -= dt * 5;              // 急に振ると、すっと引っこむ
+  else if (hair.t < GROW) hair.grow = Math.min(1, hair.grow + dt / GROW * (0.6 + 0.8 * Math.abs(Math.sin(hair.t * 1.3))));   // 下りては止まり、また下りる
+  else if (hair.t > GROW + HOLD) hair.grow -= dt * 1.3;
+  if (hair.grow <= 0 && (hair.snap || hair.t > GROW)) { hair.on = false; return; }
+  // 振り子：重力の向きへ戻ろうとし、カメラが横に動くと取り残されて揺れる
+  const acc = -38 * wrapPi(hair.ang - mot.roll) - 3.2 * hair.angV + clamp(mot.dx / (view.width || 640), -0.2, 0.2) * 55 / Math.max(dt, 0.016) * 0.016;
+  hair.angV += acc * dt; hair.ang += hair.angV * dt;
+}
+function drawHair(t) {
+  const gw = ghostCv.width, gh = ghostCv.height, g = hctx, V = visRect();
+  if (hairCv.width !== gw || hairCv.height !== gh) { hairCv.width = gw; hairCv.height = gh; }
+  g.clearRect(0, 0, gw, gh); g.lineCap = "round"; g.strokeStyle = "rgb(9,8,8)";
+  const L0 = V.h * 0.52 * Math.max(0, hair.grow) * GS, spread = V.w * 0.15 * GS, cx = (V.x0 + V.w * hair.cx) * GS, top = V.y0 * GS - 3;
+  for (const s of hair.strands) {
+    const a = hair.ang + Math.sin(t * 0.8 + s.ph) * 0.03, a0 = hair.ang - hair.angV * 0.12, L = L0 * s.len; if (L < 1) continue;
+    const sx = cx + s.o * spread, ex = sx - Math.sin(a) * L, ey = top + Math.cos(a) * L;
+    const mx = sx - Math.sin(a0) * L * 0.5 + Math.cos(a0) * s.curl * L * 0.07, my = top + Math.cos(a0) * L * 0.5 + Math.sin(a0) * s.curl * L * 0.07;
+    g.globalAlpha = s.a; g.lineWidth = s.w * GS * (view.width / 640) * 1.6; g.beginPath(); g.moveTo(sx, top); g.quadraticCurveTo(mx, my, ex, ey); g.stroke();
+  }
+  ctx.globalAlpha = 0.92; ctx.imageSmoothingEnabled = true; ctx.drawImage(hairCv, 0, 0, view.width, view.height); ctx.globalAlpha = 1;
+}
+
 // ---- 次に何を起こすか。ひととおり出てから、順番を混ぜなおす ----
-let bag = ["blink", "shadow", "spider", "cross"];  // 最初の一巡は 横切る影 → 蜘蛛 → 影 → まばたき
-function nextEvent() { if (!bag.length) bag = ["shadow", "spider", "blink", "cross"].sort(() => Math.random() - .5); return bag.pop(); }
+const ALL_EV = ["shadow", "spider", "blink", "cross", "room", "hair"], NEEDS_FACE = { shadow: 1, spider: 1, blink: 1 };
+let bag = ["blink", "hair", "shadow", "room", "spider", "cross"];  // 最初の一巡は 横切る影 → 蜘蛛 → 部屋の影 → 影 → 髪 → まばたき
+function nextEvent(has) {                         // 顔が映っていないときは、顔が要らないものだけを選ぶ（背面カメラで部屋を映しているときなど）
+  if (!bag.length) bag = ALL_EV.slice().sort(() => Math.random() - .5);
+  for (let i = bag.length - 1; i >= 0; i--) if (has || !NEEDS_FACE[bag[i]]) return bag.splice(i, 1)[0];
+  return ["cross", "room", "hair"][Math.random() * 3 | 0];
+}
 function endEvent(a, b) { dir.mode = "quiet"; dir.t = 0; dir.wait = rand(a, b); }
 window.__trigger = name => {                      // 検証用：いますぐ起こす
   if (sh.on) shadowEnd();
-  spider.on = cross.on = mb.on = false; dir.mode = "quiet"; dir.t = 0; dir.wait = 0; dir.force = name;
+  if (rm.on) roomEnd();
+  spider.on = cross.on = mb.on = hair.on = false; dir.mode = "quiet"; dir.t = 0; dir.wait = 0; dir.force = name;
 };
 
 function tile(g, img, x0, y0, x1, y1, size, ox, oy) {
@@ -782,17 +973,19 @@ function drawGhostLayer(t) {
   if (!dir.level || ghost.vis < 0.01) { if (ghost.hardCut) { pctx.clearRect(0, 0, gw, gh); ghost.hardCut = false; } return 0; }
   const hw = ghost.hw * GS, x = ghost.x * GS, y = ghost.y * GS, g = rctx;
   const breath = Math.sin(t * 1.25) * hw * 0.012, nx = x, ny = y + hw * 0.5;
-  const x0 = Math.max(0, x - hw * 2.1), y0 = Math.max(0, y - hw * 1.6), x1 = Math.min(gw, x + hw * 2.1), y1 = Math.min(gh, y + hw * 6.6);
+  const tilted = Math.abs(mot.roll) > 0.03;       // 傾いているときは、処理の範囲を全体に広げる
+  const x0 = tilted ? 0 : Math.max(0, x - hw * 2.1), y0 = tilted ? 0 : Math.max(0, y - hw * 1.6), x1 = tilted ? gw : Math.min(gw, x + hw * 2.1), y1 = tilted ? gh : Math.min(gh, y + hw * 6.6);
   g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; g.clearRect(0, 0, gw, gh); g.imageSmoothingEnabled = true;
   // 形（体 → 頭）
-  g.drawImage(bodySpr, nx - 1.8 * hw, ny - BODY_TOP * hw + breath, BODY_W * hw, (BODY_H + BODY_TOP) * hw);
-  g.save(); g.translate(nx, ny); g.rotate(ghost.tilt);
+  g.save(); g.translate(nx, ny); g.rotate(mot.roll);             // 首の付け根を軸に、本当の上下に合わせて立たせる
+  g.drawImage(bodySpr, -1.8 * hw, -BODY_TOP * hw + breath, BODY_W * hw, (BODY_H + BODY_TOP) * hw);
+  g.rotate(ghost.tilt);
   g.drawImage(headSpr, -1.0 * hw, -1.6 * hw, HEAD_W * hw, HEAD_H * hw); g.restore();
   // 色（その場の暗部の色）と、内側のむら
   g.globalCompositeOperation = "source-atop"; g.fillStyle = ghostCol; g.fillRect(x0, y0, x1 - x0, y1 - y0);
   g.globalAlpha = 0.13; tile(g, blotchLit, x0, y0, x1, y1, hw * 2.6, t * hw * 0.05, t * hw * -0.03);
   if (dir.level >= 4) { g.globalAlpha = dir.level === 5 ? 0.10 : 0.05;
-    g.save(); g.translate(nx, ny); g.rotate(ghost.tilt); g.drawImage(hintSpr, -1.0 * hw, -1.6 * hw, HEAD_W * hw, HEAD_H * hw); g.restore(); }
+    g.save(); g.translate(nx, ny); g.rotate(mot.roll + ghost.tilt); g.drawImage(hintSpr, -1.0 * hw, -1.6 * hw, HEAD_W * hw, HEAD_H * hw); g.restore(); }
   // 欠け（輪郭が定まらない）
   g.globalCompositeOperation = "destination-out";
   g.globalAlpha = lerp(0.26, 0.16, (dir.level - 1) / 4); tile(g, blotchCut, x0, y0, x1, y1, hw * 2.2, t * hw * -0.07, t * hw * 0.11);
@@ -805,7 +998,7 @@ function drawGhostLayer(t) {
     pctx.globalCompositeOperation = "source-over"; pctx.globalAlpha = 0.8; pctx.drawImage(rawCv, 0, 0); }
   // 人物のところを抜く → 影が人の「後ろ」になる
   gctx.globalCompositeOperation = "source-over"; gctx.globalAlpha = 1; gctx.clearRect(0, 0, gw, gh); gctx.drawImage(perCv, 0, 0);
-  if (maskReady && face) { gctx.globalCompositeOperation = "destination-out"; gctx.imageSmoothingEnabled = true;
+  if (maskReady) { gctx.globalCompositeOperation = "destination-out"; gctx.imageSmoothingEnabled = true;
     gctx.drawImage(maskCv, 0, 0, gw, gh); gctx.drawImage(maskCv, 0, 0, gw, gh); gctx.globalCompositeOperation = "source-over"; }
   return ghost.vis * ghost.a;
 }
@@ -848,11 +1041,14 @@ function frame(now) {
   inferMs = lerp(inferMs, performance.now() - t0, 0.1);
   const T = window.__test;                                   // 検証用：顔の状態を外から上書きする
   if (T) { if (T.noface) face = null; else if (face) { if (T.blink != null) { face.blink = T.blink; face.blinkS = T.blink ? 1 : 0; } if (T.yaw != null) face.yaw = T.yaw; } }
+  stepCamera(dt);
   if ((frameN & 15) === 0) sampleScene();
 
   watchBlink(t);
   stepDirector(dt);
   stepShadow(dt, t);
+  stepRoom(dt, t);
+  stepHair(dt);
   stepSpider(dt, dir.blinkEdge);
   dtFrame = dt;
 
@@ -867,6 +1063,7 @@ function frame(now) {
   const ga = drawGhostLayer(t);
   if (ga > 0) { ctx.globalAlpha = ga; ctx.imageSmoothingEnabled = true; ctx.drawImage(ghostCv, 0, 0, W, H); ctx.globalAlpha = 1; }
   if (spider.on && face) drawSpider();
+  if (hair.on) drawHair(t);
   // 3) 粒状感と周辺の暗さ
   ctx.globalCompositeOperation = "overlay"; ctx.globalAlpha = 0.13;
   const ox = (Math.random() * 128) | 0, oy = (Math.random() * 128) | 0;
@@ -880,11 +1077,12 @@ function frame(now) {
     { const V = visRect(); ctx.strokeStyle = "#60a0e0"; ctx.lineWidth = 1; ctx.strokeRect(V.x0 + 2, V.y0 + 2, V.w - 4, V.h - 4); }
     if ((frameN & 3) === 0) hud.textContent =
       `${fps.toFixed(0)}コマ/秒  推論 ${inferMs.toFixed(0)}ms  ${delegateUsed}  ${W}×${H}\n` +
+      `動き ${mot.dx.toFixed(1)},${mot.dy.toFixed(1)}（${mot.src}）  ジャイロ ${gy.has ? "有" : "無"}  傾き ${(mot.roll * 57.3).toFixed(0)}°\n` +
       `影 濃さ${(ghost.vis * ghost.a).toFixed(2)} ${pale ? "白" : "黒"} 背景${localLum | 0}  位置 ${ghost.x | 0},${ghost.y | 0}\n` +
       `場面 ${dir.mode === "event" ? dir.ev : "待ち"}${noRoom ? "（立つ場所なし）" : ""}  段階 ${dir.level}  ${face ? (face.blink ? "まばたき" : "目あき") + "  向き " + face.yaw.toFixed(2) : "顔なし"}`;
   }
   frameN++;
-  window.__dbg = { spider, cross, mb, cap, sh, dir, ghost, setDrone, coverage, visRect, anchorOn, mask: () => [maskCv.width, maskCv.height, maskReady] };
+  window.__dbg = { spider, cross, mb, cap, sh, rm, hair, cam: mot, gy, dir, ghost, setDrone, coverage, visRect, anchorOn, mask: () => [maskCv.width, maskCv.height, maskReady] };
   window.__state = { face, mode: dir.mode, level: dir.level, side: dir.side, ghost: { x: ghost.x | 0, y: ghost.y | 0, hw: ghost.hw | 0, vis: +ghost.vis.toFixed(2) },
     fps, inferMs, delegateUsed, ghostCol, sceneLum };
 }
@@ -892,7 +1090,9 @@ function frame(now) {
 // ---------- 開始 ----------
 $("go").addEventListener("click", async () => {
   $("go").disabled = true; msg.textContent = "準備中…（初回はモデルの読み込みに少しかかります）";
+  const motionReady = requestMotion();             // センサーの許可は、押した直後（ほかの待ちより前）に求める
   try {
+    await motionReady.catch(() => {});
     if (!navigator.mediaDevices?.getUserMedia) throw new Error("NOCAM");
     await openCamera();
     await loadModels();
