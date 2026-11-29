@@ -497,7 +497,8 @@ function updateMask(prob, mw, mh) {
 }
 
 // 部屋の暗いところの色を拾って、影の色をその場の暗部になじませる
-let ghostCol = "rgb(8,9,11)", sceneLum = 80;
+let ghostCol = "rgb(8,9,11)", sceneLum = 80, localLum = 80, pale = false;
+const [locCv, lctx] = mkCanvas(4, 4, { willReadFrequently: true });
 function sampleScene() {
   tctx.drawImage(inCv, 0, 0, 8, 6);
   const d = tctx.getImageData(0, 0, 8, 6).data, px = [];
@@ -510,9 +511,18 @@ function sampleScene() {
   // 映像と同じ色の処理（彩度を落とし、青みのある暗さを掛ける）をしたうえで、その暗部よりさらに沈める
   const gray = r * .3 + g * .59 + b * .11, k = 0.3;
   r = lerp(r, gray, .55) * .56 * k; g = lerp(g, gray, .55) * .6 * k; b = lerp(b, gray, .55) * .65 * k;
-  // 真っ暗な部屋では黒に埋もれるので、わずかに浮かせる
-  const lift = clamp(1 - sceneLum / 45, 0, 1);
-  r = Math.max(r, 4 + 20 * lift); g = Math.max(g, 5 + 22 * lift); b = Math.max(b, 6 + 26 * lift);
+  // 影が立っている場所の背景の明るさ（色の処理をしたあとの値に直す）
+  if (dir.level) {
+    const k2 = inCv.width / view.width, hw = ghost.ahw * k2;
+    lctx.drawImage(inCv, ghost.ax * k2 - hw * 1.3, ghost.ay * k2 - hw, hw * 2.6, hw * 3, 0, 0, 4, 4);
+    const q = lctx.getImageData(0, 0, 4, 4).data; let s2 = 0;
+    for (let i = 0; i < q.length; i += 4) s2 += q[i] * .3 + q[i+1] * .59 + q[i+2] * .11;
+    localLum = lerp(localLum, s2 / 16 * 0.6, 0.5);
+  } else localLum = sceneLum * 0.6;
+  // 背景が明るければ暗い人影、背景が暗ければ白っぽい人影にする（行ったり来たりしないよう幅を持たせる）
+  if (pale ? localLum > 46 : localLum < 34) pale = !pale;
+  if (pale) { const v = localLum + 34; r = v * .92; g = v * .97; b = v * 1.04; }
+  else { const cap = Math.max(3, localLum - 40); const m = Math.max(r, g, b, 1), f = Math.min(1, cap / m); r *= f; g *= f; b *= f; }
   ghostCol = `rgb(${r | 0},${g | 0},${b | 0})`;
 }
 
@@ -520,28 +530,72 @@ function sampleScene() {
 // 影は、見ている人の目が離れている間（まばたき・よそ見）にだけ動く。
 // 1:遠くに立つ → 5:真後ろ。5 のあと、まばたきの間に消える。
 const LV = [null,
-  { off: 2.4,  up: .05, sc: .34, a: .50, fol: .12 },
-  { off: 1.9,  up: .15, sc: .48, a: .62, fol: .22 },
-  { off: 1.45, up: .30, sc: .66, a: .80, fol: .42 },
-  { off: 1.05, up: .50, sc: .90, a: .90, fol: .70 },
-  { off: .45,  up: .95, sc: 1.2, a: .96, fol: .95 }];
-const dir = { mode: "quiet", t: 0, wait: rand(6, 10), level: 0, side: 1, lastSide: 0, sinceAdv: 0, gap: 6, awayT: 0, awayUsed: false,
+  { off: 2.4,  up: .05, sc: .34, a: .80, fol: .12 },
+  { off: 1.9,  up: .15, sc: .48, a: .85, fol: .22 },
+  { off: 1.45, up: .30, sc: .66, a: .90, fol: .42 },
+  { off: 1.05, up: .45, sc: .90, a: .95, fol: .70 },
+  { off: .66,  up: .55, sc: 1.12, a: .98, fol: .95 }];
+const dir = { mode: "quiet", t: 0, wait: rand(4, 7), level: 0, side: 1, lastSide: 0, sinceAdv: 0, gap: 6, awayT: 0, awayUsed: false,
   lostT: 0, hold: 0, whispered: false, farSaid: false, omenDur: .7, omenWait: 6, omenBox: null, phLeft: 0, cycles: 0, prevBlink: false };
 const ghost = { x: 0, y: 0, hw: 10, ax: 0, ay: 0, ahw: 10, fx: 0, fy: 0, fw: 1, vis: 0, visTo: 0, visTau: 0, a: .5, tau: 1, tilt: 0, hardCut: false };
 const phantom = { on: false, x: 0, y: 0, s: 10 };
 let face = null;   // {cx, cy, w, h, blink, yaw}（映像の画素）
 
+// 画面に実際に見えている範囲（映像の画素）。object-fit: cover ではみ出す分は見えない
+function visRect() {
+  const W = view.width, H = view.height, cw = view.clientWidth || W, ch = view.clientHeight || H;
+  const s = Math.max(cw / W, ch / H), vw = cw / s, vh = ch / s;
+  return { x0: (W - vw) / 2, y0: (H - vh) / 2, x1: (W + vw) / 2, y1: (H + vh) / 2, w: vw, h: vh };
+}
+// 頭を置く場所が、どのくらい人物に隠れるか（0〜1）。人物の切り抜きから数える
+function coverage(x, y, hw) {
+  if (!maskReady) return 0;
+  const mw = maskCv.width, mh = maskCv.height, W = view.width, H = view.height;
+  const x0 = Math.max(0, Math.floor((x - hw * .5) / W * mw)), x1 = Math.min(mw - 1, Math.ceil((x + hw * .5) / W * mw));
+  const y0 = Math.max(0, Math.floor((y - hw * .65) / H * mh)), y1 = Math.min(mh - 1, Math.ceil((y + hw * .65) / H * mh));
+  let s = 0, n = 0;
+  for (let yy = y0; yy <= y1; yy++) for (let xx = x0; xx <= x1; xx++) { s += maskAlpha[yy * mw + xx]; n++; }
+  return n ? s / n : 1;
+}
+// その段階で立つ位置。画面に見えている範囲の中で、人物に隠れきらない場所を実際に探す
+const COVER = [0, 0, 0, 0.05, 0.3, 0.42];              // 段階ごとの「人物に隠れる割合」の狙い。近いほど肩越しになる
+let noRoom = false;
+function anchorOn(level, s) {
+  const L = LV[level], V = visRect(), hw = Math.min(face.w * L.sc, V.w * 0.42);
+  const inset = hw * 0.75 + V.w * 0.07, lim = s > 0 ? V.x1 - inset : V.x0 + inset;
+  const wantX = face.cx + s * face.w * L.off, wantY = face.cy - face.w * L.up;
+  const yTop = V.y0 + hw * 0.8 + V.h * 0.05, yBot = Math.max(yTop, V.y1 - hw * 1.5);
+  let best = null;
+  for (let i = 0; i <= 14; i++) {
+    const x = lerp(face.cx + s * face.w * 0.3, lim, i / 14);
+    if ((x - lim) * s > 0.5) continue;
+    for (const dy of [0, -0.35, -0.7, -1.1, 0.35]) {
+      const y = clamp(wantY + dy * face.w, yTop, yBot), c = coverage(x, y, hw);
+      if (c > 0.75) continue;                              // ほぼ隠れてしまう場所は使わない
+      const score = Math.abs(c - COVER[level]) * 2.2 + Math.abs(x - wantX) / V.w * 0.6 + Math.abs(y - wantY) / V.h * 0.5;
+      if (!best || score < best.score) best = { x, y, hw, score, c };
+    }
+  }
+  return best;
+}
+function anchorFor(level) {
+  const a = anchorOn(level, dir.side); if (a) return a;
+  const b = anchorOn(level, -dir.side); if (b) dir.side = -dir.side;   // こちら側に余地がなければ反対側
+  return b;
+}
 function place(level, hard) {
-  const L = LV[level], W = view.width, H = view.height;
-  ghost.ax = clamp(face.cx + dir.side * face.w * L.off, W * .05, W * .95);
-  ghost.ay = clamp(face.cy - face.w * L.up, H * .04, H * .9);
-  ghost.ahw = face.w * L.sc; ghost.fx = face.cx; ghost.fy = face.cy; ghost.fw = face.w;
+  const L = LV[level], A = anchorFor(level);
+  noRoom = !A; if (!A) return false;                       // 人物が画面を埋めていて、立つ場所がない
+  ghost.ax = A.x; ghost.ay = A.y;
+  ghost.ahw = A.hw; ghost.fx = face.cx; ghost.fy = face.cy; ghost.fw = face.w;
   if (hard) { ghost.x = ghost.ax; ghost.y = ghost.ay; ghost.hw = ghost.ahw; ghost.a = L.a; ghost.hardCut = true; ghost.tau = 1.0; }
   else ghost.tau = 3.2;                          // 目を離してくれないときは、気づかれない速さでにじり寄る
+  return true;
 }
 function step(hard) {
   if (dir.level >= 5 || !face) return;
-  dir.level++; place(dir.level, hard); dir.sinceAdv = 0; dir.gap = rand(5, 9);
+  if (!place(dir.level + 1, hard)) { dir.sinceAdv = Math.min(dir.sinceAdv, 18); return; }
+  dir.level++; dir.sinceAdv = 0; dir.gap = rand(5, 9);
   if (dir.level === 5) { dir.hold = 0; dir.whispered = false; }
   thud(screenPan(ghost.ax), 0.35 + dir.level * 0.13); setDrone(dir.level);
   if (dir.level === 3 && !dir.farSaid && Math.random() < 0.6 && sas) { dir.farSaid = true; sas.say("far", { vol: 0.45 }); }
@@ -562,11 +616,13 @@ function stepDirector(dtReal) {
     if (has) dir.t += dt;
     if (has && dir.t > dir.wait) {
       // 現れる側：画面の余白が広いほう。余白が同じくらいなら前回と逆
-      const room = face.cx < W * .42 ? 1 : face.cx > W * .58 ? -1 : 0;
+      const V = visRect(), rr = V.x1 - face.cx, rl = face.cx - V.x0;
+      const room = rr - rl > V.w * .15 ? 1 : rl - rr > V.w * .15 ? -1 : 0;
       dir.side = room || (dir.lastSide ? -dir.lastSide : (Math.random() < .5 ? 1 : -1));
-      const L = LV[2];
-      dir.omenBox = { x: clamp(face.cx + dir.side * face.w * L.off, W * .08, W * .92), y: face.cy - face.w * L.up, s: face.w * L.sc * 1.25 };
-      dir.mode = "omen"; dir.t = 0; dir.omenDur = rand(.45, .85); dir.omenWait = rand(4, 8);
+      const A = anchorFor(2); noRoom = !A;
+      if (!A) { dir.t = dir.wait - 2; return finishPhantom(false, dtReal); }      // 立つ場所ができるまで待つ
+      dir.omenBox = { x: A.x, y: A.y, s: A.hw * 1.25 };
+      dir.mode = "omen"; dir.t = 0; dir.omenDur = rand(.5, .9); dir.omenWait = dir.cycles ? rand(4, 8) : rand(2.5, 4.5);
     }
   } else if (dir.mode === "omen") {              // 前触れ：誰もいないところに、一瞬だけ顔の枠が出る
     dir.t += dt;
@@ -574,8 +630,8 @@ function stepDirector(dtReal) {
     else if (dir.t > dir.omenDur + dir.omenWait) { dir.mode = "arrive"; dir.t = 0; }
   } else if (dir.mode === "arrive") {            // まばたきの間に、遠くに立っている
     if (has) dir.t += dt;
-    if (has && (face.blink || away)) { dir.level = 1; place(1, true); ghost.vis = ghost.visTo = 1; ghost.visTau = 0; enter(); }
-    else if (has && dir.t > 7) { dir.level = 1; place(1, true); ghost.vis = 0; ghost.visTo = 1; ghost.visTau = 4; enter(); }
+    if (has && (face.blink || away)) { if (place(1, true)) { dir.level = 1; ghost.vis = ghost.visTo = 1; ghost.visTau = 0; enter(); } }
+    else if (has && dir.t > 5) { if (place(1, true)) { dir.level = 1; ghost.vis = 0; ghost.visTo = 1; ghost.visTau = 4; enter(); } }
   } else if (dir.mode === "present") {
     if (!has) { if (dir.lostT > 2) { dir.mode = "alone"; dir.t = 0; } }
     else {
@@ -647,9 +703,9 @@ function drawGhostLayer(t) {
     g.save(); g.translate(nx, ny); g.rotate(ghost.tilt); g.drawImage(hintSpr, -1.0 * hw, -1.6 * hw, HEAD_W * hw, HEAD_H * hw); g.restore(); }
   // 欠け（輪郭が定まらない）
   g.globalCompositeOperation = "destination-out";
-  g.globalAlpha = lerp(0.38, 0.2, (dir.level - 1) / 4); tile(g, blotchCut, x0, y0, x1, y1, hw * 2.2, t * hw * -0.07, t * hw * 0.11);
+  g.globalAlpha = lerp(0.26, 0.16, (dir.level - 1) / 4); tile(g, blotchCut, x0, y0, x1, y1, hw * 2.2, t * hw * -0.07, t * hw * 0.11);
   g.imageSmoothingEnabled = false;
-  g.globalAlpha = lerp(0.2, 0.1, (dir.level - 1) / 4); tile(g, grainCut, x0, y0, x1, y1, 64, Math.random() * 64 | 0, Math.random() * 64 | 0);
+  g.globalAlpha = lerp(0.14, 0.08, (dir.level - 1) / 4); tile(g, grainCut, x0, y0, x1, y1, 64, Math.random() * 64 | 0, Math.random() * 64 | 0);
   g.imageSmoothingEnabled = true; g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
   // 残像（暗いところを撮ったときの、もたつく感じ）。位置が飛んだコマでは引きずらない
   if (ghost.hardCut) { pctx.globalCompositeOperation = "source-over"; pctx.globalAlpha = 1; pctx.clearRect(0, 0, gw, gh); pctx.drawImage(rawCv, 0, 0); ghost.hardCut = false; }
@@ -740,12 +796,15 @@ function frame(now) {
 
   if (debug) {
     ctx.globalAlpha = 0.3; if (maskReady) ctx.drawImage(maskCv, 0, 0, W, H); ctx.globalAlpha = 1;
-    if ((frameN & 7) === 0) hud.textContent =
+    if (dir.level) { ctx.strokeStyle = "#e060c0"; ctx.lineWidth = 2; ctx.strokeRect(ghost.x - ghost.hw * 1.4, ghost.y - ghost.hw, ghost.hw * 2.8, ghost.hw * 4); }
+    { const V = visRect(); ctx.strokeStyle = "#60a0e0"; ctx.lineWidth = 1; ctx.strokeRect(V.x0 + 2, V.y0 + 2, V.w - 4, V.h - 4); }
+    if ((frameN & 3) === 0) hud.textContent =
       `${fps.toFixed(0)}コマ/秒  推論 ${inferMs.toFixed(0)}ms  ${delegateUsed}  ${W}×${H}\n` +
-      `場面 ${dir.mode}  段階 ${dir.level}  ${face ? (face.blink ? "まばたき" : "目あき") + "  向き " + face.yaw.toFixed(2) : "顔なし"}`;
+      `影 濃さ${(ghost.vis * ghost.a).toFixed(2)} ${pale ? "白" : "黒"} 背景${localLum | 0}  位置 ${ghost.x | 0},${ghost.y | 0}\n` +
+      `場面 ${dir.mode}${noRoom ? "（立つ場所なし）" : ""}  段階 ${dir.level}  ${face ? (face.blink ? "まばたき" : "目あき") + "  向き " + face.yaw.toFixed(2) : "顔なし"}`;
   }
   frameN++;
-  window.__dbg = { dir, ghost, place, setDrone };
+  window.__dbg = { dir, ghost, place, setDrone, coverage, visRect, anchorOn, mask: () => [maskCv.width, maskCv.height, maskReady] };
   window.__state = { face, mode: dir.mode, level: dir.level, side: dir.side, ghost: { x: ghost.x | 0, y: ghost.y | 0, hw: ghost.hw | 0, vis: +ghost.vis.toFixed(2) },
     phantom: phantom.on, count: n, fps, inferMs, delegateUsed, ghostCol, sceneLum };
 }
