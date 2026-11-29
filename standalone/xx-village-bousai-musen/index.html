@@ -1968,7 +1968,8 @@ var JOBS={
   /* OtoFX の音。place・echo を足せる */
   fx:function(s){var y=FX.render(s.name,s.o||{});var ch=[y[0],y[1]],sr=y.rate||48000;
     if(s.place){var p=FX.place(ch,Object.assign({rate:sr},s.place));ch=[p[0],p[1]]}if(s.echo){var e=FX.echo((function(){var q=[ch[0],ch[1]];q.rate=sr;return q})(),Object.assign({rate:sr},s.echo));ch=[e[0],e[1]]}
-    if(s.loop){var f=(sr*.5)|0,n=ch[0].length-f;for(var c=0;c<2;c++){var a=ch[c],o=new Float32Array(n);for(var i=0;i<n;i++)o[i]=i<f?a[i]*(i/f)+a[n+i]*(1-i/f):a[i];ch[c]=o}}
+    if(s.loop){if(s.o&&s.o.sec){var m=Math.min(ch[0].length,(s.o.sec*sr)|0);ch=[ch[0].subarray(0,m),ch[1].subarray(0,m)]}
+      var f=(sr*.5)|0,n=ch[0].length-f;for(var c=0;c<2;c++){var a=ch[c],o=new Float32Array(n);for(var i=0;i<n;i++)o[i]=i<f?a[i]*(i/f)+a[n+i]*(1-i/f):a[i];ch[c]=o}}
     if(s.sr&&s.sr<sr){ch=[resamp(bq(ch[0],'lp',s.sr*.42,.7,sr),sr,s.sr),resamp(bq(ch[1],'lp',s.sr*.42,.7,sr),sr,s.sr)];sr=s.sr}
     return{sr:sr,ch:s.peak?norm(ch,s.peak):ch}},
   /* 波の音：くり返せる 26 秒。寄せる音が、ゆっくり何度か */
