@@ -278,6 +278,27 @@ button.take.on{border-color:var(--ac);background:var(--ac-soft);box-shadow:none}
     <div class="chips" id="fxvoice"></div>
     <div class="row"><label class="stat" style="display:flex;gap:6px;align-items:center;color:var(--fg)">移調 <select id="fxst" aria-label="効果音の移調"><option value="-12">−12</option><option value="-5">−5</option><option value="0" selected>0</option><option value="5">+5</option><option value="12">+12</option></select> 半音</label><label class="stat" style="display:flex;gap:6px;align-items:center;color:var(--fg)"><input type="checkbox" id="fxradio"> AM ラジオごしに（OtoFX.radio）</label><span class="stat" id="fxstat" aria-live="polite"></span></div>
   </section>
+  <section id="s-breath">
+    <h2>息切れ <small>OtoVoice.breathless(文, {level, effort, tired, drop}) ／ OtoVoice.breath(種類)</small></h2>
+    <p class="note">1.5.0 で足しました。文を、息ひとつぶんの短い句に切って話し、あいだに息の音を入れます。息の音は、話し声の息つぎを測った研究の値（山が 約 500・1450・1700Hz）に合わせた、口を軽く開けた形の雑音です。<code>&lt;pause&gt;</code> と文の終わりで句が切れ、長い句は途中で短く息をつぎます。「声の抜け」（1.5.1）を上げると、句の終わりで声帯の音だけが先に消えて、息の音で言い終わります。</p>
+    <span class="lab">文（書きかえて鳴らせます。声と速さは、いちばん上の欄のもの）</span>
+    <textarea id="brtxt" spellcheck="false" aria-label="息切れで読ませる文">[ 'gVnfaI@r. ] &lt;pause 0.6&gt; [ 'weI 'Of. ] &lt;pause 0.7&gt; [ 's@mbAdiz 'stIl 'faItIN. ] &lt;pause 0.6&gt; [ D@ 'brIdZ. ]</textarea>
+    <div class="row" style="flex-wrap:wrap;gap:8px 18px">
+      <label class="stat" style="display:flex;gap:6px;align-items:center;color:var(--fg)">息の大きさ <input type="range" id="brlv" min="-34" max="-8" step="1" value="-22"><span id="brlvv">−22 dB</span></label>
+      <label class="stat" style="display:flex;gap:6px;align-items:center;color:var(--fg)">息の荒さ <input type="range" id="bref" min="0" max="1" step="0.05" value="0.35"><span id="brefv">0.35</span></label>
+      <label class="stat" style="display:flex;gap:6px;align-items:center;color:var(--fg)">抑揚の疲れ <input type="range" id="brtd" min="0" max="1" step="0.05" value="0.5"><span id="brtdv">0.5</span></label>
+      <label class="stat" style="display:flex;gap:6px;align-items:center;color:var(--fg)">声の抜け <input type="range" id="brdp" min="0" max="1" step="0.05" value="0"><span id="brdpv">0</span></label>
+      <label class="stat" style="display:flex;gap:6px;align-items:center;color:var(--fg)">抜ける句の割合 <input type="range" id="brdr" min="0" max="1" step="0.05" value="1"><span id="brdrv">1</span></label>
+    </div>
+    <div class="row">
+      <button id="brplay" type="button">息切れで鳴らす</button>
+      <button id="brplain" class="plain" type="button">ふつうに鳴らす</button>
+      <span class="stat" id="brst"></span>
+    </div>
+    <span class="lab">息の音だけ</span>
+    <div class="chips" id="brk"></div>
+    <p class="note">息の大きさは、話し声より何 dB 小さいか。ふだんの息つぎは 約 −28 dB という測定があります。調子 <code>tired</code>（疲れた声）も足しました（「話す」の文に <code>&lt;style tired&gt;</code> と書くか、<code>{style:'tired'}</code>）。</p>
+  </section>
   <section>
     <h2>書き方の早見</h2>
     <div class="tw"><table>
@@ -552,6 +573,20 @@ for(const n of F.NAMES){const b=document.createElement('button');b.type='button'
   $(n.group==='horror'?(n.kind==='bed'?'fxbed':'fxhit'):'fx'+n.group).appendChild(b)}
 $('stop').addEventListener('click',stop);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&b.id!=='stop'&&!b.closest('#s-fx'))stop()},true);
+})();
+</script>
+<script>
+/* 息切れ（OtoVoice 1.5.0）の確認 */
+(()=>{const $=id=>document.getElementById(id),V=window.OtoVoice;if(!V||!V.breathless){const s=$('s-breath');if(s)s.hidden=true;return}
+let ac=null,node=null,on=null;const stop=()=>{if(node){try{node.onended=null;node.stop()}catch(e){}node=null}if(on){on.classList.remove('on');on=null}};
+const play=(x,b)=>{const g=$('stop');if(g)g.click();stop();if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const s=ac.createBufferSource();s.buffer=V.buffer(ac,x);s.connect(ac.destination);s.onended=()=>{if(node===s)stop()};s.start();node=s;on=b;b.classList.add('on')};
+const vo=()=>{const v=$('voice'),sp=$('speed');const o={};if(v&&v.value)o.voice=v.value;if(sp&&+sp.value)o.speed=+sp.value;return o};
+for(const [id,f] of [['brlv',v=>(v<0?'−'+(-v):v)+' dB'],['bref',v=>v],['brtd',v=>v],['brdp',v=>v],['brdr',v=>v]]){const e=$(id),o=$(id+'v');e.addEventListener('input',()=>{o.textContent=f(+e.value)})}
+const run=(b,fn)=>{if(on===b){stop();return}$('brst').textContent='作っています…';setTimeout(()=>{try{const t0=performance.now(),x=fn();$('brst').textContent=(x.length/16000).toFixed(1)+' 秒（'+Math.round(performance.now()-t0)+' ミリ秒で作りました）';play(x,b)}catch(e){$('brst').textContent=e.message||String(e)}},20)};
+$('brplay').addEventListener('click',e=>run(e.currentTarget,()=>V.breathless($('brtxt').value,Object.assign(vo(),{level:+$('brlv').value,effort:+$('bref').value,tired:+$('brtd').value,drop:+$('brdp').value,dropRate:+$('brdr').value}))));
+$('brplain').addEventListener('click',e=>run(e.currentTarget,()=>V.speak($('brtxt').value,vo())));
+for(const [k,lab] of [['in','吸う'],['out','吐く'],['catch','短く吸う'],['sigh','ため息']]){const b=document.createElement('button');b.type='button';b.className='plain';b.textContent=lab;b.addEventListener('click',()=>run(b,()=>V.breath(k,{eff:+$('bref').value})));$('brk').append(b)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.closest('#s-breath'))stop()},true);
 })();
 </script>
 

@@ -1,9 +1,9 @@
-/*! OtoStudio 1.3.0（TextScore 2.1.0 ＋ OtoVoice 1.4.4）— 演奏（楽器・ドラム・歌声）と、話し声・歌声の合成を、1つのファイルに。依存なし・外部通信なし・録音なし
+/*! OtoStudio 1.4.2（TextScore 2.1.0 ＋ OtoVoice 1.5.2）— 演奏（楽器・ドラム・歌声）と、話し声・歌声の合成を、1つのファイルに。依存なし・外部通信なし・録音なし
  *  はじめに OtoVoice（話す・歌う）、つづいて TextScore（譜面・楽器・再生・書き出し）。それぞれの手引きは、それぞれの頭のコメントにある。効果音は、別のファイル otofx.js（OtoFX）。
  *  ブラウザでは OtoStudio.TextScore・OtoStudio.OtoVoice。TextScore・OtoVoice という名前でも使える。Node では require の返り値が OtoStudio */
 (function(){
 var __OV,__TS;
-/*! OtoVoice 1.4.4 — 話す・歌う。音素で書く、軽い音声合成（依存なし・外部通信なし・録音なし）
+/*! OtoVoice 1.5.2 — 話す・歌う。音素で書く、軽い音声合成（依存なし・外部通信なし・録音なし）
  *
  * 文を書くと、その場で計算して声にする。話し声（16kHz）と歌声（32kHz）。録音・辞書・通信は使わない。
  * 読み方を、音素（発音のいちばん小さな単位）で書ける。AI が台詞を書く前提なので、読めないところは、黙って飛ばさずにエラーで知らせる。
@@ -19,6 +19,8 @@ var __OV,__TS;
  *
  * ■ API
  *   OtoVoice.speak(文,o)       話す → Float32Array（16kHz）。読めないところがあれば Error を投げる（e.errors に一覧）
+ *   OtoVoice.breathless(文,o)  息切れした話し方（1.5.0）。文を短い句に切って話し、あいだに息の音を入れる → Float32Array（16kHz）。o.level 息の大きさ（話し声より何 dB 下か。既定 -22）／o.effort 息の荒さ 0〜1／o.tired 抑揚の疲れ 0〜1。そのほかは speak と同じ
+ *   OtoVoice.breath(種類,o)     息の音だけ（1.5.0）。種類は 'in' 吸う・'out' 吐く・'catch' 短く吸う・'sigh' ため息 → Float32Array（16kHz）。o.sec 長さ／o.eff 力み 0〜1／o.gain／o.seed。調子 'tired'（疲れた声）も足した
  *   OtoVoice.check(文,o)       確かめる → {ok, errors, seconds, kana, phonemes, segments, contour, marks}。音は作らない。文がどう読まれるかを、かなと音素で返す
  *                              （contour は高さの動き [秒, Hz, 声が出ているか]、marks は音素の始まる時刻。図にするとき用）
  *   OtoVoice.toPhonemes(文,o)  かなの文を、自動の規則をかけたあとの音素の列（/ … /）に直す。直した文は、かなのときと同じ音になる
@@ -349,7 +351,9 @@ return (()=>{
     joy:{sp:1.1,pm:1.15,rg:1.7,jit:.05,trem:0,lng:1.75,amp:1.15,br:.15,crack:0,up:.11,eff:.2,pz:.85,fs:1.05},
     // 下の2つと、上の eff・pz・gasp・fs は、新しい道すじで足したもの（(推定) 値は私の見積もり）
     sad:{sp:.86,pm:.92,rg:.55,jit:.05,trem:.012,lng:1.25,amp:.85,br:.35,crack:0,up:0,eff:-.25,pz:1.4},
-    whisper:{sp:.9,pm:1,rg:.5,jit:.03,trem:0,lng:1,amp:.9,br:0,crack:0,up:0,wh:1,pz:1.1}};
+    whisper:{sp:.9,pm:1,rg:.5,jit:.03,trem:0,lng:1,amp:.9,br:0,crack:0,up:0,wh:1,pz:1.1},
+    // 1.5.0：疲れた声（(推定) 値は見積もり。耳での照合はしていない）
+    tired:{sp:.9,pm:.95,rg:.6,jit:.075,trem:.016,lng:1.15,amp:.84,br:.2,crack:.03,up:0,eff:-.2,pz:1.5}};
   const KT={},CMAP={sh:'S',j:'dZ',ch:'tS',f:'F',r:'4',ng:'N'};
   ('あa いi うu えe おo かka きki くku けke こko さsa しshi すsu せse そso たta ちchi つtsu てte とto なna にni ぬnu ねne のno '+
    'はha ひhi ふfu へhe ほho まma みmi むmu めme もmo やya ゆyu よyo らra りri るru れre ろro わwa をo '+
@@ -1291,7 +1295,7 @@ return{VERSION:'0.9.2',sing,singNotes,parse,kana,VOICES,REGS,SR,EV:EVM};
    ・読めなかった文字・記号があれば、黙って飛ばさずに、エラーにする（{strict:false} で、飛ばして続ける）
    ・歌は、歌詞の / / のところを拍に直して、OtoSing に渡す（OtoSing そのものは変えていない） */
 const OtoVoice=(function(){
-  const VERSION='1.4.4';
+  const VERSION='1.5.2';
   // 声の見本（(推定) 値は見積もり。f0＝高さ Hz、scale＝口の大きさの逆数：大きいほど小さな体）。OtoVoice.VOICES.名前={f0,scale,…} で足せる
   // sing＝歌うときに使う歌声の見本の名前。自分で足す声は、下の「声の質」の項目でも書ける： OtoVoice.VOICES.haha={f0:190,size:1.12,soft:.7,breathy:.3}
   const VOICES={otoko:{label:'男（見本）',f0:118,scale:1,sing:'otoko'},onna:{label:'女（見本。低めの女に聞こえる）',f0:215,scale:1.17,sing:'onna'},kodomo:{label:'子供（見本。平均より少し高い女に聞こえる）',f0:290,scale:1.3,sing:'kodomo'},
@@ -1721,7 +1725,62 @@ const OtoVoice=(function(){
     for(const r of rows){if(r.pause){L.push(pad('_',5)+Math.round(r.dur));continue}if(r.en!==en){en=r.en;L.push('lang '+(en?'en':'ja'))}
       L.push((pad(r.sym,5)+pad(Math.round(r.dur),5)+(r.p?' p '+r.p.map(x=>(x.st>0?'+':'')+x.st).join(' '):'')+(r.unv?' unv':'')+(r.asp!=null?' asp '+r.asp:'')+(r.vol!=null?' vol '+r.vol:'')).trimEnd())}
     return L.join('\n')}
-  return{speakRows,checkRows,toRows,parseRows,NAT:NATDEF,CON:CONDEF,singVoice,noteAttr,VERSION,speak,sing,check,toPhonemes,lyric,radio,buffer,VOICES,voices,DIMS,voiceAt,STYLES:Object.keys(RSP.STY),RSP,OtoSing,SR:{speak:RSP.SRV,sing:OtoSing.SR,radio:24000}};
+
+  /* ---- 1.5.0：息の音（breath）と、息切れした話し方（breathless） ----
+     息の音：口を軽く開けた形（あいまい母音）を通った雑音。山の位置は、話し声の息つぎを測った値（男の吸う息：約 500・1450・1700Hz が強く、1000・2200・3000・3700Hz が弱い。全体は平らめで、高いほうへ下がる。
+     Werner ほか 2023）。吸うと吐くで音色はほとんど変えず（同じ研究で、空気の向きによる一般的な差は出ていない）、強さの動きで分ける。近すぎるマイクの低い「ぼふっ」と高い「しゃー」は入れない。
+     (推定) 山の幅と強さの比、強さの動き、乱れの速さは見積もり */
+  const BRPK=[[500,190,.6],[1000,260,.28],[1450,230,.8],[1700,210,1],[2200,300,.3],[3000,380,.24],[3700,450,.18]],BRSEC={in:.46,out:.6,catch:.2,sigh:.85};
+  const brRng=sd=>{let r=(sd*2654435761)>>>0||1;return()=>{r=(r+0x6D2B79F5)>>>0;let t=r;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}};
+  const actRms=x=>{let p=1e-9;for(let i=0;i<x.length;i++){const a=x[i]<0?-x[i]:x[i];if(a>p)p=a}let e=0,c=0;for(let i=0;i<x.length;i++){const a=x[i]<0?-x[i]:x[i];if(a>p*.05){e+=a*a;c++}}return Math.sqrt(e/Math.max(1,c))};
+  function breath(kind,o){
+    o=o||{};if(!BRSEC[kind])throw new Error('知らない息の種類「'+kind+'」（in 吸う／out 吐く／catch 短く吸う／sigh ため息）');
+    const sr=RSP.SRV,dur=o.sec||BRSEC[kind],n=Math.max(1,Math.round(dur*sr)),x=new Float32Array(n),eff=o.eff==null?.4:Math.max(0,Math.min(1,o.eff)),rnd=brRng(o.seed==null?Math.floor(Math.random()*1e9):o.seed),sh=(kind==='out'||kind==='sigh'?.93:1.04)*(o.shift||1),inh=kind==='in'||kind==='catch';
+    const st=BRPK.map(p=>({f:Math.min(sr*.46,p[0]*sh*(.97+.06*rnd())),bw:p[1],g:p[2]*(p[0]>2000?.6+.8*eff:1),y1:0,y2:0}));
+    let b0=0,b1=0,b2=0,fl=0,hp=0,hx=0,lp=0;const kf=1-Math.exp(-6.2832*35/sr),khp=Math.exp(-6.2832*330/sr),klp=1-Math.exp(-6.2832*(inh?5200:4200)/sr);
+    for(let i=0;i<n;i++){const u=i/n,w=rnd()*2-1;b0=.99765*b0+w*.099046;b1=.963*b1+w*.2965164;b2=.57*b2+w*1.0526913;const pn=(b0+b1+b2+w*.1848)*.055+w*.75;
+      // 強さ：吸う息は、ゆっくり立ち上がって、すっと切れる。吐く息は、すぐ出て、長く消える。力むほど、立ち上がりが速い
+      let e=kind==='in'?Math.pow(Math.sin(Math.PI*Math.pow(u,.75+.5*eff)),1.3)*(.55+.45*u):kind==='catch'?Math.pow(Math.sin(Math.PI*Math.pow(u,.6)),1.1):Math.pow(Math.sin(Math.PI*Math.pow(u,.42)),1.2)*(1-.45*u);
+      fl+=((rnd()*2-1)-fl)*kf;e*=1+.9*fl;
+      let v=pn*.12;const gl=1+(inh?.05:-.06)*u;for(const q of st){const R=Math.exp(-Math.PI*q.bw/sr),y=pn*(1-R)+2*R*Math.cos(6.2832*q.f*gl/sr)*q.y1-R*R*q.y2;q.y2=q.y1;q.y1=y;v+=y*q.g}
+      v*=e;const h=v-hx+khp*hp;hx=v;hp=h;lp+=(h-lp)*klp;x[i]=lp}
+    if(kind==='sigh'&&o.voice!==0){const a=actRms(x)*8*(o.voice==null?.35:o.voice),f0=o.f0||118;let ph=0,y1=0,y2=0;   // ため息：終わりのほうに、かすかな声が混じる
+      for(let i=0;i<n;i++){const u=i/n;ph+=f0*(1-.18*u)/sr;if(ph>1)ph-=1;const g=ph<.6?Math.sin(Math.PI*ph/.6):0,ev=Math.pow(Math.sin(Math.PI*Math.min(1,u*1.6)),2)*(1-u)*.5,R=Math.exp(-Math.PI*120/sr),y=(g-.3)*(1-R)+2*R*Math.cos(6.2832*560/sr)*y1-R*R*y2;y2=y1;y1=y;x[i]+=y*ev*a}}
+    const g=(o.gain==null?1:o.gain)*.25/actRms(x);for(let i=0;i<n;i++)x[i]*=g;return x}
+  /* 息切れした話し方：文を、息ひとつぶんの短い句に切って、句ごとに話し、あいだに息の音を入れる。
+     o.level 息の大きさ（話し声より何 dB 下か。既定 -22。ふだんの息つぎは 約 -28）／o.effort 息の荒さ 0〜1（既定 0.35。吐く息が入る割合、句の途中の息つぎ、息の立ち上がり）／
+     o.tired 抑揚の疲れ 0〜1（既定 0.5。句の中で声が小さく低くなっていく、句の終わりが息に溶ける、出だしだけ速い）／o.drop 声の抜け 0〜1（1.5.1。既定 0。句の終わりで、声帯の音だけが先に消えて、口の動きは息のまま続く）／o.dropRate 声が抜ける句の割合 0〜1（1.5.2。既定 1。0.3 なら、3つに1つほどの句だけ。どの句かは seed で決まる）／o.lead:false で、はじめの吸う息を入れない／o.end:false で、終わりの息を入れない／
+     そのほかは speak と同じ（voice・speed・style など。style を書かなければ 'tired'）。返り値は Float32Array（16kHz。.seconds 長さ、.drops 句ごとに声が抜けたか、つき） */
+  function breathless(text,o){
+    o=Object.assign({},o);const lv=o.level==null?-22:o.level,ef=o.effort==null?.35:Math.max(0,Math.min(1,o.effort)),td=o.tired==null?.5:Math.max(0,Math.min(1,o.tired)),dp=Math.max(0,Math.min(1,o.drop||0)),lead=o.lead!==false,endB=o.end!==false,seed=o.seed==null?Math.floor(Math.random()*1e9):o.seed,rnd=brRng(seed+17),sr=RSP.SRV;
+    const dr=o.dropRate==null?1:Math.max(0,Math.min(1,o.dropRate)),rnd2=brRng(seed+91);for(const k of ['level','effort','tired','drop','dropRate','lead','end'])delete o[k];if(!o.style)o.style='tired';const B=RSP.STY[o.style]||RSP.STY.calm;
+    // 1) 句に切る：<pause> と、文の終わり。長い句（英語）は、まん中の語の切れ目で、短い息つぎを入れる
+    const G=[];String(text).split(/(<pause[^>]*>)/).forEach(t=>{const m=/^<pause\s*([\d.]*)/.exec(t);if(m){if(G.length)G[G.length-1].p=Math.max(G[G.length-1].p,+m[1]||.4);return}
+      t=t.trim();if(!t)return;const b=/^\[\s*([\s\S]*?)\s*\]$/.exec(t);
+      if(b)b[1].split(/(?<=[.!?,])\s+/).forEach(q=>{if(!q.trim())return;const w=q.trim().split(/\s+/),lim=ef>.6?3:4;G.push({parts:w.length>=lim?['[ '+w.slice(0,Math.ceil(w.length/2)).join(' ')+' ]','[ '+w.slice(Math.ceil(w.length/2)).join(' ')+' ]']:['[ '+q.trim()+' ]'],p:.3})});
+      else t.split(/(?<=[。！？!?])/).forEach(q=>{if(q.trim())G.push({parts:[q.trim()],p:.3})})});
+    if(!G.length)return new Float32Array(1);
+    // 2) 句ごとに話す。出だしは、少し速く高い。あとの部分ほど、低く、遅く、抑揚が小さい
+    let k=0;for(const g of G){g.drop=dp>0&&rnd2()<dr;g.x=g.parts.map((t,i)=>{const last=i===g.parts.length-1,q=Object.assign({},o,{seed:seed+(k++)*7+1});
+        q.sty=Object.assign({},o.sty,{sp:B.sp*(i===0?1+.1*ef:1-.07*td),pm:B.pm*(1+.03*ef-.045*td*i-(last?.02*td:0)),rg:B.rg*(1-.25*td*(i?1:.4)),jit:B.jit+.04*ef+.02*td,br:B.br+.1*ef,lng:B.lng*(last?1+.15*td:1)});
+        const x=speak(t,q),n=x.length,fd=Math.min(n,Math.round(.16*sr));
+        // 声の抜け：同じ句を、声帯を鳴らさない声（囁き）でも作り、句の終わりで、そちらへ移る。口の動きと長さは同じなので、声だけが抜けて、息の音で言い終わる
+        if(g.drop&&last){const w=speak(t,Object.assign({},q,{sty:Object.assign({},q.sty,{wh:1})})),m=Math.min(n,w.length),wg=(.5+.25*dp)*actRms(x)/Math.max(1e-6,actRms(w));
+          let pk=0,en=m;for(let j=0;j<m;j++){const v=x[j]<0?-x[j]:x[j];if(v>pk)pk=v}while(en>1&&Math.abs(x[en-1])<pk*.04)en--;   // 声の終わり（句点のあとの無音は数えない）
+          const len=Math.min(en,Math.round((.14+.3*dp)*sr)+Math.round(en*.14*dp)),xf=Math.min(len,Math.round((.2-.08*dp)*sr)),s0=en-len;
+          for(let j=s0;j<m;j++){const u=Math.min(1,(j-s0)/xf),a=.5-.5*Math.cos(Math.PI*u);x[j]=x[j]*(1-a)+w[j]*wg*a}}
+        for(let j=0;j<n;j++)x[j]*=1-.3*td*(j/n);if(last)for(let j=0;j<fd;j++){const u=j/fd;x[n-fd+j]*=1-(.4+.3*td)*u*u}   // 息がなくなってくる：声が小さくなり、句の終わりは息に溶ける
+        return x})}
+    let e2=0,c2=0;for(const g of G)for(const x of g.x){const r=actRms(x);e2+=r*r*x.length;c2+=x.length}const ref=Math.sqrt(e2/Math.max(1,c2)),bg=Math.pow(10,lv/20)*ref/.25,br=(kind,sec,gn)=>breath(kind,{sec,eff:ef,seed:Math.floor(rnd()*1e9),gain:bg*(gn||1),f0:(VOICES[o.voice]&&VOICES[o.voice].f0||o.f0||120)*.9});
+    // 3) 並べる
+    const ev=[];let t=0;const put=(x,ov)=>{t=Math.max(0,t-(ov||0));ev.push([x,t]);t+=x.length/sr};
+    if(lead)put(br('in',.42+.1*rnd()));
+    G.forEach((g,gi)=>{g.x.forEach((x,i)=>{if(i){t+=.02;put(br('catch',.17+.05*rnd(),.8));t+=.02}put(x,i?0:.04)});
+      const lastG=gi===G.length-1;if(lastG){if(endB)put(br(td>=.3?'sigh':'out',.75+.25*rnd()),.1);return}
+      const t0=t,out=rnd()<.25+.55*ef;if(out)put(br('out',.42+.14*rnd(),.85),.08);const inn=.36+.1*rnd()-.06*ef,need=(t-t0)+.1+inn;t+=Math.max(.1,g.p*(1+.4*td)-(need-.1));put(br('in',inn))});
+    const out=new Float32Array(Math.ceil(t*sr)+Math.round(.05*sr));for(const [x,t0] of ev){const i0=Math.round(t0*sr);for(let i=0;i<x.length;i++)out[i0+i]+=x[i]}
+    out.seconds=out.length/sr;out.drops=G.map(g=>!!g.drop);return out}
+  return{breath,breathless,speakRows,checkRows,toRows,parseRows,NAT:NATDEF,CON:CONDEF,singVoice,noteAttr,VERSION,speak,sing,check,toPhonemes,lyric,radio,buffer,VOICES,voices,DIMS,voiceAt,STYLES:Object.keys(RSP.STY),RSP,OtoSing,SR:{speak:RSP.SRV,sing:OtoSing.SR,radio:24000}};
 })();
 /*</OTOVOICE-API>*/
 root.OtoVoice=OtoVoice;__OV=OtoVoice;
@@ -4403,6 +4462,6 @@ const API={
 
 return API;
 });
-var __R=typeof self!=='undefined'?self:this,OtoStudio={VERSION:'1.3.0',TextScore:__TS,OtoVoice:__OV};
+var __R=typeof self!=='undefined'?self:this,OtoStudio={VERSION:'1.4.2',TextScore:__TS,OtoVoice:__OV};
 __R.OtoStudio=OtoStudio;if(typeof module==='object'&&module.exports)module.exports=OtoStudio;else __R.TextScore=__TS;
 }).call(typeof self!=='undefined'?self:this);
