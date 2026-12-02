@@ -7295,6 +7295,7 @@ function Renderer(cv,city,lite){
    ・灯りは、近いもの6つだけを面に当てる。火、車の灯り、点滅は、点の絵（スプライト）
    座標は実寸（m）。x 東、y 上、z 北。空撮の升目とは x=升目×2.4、z=升目×0.73（ゆがみは 1m に満たないので無視） */
 const BRK_T=6.1,G_AW=BLK*SX,G_SW=BLK*SZ,G_AR=9,G_AS=4.5,G_SR=5.2,G_SS=3.3,G_NX=1,G_NZ=4,G_CW=3.2;
+const ROAD_TILE=256,GROUND_EXTENT=16000;
 function GWorld(city){
   const W=this,BL=city.BL,CX=CRASH[0]*SX,CZ=CRASH[1]*SZ;W.cx=CX;W.cz=CZ;
   const hsh=(a,b,c)=>{let h=(a*374761393+b*668265263+(c||0)*2147483647)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)};
@@ -7493,8 +7494,16 @@ function GWorld(city){
     if(!brk)for(let k=0;k<17;k++){const near=k<9,x=near?x1-rr(52,95):rr(x0+40,x1-110),z=zb+rr(-6,6);let ok=true;for(const c of M.cir)if(Math.hypot(c[0]-x,c[1]-z)<1.6)ok=false;if(ok)M.zs.push([x,z,R(),null,Math.PI/2+rr(-.5,.5)])}
     M.v=new Float32Array(M.a);M.a=null;M.sp=new Float32Array(M.s);M.s=null;M.n=M.v.length/15;M.ns=M.sp.length/12;return M};
   W.breakBridge=(b,on)=>{const k='br'+b.m,old=have.get(k);if(old)W.dels.push(old);const m=W.bridge(b,on);have.set(k,m);W.adds.push(m)};
-  W.base=function(){const M=new Mesh(),R=mkRng(99),E=16000;
-    for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]])M.a.push(a*E,0,b*E,0,1,0,0,0,0,0,0,0,0,0,0);
+  W.base=function(){const M=new Mesh(),R=mkRng(99);
+    // 白線は140以内で見える。足元の区画とその隣を細かくし、外周だけは元の地面の端に固定する。
+    const edges=[-GROUND_EXTENT,-ROAD_TILE,0,ROAD_TILE,2*ROAD_TILE,GROUND_EXTENT];
+    const corners=[[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]];
+    for(let iz=0;iz<edges.length-1;iz++)for(let ix=0;ix<edges.length-1;ix++){
+      for(const [dx,dz] of corners){
+        const x=edges[ix+dx],z=edges[iz+dz];
+        M.a.push(x,0,z,0,1,0,-1,0,0,0,0,0,0,Number(Math.abs(x)<GROUND_EXTENT),Number(Math.abs(z)<GROUND_EXTENT));
+      }
+    }
     for(const k in BL){const q=k.split(','),bi=+q[0],bj=+q[1];for(const b of BL[k])box(M,b[0]*SX,b[4]/2,b[1]*SZ,b[2]*SX,b[4]/2,b[3]*SZ,{mat:8,hash:(hsh(bi,bj,b[4]|0)%1000)/1000,ext:b[4],col:[bi,bj,0],uv:'wall',faces:'walls'})}
     for(let k=0;k<520;k++)spr(M,R()*24,R()*24,R()*24,6,.035+.05*R(),0,0,[1,1,1],R());
     for(const b of city.POI.bombs){if(R()<.7)continue;spr(M,b[0]*SX,60+R()*240,b[1]*SZ,10,200+R()*220,R()*13,0,[7,4.6,2.2],R());for(let k=0;k<2;k++)spr(M,b[0]*SX+(R()-.5)*60,40+R()*200,b[1]*SZ+(R()-.5)*60,4,70+R()*70,0,0,[.9,.36,.09],R())}
@@ -7527,8 +7536,18 @@ vec3 skyC(vec3 rd){float el=max(rd.y,0.);vec2 hd=normalize(rd.xz+vec2(1e-5));flo
   return vec3(.006,.007,.011)+glowAz(hd)*(.03+.3*exp(-el*5.))+vec3(.62,.72,.9)*uG3.z*(b2*b2*b2*exp(-el*6.)+.35*b2*exp(-el*3.));}   // uG3：橋の検問の投光器。その方角の空の低いところが、ほんのり白い
 `;
 const G_NOISE='float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}\nfloat vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+vec2(1.,1.)),f.x),f.y);}\n';
-const VS_G='attribute vec3 aP;attribute vec3 aN;attribute vec4 aA;attribute vec3 aC;attribute vec2 aU;varying vec3 vP,vN,vC;varying vec4 vA;varying vec2 vU;uniform vec2 uPB;\n'+G_CAM+
-  'void main(){vP=aP;vN=aN;vA=aA;vC=aC;vU=aU;gl_Position=proj(aP);if(aA.x>7.5&&abs(aC.x-uPB.x)<'+(G_NX+.5).toFixed(1)+'&&abs(aC.y-uPB.y)<'+(G_NZ+.5).toFixed(1)+')gl_Position=vec4(2.,2.,2.,1.);}';
+const VS_G='attribute vec3 aP;attribute vec3 aN;attribute vec4 aA;attribute vec3 aC;attribute vec2 aU;varying vec3 vP,vN,vC;varying vec4 vA;varying vec2 vU;uniform vec2 uPB;\n'+G_CAM+`
+  void main(){
+    vP=aP;vN=aN;vA=aA;vC=aC;vU=aU;
+    if(aA.x<0.){
+      // 地面の内側の辺だけをカメラの区画に合わせ、白線は従来どおりワールド座標で描く。
+      const float tile=${ROAD_TILE.toFixed(1)},extent=${GROUND_EXTENT.toFixed(1)};
+      vP.xz=clamp(aP.xz+aU*floor(uCam.xz/tile)*tile,-extent,extent);
+      vA.x=0.;
+    }
+    gl_Position=proj(vP);
+    if(aA.x>7.5&&abs(aC.x-uPB.x)<${(G_NX+.5).toFixed(1)}&&abs(aC.y-uPB.y)<${(G_NZ+.5).toFixed(1)})gl_Position=vec4(2.,2.,2.,1.);
+  }`;
 const VS_Z='attribute vec3 aP;attribute vec3 aN;attribute vec4 aB;varying vec3 vP,vN,vC;varying vec4 vA;varying vec2 vU;uniform vec4 uBn[51];uniform vec3 uZc,uZc2,uZc3;uniform vec4 uZp;\n'+G_CAM+
   'void main(){int a=int(aB.x+.5)*3,b=int(aB.y+.5)*3;vec4 p=vec4(aP,1.);vec3 w0=vec3(dot(uBn[a],p),dot(uBn[a+1],p),dot(uBn[a+2],p)),w1=vec3(dot(uBn[b],p),dot(uBn[b+1],p),dot(uBn[b+2],p)),w=mix(w0,w1,aB.z);'+
   'vec3 n0=vec3(dot(uBn[a].xyz,aN),dot(uBn[a+1].xyz,aN),dot(uBn[a+2].xyz,aN)),n1=vec3(dot(uBn[b].xyz,aN),dot(uBn[b+1].xyz,aN),dot(uBn[b+2].xyz,aN));vP=w;vN=mix(n0,n1,aB.z);vC=aB.w<1.5?uZc2:aB.w<2.5?uZc:uZc3;vA=vec4(9.+aB.w*.1,uZp.x,aP.z,uZp.y);vU=aP.xy;gl_Position=proj(w);}';
