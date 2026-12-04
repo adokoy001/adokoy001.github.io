@@ -1,0 +1,1182 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="箱型ブランコ、回旋塔、遊動円木など、日本の公園や校庭から減っていった遊具20種を、仕組みと動きごと3Dで再現した資料館。">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>消えた遊具 3D資料館</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday reference: a hobby archive, calm text with Showa playground paint for colour
+   IDEA a playground maker's catalogue sheet beside a turntable: each specimen gets a spec block and an evidence grade
+   PICTURE the live 3D viewer: the equipment moving on sand, with scale figures, dimensions, danger zones and a modern comparison
+   COLOUR white ground; vermilion paint red title field; hazard yellow accent; steel blue support; sand band for the data
+   TYPE Zen Kaku Gothic New 900 for display, 400/500 for text
+   LAYOUT laptop: red title band, then list | viewer | spec sheet; phone: title, viewer, controls, chip scroller, spec */
+:root{--bg:#fff;--ink:#1b1a17;--muted:#5d584e;--line:#e2dacb;--sand:#f2eadb;--panel:#f8f4ec;--field:#c8361d;--fieldink:#fff;--red:#c8361d;--yellow:#f2b600;--blue:#1f4e9c;--chip:#fff;--sel:#1b1a17;--selink:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121315;--ink:#f0ece3;--muted:#aca596;--line:#34312c;--sand:#1b1a17;--panel:#1b1c1e;--field:#8f2715;--fieldink:#fff;--red:#ff7457;--yellow:#ffc933;--blue:#8db2ff;--chip:#1b1c1e;--sel:#f0ece3;--selink:#121315;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#121315;--ink:#f0ece3;--muted:#aca596;--line:#34312c;--sand:#1b1a17;--panel:#1b1c1e;--field:#8f2715;--fieldink:#fff;--red:#ff7457;--yellow:#ffc933;--blue:#8db2ff;--chip:#1b1c1e;--sel:#f0ece3;--selink:#121315;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+a{color:var(--blue);text-underline-offset:2px}
+button{font:inherit;color:inherit}
+.band{padding-block:clamp(22px,3.4vw,48px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1440px;margin:0 auto}
+.top{background:var(--field);color:var(--fieldink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(20px,3vw,36px));padding-bottom:clamp(18px,2.6vw,30px)}
+.tophead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:end}
+.top h1{margin:0;font-weight:900;font-size:clamp(30px,4.2vw,48px);line-height:1.08;letter-spacing:-.01em}
+.top p{margin:10px 0 0;max-width:46em;font-size:15px;line-height:1.7}
+.facts{display:grid;grid-template-columns:repeat(3,auto);gap:4px 26px;margin:0;align-items:end}
+.facts div{display:flex;flex-direction:column}
+.facts dt{font-weight:900;font-size:clamp(26px,3vw,38px);line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.facts dd{margin:6px 0 0;font-size:13px;white-space:nowrap}
+.facts .note{grid-column:1/-1;margin:6px 0 0;font-size:13px;opacity:.9}
+.stage{padding-block:clamp(14px,2vw,24px)}
+.grid{--vh:clamp(420px,calc(100vh - 200px),760px);display:grid;grid-template-columns:228px minmax(0,1fr) 352px;gap:18px;align-items:start}
+@supports (height:100svh){.grid{--vh:clamp(420px,calc(100svh - 200px),760px)}}
+.list{display:flex;flex-direction:column;gap:12px;max-height:var(--vh);overflow:auto;padding-right:4px;scrollbar-width:thin}
+.grp h3{margin:0 0 4px;font-size:13px;font-weight:700;color:var(--muted)}
+.grp ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.it{display:grid;grid-template-columns:28px 10px minmax(0,1fr);gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:7px 8px;cursor:pointer;font-size:15px;line-height:1.3}
+.it .no{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.it .sw{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.it:hover{background:var(--panel)}
+.it:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.it[aria-current=true]{background:var(--sel);color:var(--selink)}
+.it[aria-current=true] .no{color:inherit;opacity:.75}
+.viewer{display:flex;flex-direction:column;gap:10px}
+.fig3d{position:relative;height:var(--vh);border-radius:14px;overflow:hidden;background:#cfe3f2;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.fig3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.fig3d canvas:active{cursor:grabbing}
+.lbls{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;font-size:13px;line-height:1.3;padding:3px 7px;border-radius:6px;background:rgba(255,255,255,.92);color:#1b1a17;box-shadow:0 1px 0 rgba(0,0,0,.12)}
+.lb.d{background:#1b1a17;color:#fff}
+.lb.h{background:#f2b600;color:#1b1a17;font-weight:700}
+.lb.c{background:#1f4e9c;color:#fff}
+.hud{position:absolute;left:12px;top:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.hud .k{background:rgba(20,20,18,.72);color:#fff;border-radius:8px;padding:5px 9px;font-size:13px;line-height:1.25}
+.hud .k b{display:block;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.hud .t{background:rgba(255,255,255,.94);color:#1b1a17;font-weight:700;font-size:15px}
+.msg{position:absolute;inset:auto 12px 12px 12px;background:rgba(255,255,255,.95);color:#1b1a17;border-radius:10px;padding:10px 12px;font-size:14px}
+.hint{position:absolute;right:12px;bottom:10px;font-size:12px;color:#1b1a17;background:rgba(255,255,255,.8);border-radius:6px;padding:2px 7px;pointer-events:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.tb,.tg,.seg button{min-height:40px;border:1px solid var(--line);background:var(--chip);border-radius:9px;padding:6px 12px;cursor:pointer;font-size:14px;line-height:1.2}
+.tb:hover,.tg:hover,.seg button:hover{border-color:var(--muted)}
+.tb:focus-visible,.tg:focus-visible,.seg button:focus-visible,.amp input:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.tg[aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:#1b1a17;font-weight:700}
+.tg[hidden]{display:none}
+.seg{display:inline-flex}
+.seg button{border-radius:0;margin-left:-1px}
+.seg button:first-child{border-radius:9px 0 0 9px;margin-left:0}
+.seg button:last-child{border-radius:0 9px 9px 0}
+.seg button[aria-pressed=true]{background:var(--sel);color:var(--selink);border-color:var(--sel);position:relative}
+#bPlay{min-width:96px;font-weight:700}
+.amp{display:flex;align-items:center;gap:8px;font-size:14px;flex:1 1 220px}
+.amp span{white-space:nowrap;color:var(--muted)}
+.amp input{flex:1;accent-color:var(--red);min-width:110px;height:28px}
+.sp{flex:1}
+.spec{border:1px solid var(--line);border-radius:14px;padding:18px 18px 20px;max-height:var(--vh);overflow:auto;background:var(--bg);scrollbar-width:thin}
+.spec .hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.spec .num{font-weight:900;font-size:15px;color:var(--red);font-variant-numeric:tabular-nums}
+.cat{font-size:13px;border-radius:99px;padding:2px 10px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.spec h2{margin:4px 0 2px;font-size:clamp(24px,2.3vw,30px);line-height:1.15;font-weight:900;letter-spacing:-.01em}
+.spec .kana{margin:0;color:var(--muted);font-size:14px}
+.spec h4{margin:18px 0 6px;font-size:14px;font-weight:700;color:var(--muted)}
+.spec p{margin:0;font-size:15.5px;line-height:1.75}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:15px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0}
+.kv dt{color:var(--muted);white-space:nowrap}
+.kv dd{margin:0}
+.pal{display:inline-flex;gap:4px;vertical-align:-2px;margin-right:6px}
+.pal i{width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.2);display:inline-block}
+.conf{display:flex;flex-wrap:wrap;gap:6px}
+.conf span{font-size:13px;border-radius:7px;padding:3px 8px;border:1px solid var(--line);white-space:nowrap}
+.conf .s{background:var(--blue);border-color:var(--blue);color:#fff}
+.conf .c{background:var(--panel)}
+.conf .g{border-style:dashed}
+.conf .m{border-style:dotted;color:var(--muted)}
+.stat{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;align-items:center}
+.stat svg{width:118px;height:42px;display:block}
+.stat .v{font-size:14px;line-height:1.45}
+.stat .v b{font-size:18px;font-variant-numeric:tabular-nums}
+.refs-i{display:flex;flex-wrap:wrap;gap:6px}
+.refs-i a{font-size:13px;border:1px solid var(--line);border-radius:7px;padding:2px 8px;text-decoration:none;color:var(--ink);font-variant-numeric:tabular-nums}
+.refs-i a:hover{border-color:var(--blue);color:var(--blue)}
+.data{background:var(--sand)}
+h2.sec{margin:0;font-size:clamp(22px,2.6vw,32px);line-height:1.2;font-weight:900;letter-spacing:-.01em;max-width:30em}
+.sub{margin:8px 0 18px;color:var(--muted);font-size:15px;max-width:52em}
+.ratio{display:flex;flex-direction:column}
+.axis,.rr{display:grid;grid-template-columns:minmax(0,15em) 110px minmax(0,1fr) 11.5em;gap:12px;align-items:center}
+.rr{padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.rr .nm{line-height:1.3}
+.rr svg{width:110px;height:30px;display:block}
+.track{position:relative;height:26px}
+.track .one{position:absolute;top:-8px;bottom:-8px;width:1px;background:var(--muted);opacity:.6}
+.track .bar{position:absolute;top:11px;height:4px;border-radius:2px}
+.track .dot{position:absolute;top:6px;width:14px;height:14px;border-radius:50%;margin-left:-7px}
+.rr .val{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.rr .val b{font-size:16px}
+.axis{font-size:13px;color:var(--muted);padding-bottom:4px}
+.axis .ticks{position:relative;height:18px}
+.axis .ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.fine{margin:14px 0 0;font-size:13px;color:var(--muted)}
+.tl{list-style:none;margin:18px 0 0;padding:0;columns:2;column-gap:44px}
+.tl li{break-inside:avoid;display:grid;grid-template-columns:7.4em minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.tl .y{font-weight:900;font-size:18px;line-height:1.4;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tl .e{font-size:15px;line-height:1.7}
+.tl .e a{font-size:13px;white-space:nowrap}
+.tl li.key .y{color:var(--red)}
+.refs{background:var(--panel)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;margin:14px 0 6px;align-items:center;font-size:14px}
+.src{margin:14px 0 0;padding-left:1.8em;columns:2;column-gap:40px;font-size:14px;line-height:1.6}
+.src li{break-inside:avoid;margin-bottom:6px;overflow-wrap:anywhere}
+.src li:target{background:var(--yellow);color:#1b1a17}
+.src li:target a{color:#1b1a17}
+.note2{font-size:13px;color:var(--muted);margin-top:16px;max-width:60em}
+@media (max-width:1180px){.grid{grid-template-columns:200px minmax(0,1fr) 310px}}
+@media (max-width:1020px){.grid,.grid{--vh:clamp(360px,60vh,620px);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.viewer{grid-column:1/-1;order:-1}.list{max-height:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;overflow:visible}.spec{max-height:none}.tophead{grid-template-columns:1fr}.facts{justify-content:start}}
+@media (max-width:820px){.axis,.rr{grid-template-columns:minmax(0,1fr) 100px 9.6em}.rr .track,.axis .ticks{grid-column:1/-1;grid-row:2}.axis .lab{display:none}.rr svg{width:100px}.tl{columns:1}.src{columns:1}}
+@media (max-width:700px){.grid,.grid{--vh:clamp(320px,56vh,500px);grid-template-columns:minmax(0,1fr)}.list{display:flex;flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;gap:6px;padding-bottom:6px;order:0}.grp{display:contents}.grp h3{display:none}.grp ul{display:contents}.grp li{flex:0 0 auto}.tl li{grid-template-columns:1fr;gap:2px}.it{scroll-snap-align:start;width:auto;flex:0 0 auto;grid-template-columns:auto 10px auto;border:1px solid var(--line);background:var(--chip);white-space:nowrap}.facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px}.facts dd{white-space:normal}.tools .seg button,.tools .tb,.tools .tg{padding:6px 10px}.top p{font-size:14px}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+
+<header class="band top">
+  <div class="wrap tophead">
+    <div>
+      <h1>消えた遊具 3D資料館</h1>
+      <p>日本の公園や校庭で撤去が進んだ、または数を減らした遊具20種を、しくみと動きごと再現しました。寸法と色の多くは推定です。項目ごとに、どこまでが出典に基づくかを示しています。</p>
+    </div>
+    <dl class="facts">
+      <div><dt>−76%</dt><dd>ゆりかご型ぶらんこ</dd></div>
+      <div><dt>−71%</dt><dd>回転塔</dd></div>
+      <div><dt>−67%</dt><dd>木製の複合遊具</dd></div>
+      <p class="note">都市公園の設置数 2001→2022年（国土交通省）</p>
+    </dl>
+  </div>
+</header>
+
+<main class="band stage">
+  <div class="wrap grid">
+    <nav class="list" id="list" aria-label="遊具の一覧"></nav>
+    <section class="viewer" aria-label="3D表示">
+      <div class="fig3d" id="fig">
+        <canvas id="cv" aria-label="選んだ遊具の3Dモデル。ドラッグで回転、ホイールやピンチで拡大縮小"></canvas>
+        <div class="lbls" id="lbls"></div>
+        <div class="hud" id="hud"></div>
+        <div class="hint" id="hint">ドラッグで回転・ピンチで拡大</div>
+        <div class="msg" id="msg" hidden></div>
+      </div>
+      <div class="tools" id="tools">
+        <button id="bPlay" class="tb" type="button" aria-pressed="true">一時停止</button>
+        <div class="seg" role="group" aria-label="再生速度">
+          <button type="button" data-sp="0.5" aria-pressed="false">0.5×</button><button type="button" data-sp="1" aria-pressed="true">1×</button><button type="button" data-sp="2" aria-pressed="false">2×</button>
+        </div>
+        <label class="amp" for="amp"><span id="ampName">揺れの大きさ</span><input id="amp" type="range" min="0" max="1" step="0.01" value="0.55"></label>
+        <button class="tg" type="button" data-tg="people" aria-pressed="true">人形</button>
+        <button class="tg" type="button" data-tg="dims" aria-pressed="false">寸法</button>
+        <button class="tg" type="button" data-tg="danger" aria-pressed="false">危険域</button>
+        <button class="tg" type="button" data-tg="compare" aria-pressed="false">現行品と比較</button>
+        <div class="seg" role="group" aria-label="視点">
+          <button type="button" data-view="iso">斜め</button><button type="button" data-view="front">正面</button><button type="button" data-view="side">横</button><button type="button" data-view="top">上</button>
+        </div>
+        <span class="sp"></span>
+        <button id="bPrev" class="tb" type="button" aria-label="前の遊具">← 前</button>
+        <button id="bNext" class="tb" type="button" aria-label="次の遊具">次 →</button>
+      </div>
+    </section>
+    <article class="spec" id="spec" aria-live="polite"></article>
+  </div>
+</main>
+
+<section class="band data" aria-labelledby="h-data">
+  <div class="wrap">
+    <h2 class="sec" id="h-data">動く重い遊具と木製の遊具が減り、鋼製の複合遊具と健康器具が増えた</h2>
+    <p class="sub">都市公園に設置された遊具の数。2001年を1倍として2022年の倍率を対数目盛で示し、左の線は1998〜2022年の9回の調査の推移です。2002年に国の安全指針が出ています。</p>
+    <div class="ratio" id="ratio"></div>
+    <p class="fine">出典：国土交通省「都市公園等における遊戯施設等の設置状況（過去のデータとの比較）」<a href="#s1">[1]</a>。調査の対象範囲は回によって少し異なるため、傾向として読んでください。統計の区分は遊具の種類と一対一ではなく、たとえば回旋塔とグローブジャングルはどちらも「回転塔」に含まれるとみられます（内訳は公表されていません）。</p>
+  </div>
+</section>
+
+<section class="band hist" aria-labelledby="h-hist">
+  <div class="wrap">
+    <h2 class="sec" id="h-hist">箱型ブランコの事故と訴訟が、2002年の国の指針につながった</h2>
+    <ol class="tl" id="tl"></ol>
+  </div>
+</section>
+
+<section class="band refs" aria-labelledby="h-refs">
+  <div class="wrap">
+    <h2 class="sec" id="h-refs">出典と確度の見方</h2>
+    <div class="legend conf">
+      <span class="s">出典あり</span> 公的資料・判決文・記事で確認できたもの
+      <span class="c">計算</span> 出典の寸法や仮定から物理の式で求めたもの
+      <span class="g">推定</span> 写真や一般的な形からの推定
+      <span class="m">記憶ベース</span> 今回の調査では裏付けを取れていないもの
+    </div>
+    <ol class="src" id="src"></ol>
+    <p class="note2">3Dモデルは特定のメーカーの製品を写したものではなく、種類ごとの一般的な形を再現したものです。人形は身長約1.2m（7歳前後）です。周期や速さの表示は、単純な振り子や回転の式による目安で、実際の遊具の値ではありません。</p>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+<script>{
+const SRC=[
+[1,'国土交通省「都市公園等における遊戯施設等の設置状況（過去のデータとの比較）」令和4年度','https://www.mlit.go.jp/toshi/park/content/001487793.pdf'],
+[2,'国土交通省「都市公園等における遊具の設置状況・安全点検実施状況」平成22年度','https://www1.mlit.go.jp/common/000206206.pdf'],
+[3,'国土交通省「『都市公園における遊具の安全確保に関する指針』について」2002年3月','https://www.mlit.go.jp/kisha/kisha02/04/040311_.html'],
+[4,'国土交通省「都市公園における遊具の安全確保に関する指針（改訂版）」2008年8月','https://www.mlit.go.jp/common/000022161.pdf'],
+[5,'国土交通省「同（改訂第2版）」2014年6月','https://www.mlit.go.jp/common/000022126.pdf'],
+[6,'判決文：藤沢市の広場での箱型ブランコ事故（1997年）','https://www.courts.go.jp/assets/hanrei/hanrei-pdf-6013.pdf'],
+[7,'判決文：団地内の公園での箱型ブランコ死亡事故（2003年）','https://www.courts.go.jp/assets/hanrei/hanrei-pdf-33174.pdf'],
+[8,'松野敬子「遊具事故を防止するために」関西大学','https://www.kansai-u.ac.jp/Keiseiken/publication/seminar/asset/seminar10/seminar10_ks1.pdf'],
+[9,'厚生労働省「児童福祉施設等が設置する遊具で発生した事故調べ」2001年10月','https://www.mhlw.go.jp/houdou/0110/h1029-3.html'],
+[10,'京都府「公園などの遊具での事故を予防する」','https://www.pref.kyoto.jp/shohise/1294279971813.html'],
+[11,'横浜市 保育施設向け資料（国の遊具安全指針の本文を収録）','https://en.city.yokohama.lg.jp/business/bunyabetsu/kosodate/jikotaio/hoiku.files/0065_20211129.pdf'],
+[12,'いこーよ「意外と知らない『公園遊具』の名称」（日本公園施設業協会 技術委員長・丸山智正氏に取材）','https://iko-yo.net/articles/2826'],
+[13,'All About「消える遊具の一方で『インクルーシブ公園』が登場も…」','https://allabout.co.jp/gm/gc/501646/'],
+[14,'「ブランコ」Wikipedia日本語版の転載','https://ja.wikid.org/%E3%83%96%E3%83%A9%E3%83%B3%E3%82%B3'],
+[15,'ココナラブログ（回旋塔・箱ブランコで遊んだ体験談）','https://coconala.com/blogs/2238501/481623'],
+[16,'消費者庁 子ども安全メール Vol.623「公園等の遊具からの転落事故などに気を付けましょう」','https://www.caa.go.jp/policies/policy/consumer_safety/child/project_001/mail/20230328/'],
+[17,'国土交通省 事務連絡「都市公園における安全確保について」2022年3月（奈良県の掲載資料）','https://www.pref.nara.jp/secure/264621/besshi.pdf'],
+[18,'国土交通省 事務連絡「都市公園における安全確保について」2024年1月（奈良県の掲載資料）','https://www.pref.nara.jp/secure/303634/besshi.pdf'],
+[19,'イプロス 製品情報「すべり台（PE成型品1.0m）SL-010」','https://www.ipros.com/product/detail/2000163464'],
+[20,'若生謙二「子どもの遊び場の変化」大阪芸術大学 紀要 2022','https://www.osaka-geidai.ac.jp/files/2022geikyou6_4.pdf'],
+[21,'文部科学省「ブランコでの事故事例と防止対策」','https://www.mext.go.jp/sports/content/1397128_5-3.pdf'],
+[22,'日本スポーツ振興センター「学校における固定遊具の事故防止対策」2020年度','https://www.jpnsport.go.jp/anzen/Portals/0/anzen/kenko/jyouhou/pdf/R2yuugu/manual1_part2.pdf'],
+[23,'Google Patents JPS58136376A「ロータリースウイングシーソ」','https://patents.google.com/patent/JPS58136376A'],
+[24,'Google Patents JPH0621515Y2「回転シーソー」','https://patents.google.com/patent/JPH0621515Y2'],
+[25,'Cheapism “17 Things That Have Disappeared From Playgrounds”','https://www.cheapism.com/forgotten-playground-equipment/'],
+[26,'建設省都市局長通知「都市公園法施行令の一部を改正する政令及び都市公園法施行規則の一部を改正する省令の制定について」1993年6月30日','https://www.mlit.go.jp/notice/noticedata/sgml/033/76000188/76000188.html']
+];
+const YR=[1998,2001,2004,2007,2010,2013,2016,2019,2022];
+const ST={
+yurikago:['ゆりかご型ぶらんこ',[9791,9082,2359,2040,1513,1401,1798,2200,2194]],
+kaiten:['回転塔',[3933,4405,3789,2689,2354,2265,1599,1457,1274]],
+mokusei:['複合遊具（木製）',[8818,9571,9156,8802,7446,6240,5023,4394,3168]],
+tsuriwa:['吊り輪',[916,460,385,470,339,275,257,139,204]],
+ishiyama:['石の山・コンクリート製の山等',[3715,4186,4203,3838,3443,3197,2532,2514,2503]],
+seesaw:['シーソー',[12858,13864,13767,13237,12816,12505,11421,11767,11412]],
+jungle:['ジャングルジム',[11063,10637,10494,10111,10083,9437,9225,9685,9425]],
+sunaba:['砂場',[44092,50178,50775,50614,51546,50108,43912,49595,47052]],
+field:['フィールドアスレチック用遊具',[5434,6012,6565,6053,6423,5922,5869,5913,5766]],
+ladder:['ラダー',[4702,5196,5382,5407,5337,5313,4688,5161,5198]],
+slide:['滑り台',[41790,46635,47649,49465,50259,50238,47365,50992,50253]],
+swing:['踏み板式ぶらんこ',[40508,49025,49606,51610,53532,53430,50078,54384,55399]],
+tetsubo:['鉄棒',[26750,29752,30726,32967,34425,35337,33024,36393,36186]],
+spring:['スプリング遊具',[21484,31466,38323,42490,46119,46336,41197,43764,42607]],
+kosei:['複合遊具（鋼製）',[5344,6949,8686,10947,12628,14037,15791,18515,20219]],
+kenko:['健康器具系施設',[4821,6527,8720,14051,19085,24457,26040,32875,35021]]
+};
+const TL=[
+['1960年代〜','箱型ブランコで頭蓋骨骨折や脳挫傷による死亡事故の報告例が出始める。',[14]],
+['1993年6月','都市公園法施行令の改正で、児童公園にぶらんこ・すべり台・砂場などを設けるという基準が廃止される。児童公園は街区公園になった。',[26,13]],
+['1997年10月','藤沢市の広場で、友人と箱型ブランコを大きく揺らしていた子どもが転倒し、揺れ戻ったカゴの底部が大腿部に当たって骨折。',[6]],
+['2001年','横浜地裁が箱型ブランコの訴訟で原告勝訴の判決。通常予想される遊び方で重大な危害を及ぼすおそれのある遊具の製造・販売は許されない、と判断した。',[8],1],
+['2001年10月','厚生労働省が児童福祉施設の遊具事故と、箱型ブランコの設置状況の調査結果を公表。',[9]],
+['2002年3月','国土交通省が「都市公園における遊具の安全確保に関する指針」を通知。業界団体が数値規準の案を公表。',[3,8],1],
+['2003年7月','団地内の公園で、箱型ブランコを揺らして遊んでいた7歳の子どもが亡くなる。',[7]],
+['2004年','都市公園のゆりかご型ぶらんこが、3年前の9,082基から2,359基に。',[1],1],
+['2008年8月','指針を改訂。業界団体の規準 JPFA-S:2008 を参考にする。',[4]],
+['2010年度','点検で措置が必要とされた遊具のうち、撤去の割合が高いのは吊り輪・ゆりかご型ぶらんこ・回転塔の順。',[2]],
+['2014年6月','指針の改訂第2版。子どもが使うおそれのある健康器具系施設についての別編もつくられる。',[5]],
+['2021年11月','雨でローラー滑り台の速度が落ちず、7歳の子どもがカーブ外側の手すり支柱に顔を打って骨折。同じ場所で事故が複数回起きていた。管理者は調査後に撤去し、カーブを緩やかにして再整備する予定とした。',[17]],
+['2023年11月','ボール型のジャングルジムで2歳の子どもが転落し、突き出たボルトで頭の骨を折る。管理者は撤去の予定とした。',[18]]
+];
+const CATS=['揺れる','回る','上下する','滑る','登る・渡る','形で遊ぶ'];
+const ITEMS=[
+{id:'hako-buranko',n:'箱型ブランコ',k:'はこがたぶらんこ',a:'箱ブランコ、ゆりかご型ぶらんこ（統計の区分）',cat:0,col:['#2f7d4f','#e8b21b','#2c5aa0'],amp:'揺れの大きさ',
+spec:[['寸法','幅約2.4m・奥行き約2.2m・高さ約2.4m（推定）'],['吊り方','4本の吊りアームによる平行リンク'],['座席','向かい合わせの2列×2人。背もたれはパンチングメタル、床は縞鋼板（判決文の記載例）'],['重さ','判決文に、鉄パイプの枠体約70kg・カゴ約90kgの例']],
+mech:'左右2組の吊りアームが平行四辺形をつくるので、カゴは傾かないまま弧を描いて前後に動きます。向かい合った子が交互に体重を移すと揺れが育ちます。周期は吊りアームの長さだけで決まり、この再現では約2.3秒です。',
+why:'重く、勢いがつくと子どもには止められません。転んだ子が揺れ戻ったカゴの底部と地面の間に挟まれるなどの重大事故が続き、訴訟にもなりました。国の指針は、重量が大きい可動性の遊具として選定に慎重を求めています。',
+stat:'yurikago',conf:[['形','s'],['寸法','g'],['色','g'],['動き','c']],src:[6,7,8,14,11,15,1,12]},
+{id:'yudo-enboku',n:'遊動円木',k:'ゆうどうえんぼく',a:'遊動木',cat:0,col:['#2a5fa8','#9a6b3f','#8c8f93'],amp:'揺れの大きさ',
+spec:[['寸法','丸太の直径約25cm・長さ約4m、枠の長さ約6.2m（推定）'],['重さ','約100kg（上の寸法と比重0.5からの計算）'],['吊り方','両端をV字の鎖で吊る（揺れる向きは推定）'],['取っ手','4組（推定）']],
+mech:'丸太の両端を同じ長さの鎖で吊っているため、丸太は水平を保ったまま長手方向に振れます。またがって前後に体重をかけると、振れが大きくなります。',
+why:'立ったまま乗る、思いきりこぐといった遊び方で事故につながり、ほとんど見かけなくなりました。京都府は箱形ブランコとともに「死亡事故が多発」「動きが大きくなると子どもには止められない」として使用をやめるよう勧めています。',
+conf:[['形','s'],['揺れの向き','g'],['寸法','g'],['動き','c']],src:[14,10,11,12]},
+{id:'itaza-buranko',n:'板座のぶらんこ',k:'いたざのぶらんこ',a:'踏み板式ぶらんこ（統計の区分）',cat:0,col:['#1f5fae','#e8b21b','#b8875a'],amp:'揺れの大きさ',
+spec:[['寸法','支柱の高さ約2.6m、鎖の長さ約2.1m（推定）'],['座面','木の板（推定）'],['柵','なし（推定）']],
+mech:'2本の鎖で座板を吊った単振り子です。周期は鎖の長さで決まり、この再現では約2.9秒です。立ちこぎをすると振れ幅が大きくなります。',
+why:'ぶらんこ自体は今も最も多い遊具の一つで、数は増えています。座面には木の板のほか、金属製、ゴムやポリウレタン製のものがあります。木の板からゴムや樹脂へ移ったという流れは、今回の調査では資料で確認できていません（推定）。落ちたところへ戻ってきた座面が当たってけがをする危険は、今も指摘されています。',
+stat:'swing',conf:[['形','s'],['寸法','g'],['色','g'],['動き','c']],src:[14,21,1]},
+{id:'tsuriwa',n:'吊り輪',k:'つりわ',a:'',cat:0,col:['#e8b21b','#c8322b','#8c8f93'],amp:'揺れの大きさ',
+spec:[['寸法','梁の高さ約2.4m・長さ約3.6m（推定）'],['輪','5個を鎖で吊る（形式は推定）']],
+mech:'鎖で吊った輪に両手でぶら下がり、輪から輪へ渡ります。この再現は一列に並べた渡り型です。輪は自由に揺れるので、次の輪をつかみ損ねると落ちます。',
+why:'都市公園の吊り輪は1998年の916基から2022年は204基に。2010年度の点検では、措置が必要とされた吊り輪の32.4%が撤去され、撤去の割合が全遊具の中で最も高くなりました。',
+stat:'tsuriwa',conf:[['形式','g'],['寸法','g'],['色','g'],['動き','g']],src:[1,2]},
+{id:'tire-buranko',n:'タイヤブランコ',k:'たいやぶらんこ',a:'',cat:0,col:['#2f7d4f','#1c1c1c','#8c8f93'],amp:'揺れの大きさ',
+spec:[['寸法','支柱の高さ約2.6m、タイヤの外径約0.8m（推定）'],['吊り方','3本の鎖を上の回転金具1点に集める（推定）']],
+mech:'3本の鎖が上の1点に集まるので、前後にも左右にも揺れ、ねじれながら回ります（球面振り子）。乗る位置が偏ると、楕円を描くように動きます。',
+why:'統計に区分がなく、設置数や減り方は分かりません。米国では、タイヤの内側にたまる水でカビや虫が発生することが、減った理由に挙げられています。',
+conf:[['形','m'],['寸法','g'],['色','g'],['動き','g']],src:[25]},
+{id:'kaisento',n:'回旋塔',k:'かいせんとう',a:'回転塔（統計の区分）',cat:1,col:['#c8322b','#e8b21b','#1f5fae'],amp:'回転の速さ',
+spec:[['寸法','柱の高さ約3.4m、輪の直径約2.9m・高さ約1.7m（推定）'],['構造','頂部の自在継手から傘骨8本で輪を吊る（推定）'],['学校','2020年度の学校向け安全資料にも項目がある']],
+mech:'輪につかまって走ると、傘ごと柱のまわりを回ります。頂部の継手が首を振るので、輪は傾きながら回ります。速くなると遠心力で体が浮き、手を離すと輪の接線の向きへ飛ばされます。',
+why:'回しすぎて手が離れて飛ばされる、無理な乗り方で大けがをするといった事故が多く、撤去が進みました。国の指針も、ブランコやシーソー、回旋塔などの遊動遊具での事故の多発を背景に出されています。',
+stat:'kaiten',conf:[['形','s'],['寸法','g'],['色','g'],['動き','c']],src:[12,15,20,22,1]},
+{id:'globe-jungle',n:'グローブジャングル',k:'ぐろーぶじゃんぐる',a:'回転ジャングルジム、地球儀',cat:1,col:['#c8322b','#e8b21b','#1f5fae','#2f8a45'],amp:'回転の速さ',
+spec:[['寸法','直径約2.4m（推定）'],['構造','経線12本・緯線4本の鋼管、中心軸と軸受（推定）']],
+mech:'鋼管を球形に組んだかごが、中心の軸のまわりを回ります。外から押して回し、中の子は遠心力に抗ってつかまります。下端と地面の間には隙間があります。',
+why:'統計では回旋塔と同じ「回転塔」に含まれるとみられ、区分全体は2001年から2022年で71%減りました（内訳は不明）。回転による振り落としと、下端の隙間への足の巻き込みが主な危険と考えられます（推定）。',
+stat:'kaiten',conf:[['形','s'],['寸法','g'],['色','g'],['動き','c']],src:[12,1]},
+{id:'kaiten-seesaw',n:'回転シーソー',k:'かいてんしーそー',a:'',cat:1,col:['#e8b21b','#c8322b','#1f5fae'],amp:'回転の速さ',
+spec:[['寸法','梁の長さ約3.6m、支点の高さ約0.8m（推定）'],['構造','上下に揺れる軸を、水平に回る台に載せる']],
+mech:'支点が水平に回る台に載っているため、上下に揺れながら全体がぐるりと回ります。端の座席は上下と円周の両方向に動きます。',
+why:'国内でも1983年公開の特許出願「ロータリースウイングシーソ」や実用新案「回転シーソー」があり、この種の遊具が考案されていたことは分かります。公報の中身は未確認で、ここでの形は推定です。どれだけ設置されたのか、撤去の統計があるのかは分かっていません。',
+conf:[['形','m'],['寸法','g'],['色','g'],['動き','g']],src:[23,24]},
+{id:'ita-seesaw',n:'板のシーソー',k:'いたのしーそー',a:'',cat:2,col:['#c8322b','#3f8f4f','#e8b21b'],amp:'上下の勢い',cmp:'座席の下に緩衝用のタイヤを付けた形（推定）',
+spec:[['寸法','板の長さ約3.6m、支点の高さ約0.55m（推定）'],['緩衝材','なし（推定）']],
+mech:'中央の軸を支点に板が上下します。下がった側は地面に直接当たって止まり、その衝撃が乗り手の腰に伝わります。支点の近くには指を挟む隙間があります。',
+why:'都市公園のシーソーは2001年から2022年で18%減りました。国の指針は、シーソーを含む遊動遊具での事故の多発を背景に出されています。現行品では、座席の下にタイヤなどの緩衝材を付けた形が多く見られます（推定）。',
+stat:'seesaw',conf:[['形','s'],['寸法','g'],['色','g'],['動き','g']],src:[20,1]},
+{id:'takai-suberidai',n:'高い鋼板の滑り台',k:'たかいこうはんのすべりだい',a:'',cat:3,col:['#1f5fae','#e8b21b','#c9ced3'],amp:'滑る速さ',cmp:'現行の幼児用製品の例：高さ2.0m・落下高さ1.0m',
+spec:[['寸法','踊り場の高さ約3.0m、滑走部の長さ約6m（推定）'],['材質','ステンレス鋼板の滑走面、鋼管の直ばしご（推定）'],['比較','現行の幼児用製品の例は高さ2.0m・落下高さ1.0m']],
+mech:'はしごで踊り場まで上り、鋼板の上を滑り降ります。金属の滑走面は日射で熱くなりやすく、現行品には「滑り面が熱くならない」ことを特長にした樹脂製もあります。',
+why:'滑り台の数は今も多く、2001年から2022年で8%増えています。姿を消しつつあるのは、高い踊り場と急なはしごを持つ旧型です。',
+stat:'slide',conf:[['形','g'],['寸法','g'],['色','g'],['動き','c']],src:[19,1]},
+{id:'jintogi-yama',n:'人研ぎの山',k:'じんとぎのやま',a:'コンクリートの山、石の山（統計の区分）',cat:3,col:['#a9a59c','#e9e4da','#5b5852'],amp:'滑る速さ',
+spec:[['寸法','直径約6.4m・高さ約2.4m（推定）'],['滑走面','人研ぎ（人造石の研ぎ出し）'],['付属','トンネル、足掛けの段（推定）']],
+mech:'現場でコンクリートを打って山の形をつくり、滑走面にはセメントに種石を混ぜたものを塗って、固まってから研ぎ出して磨きます。継ぎ目のない、つるりとした面になります。',
+why:'都市公園の「石の山・コンクリート製の山等」は2001年から2022年で40%減りました。現場でつくる一品物で、補修や作り直しに左官の技術が要ることも、減った一因と考えられます（推定）。',
+stat:'ishiyama',conf:[['形','g'],['寸法','g'],['工法','g'],['色','g']],src:[1]},
+{id:'roller-suberidai',n:'ローラー滑り台',k:'ろーらーすべりだい',a:'ローラースライダー',cat:3,col:['#e8b21b','#1f5fae','#c8322b'],amp:'滑る速さ',
+spec:[['寸法','長さ約9m、途中に急カーブ（推定）'],['滑走面','回転するローラーを並べる']],
+mech:'並んだローラーが回り、その上を滑ります。摩擦が小さく速度が落ちにくいので、カーブでは体が外側の手すりに押し付けられます。',
+why:'2021年、雨で速度が落ちないままカーブに入った7歳の子どもが、外側の手すり支柱に顔を打って骨折しました。1990年設置のこの遊具では同じ場所で事故が複数回起きており、管理者は使用を禁止して調査後に撤去しました（カーブを緩やかにして再整備する予定とされています）。大人が後ろから一緒に滑り、ブレーキをかけた子どもの足を骨折させる事故が多いという指摘もあります。',
+conf:[['形','s'],['寸法','g'],['色','g'],['動き','g']],src:[17,12]},
+{id:'takai-jungle',n:'高いジャングルジム',k:'たかいじゃんぐるじむ',a:'',cat:4,col:['#c8322b','#e8b21b','#1f5fae','#2f8a45'],amp:null,
+spec:[['寸法','4×4×5マス、1マス約0.55m、高さ約2.75m（推定）'],['材質','鋼管、段ごとに塗り分け（推定）']],
+mech:'動く部分はありません。格子を登り、内側をくぐって遊びます。高さと、落ちたときに格子の横棒へ体を打つことが危険です。',
+why:'都市公園のジャングルジムは2001年から2022年で11%減りました。約50cmの高さから落ちてパイプで腹部を打ち、腎臓を損傷した例も消費者庁に寄せられています。',
+stat:'jungle',conf:[['形','s'],['寸法','g'],['色','g']],src:[1,16]},
+{id:'taikobashi',n:'太鼓橋',k:'たいこばし',a:'',cat:4,col:['#c8322b','#e8b21b'],amp:null,cmp:'現在の太鼓橋の目安：高さ2m以下',
+spec:[['寸法','頂部の高さ約2.4m（旧型の推定）、長さ約3.6m'],['比較','現在のものは高さ2m以下とされる']],
+mech:'弧を描くはしごを登って越えます。形はうんていに似ていますが、遊び方は「登る」なので、ジャングルジムやはん登棒の仲間とされます。',
+why:'現在の太鼓橋は高さ2m以下のものとされています。ここで再現した高い旧型は、写真などからの推定です。',
+conf:[['形','s'],['寸法','g'],['色','g']],src:[12]},
+{id:'takai-untei',n:'高い雲梯',k:'たかいうんてい',a:'',cat:4,col:['#2f8a45','#e8b21b'],amp:null,
+spec:[['寸法','高さ約2.2m、長さ約4m（推定）'],['材質','鋼管']],
+mech:'横木にぶら下がり、手だけで渡ります。上に登って歩いたり走ったりする使い方での転落が問題になります。',
+why:'高さ約2mのうんていの上を走っていて落ち、腕を骨折した9歳の例が消費者庁に寄せられています。統計では「ラダー」に含まれるとみられ（推定）、こちらは2001年から2022年でほぼ横ばいです。',
+stat:'ladder',conf:[['形','s'],['寸法','g'],['色','g']],src:[16,1]},
+{id:'rocket',n:'ロケット遊具',k:'ろけっとゆうぐ',a:'',cat:4,col:['#f2f1ec','#c8322b','#1f5fae'],amp:'滑る速さ',
+spec:[['寸法','高さ約6m（推定）'],['構造','鋼管の筒状フレーム、鋼板の先端と尾翼、内部のはしごと途中階からの滑り台（推定）']],
+mech:'筒の中をはしごで上り、途中の階から滑り台で降ります。本体に動く部分はありません。',
+why:'米国では冷戦期の宇宙開発ブームを背景に各地に置かれ、樹脂製のほうが安全で手入れも楽だとして撤去が進みました。国内にも同じようなロケット形の遊具がありましたが、今回の調査では数や経緯の資料を確認できていません。',
+conf:[['形','m'],['寸法','g'],['色','g']],src:[25]},
+{id:'mokusei-fukugo',n:'木製の複合遊具',k:'もくせいのふくごうゆうぐ',a:'丸太のアスレチック',cat:4,col:['#8a6a48','#cdbb94','#c9ced3'],amp:'吊り橋の揺れ',
+spec:[['寸法','デッキの高さ約1.8m、全長約7m（推定）'],['構成','丸太の塔2基、吊り橋、ネット、はしご、滑り台']],
+mech:'丸太の塔を吊り橋でつなぎ、ネットやはしごで登ります。吊り橋は人が歩くと揺れます。',
+why:'都市公園の木製複合遊具は2001年の9,571基から2022年は3,168基に。2010年度の点検では、修理や撤去などの措置が必要とされた割合が全遊具の中で最も高く、30.3%でした。地面に接する部分の腐朽が弱点とされます（推定）。',
+stat:'mokusei',conf:[['形','g'],['寸法','g'],['色','g'],['動き','g']],src:[1,2]},
+{id:'taiya-tobi',n:'タイヤ跳び',k:'たいやとび',a:'',cat:5,col:['#c8322b','#1f5fae','#e8b21b','#f2f1ec'],amp:null,
+spec:[['寸法','タイヤ8本を半分ほど埋めて弧状に並べる（推定）'],['仕上げ','ペンキで塗り分け（推定）']],
+mech:'高さの違うタイヤを跳び移ったり、またいだりします。動く部分はありません。',
+why:'統計に区分がなく、設置数や減り方は分かりません。米国では、タイヤにたまる水によるカビや虫が減った理由に挙げられています。',
+conf:[['形','m'],['寸法','g'],['色','m']],src:[25]},
+{id:'dokan-yama',n:'土管の山',k:'どかんのやま',a:'',cat:5,col:['#a7a49d','#6f8f4a'],amp:null,
+spec:[['寸法','コンクリート管の外径約1.1m・長さ約2.4m（推定）'],['構成','築山に管2本をトンネルとして埋める（推定）']],
+mech:'山に埋めたコンクリート管をくぐって遊びます。動く部分はありません。',
+why:'昭和の遊び場の記憶としてよく語られますが、遊具としての統計はなく、今回の調査では数や経緯の資料を確認できていません。',
+conf:[['形','m'],['寸法','g'],['色','g']],src:[]},
+{id:'zou-suberidai',n:'ゾウのすべり台',k:'ぞうのすべりだい',a:'象形遊具（統計の区分）',cat:5,col:['#9fb3c4','#e9e4da'],amp:'滑る速さ',
+spec:[['寸法','高さ約2.3m、長さ約5m（推定）'],['材質','コンクリートに塗装（推定）'],['構成','背中側の段、鼻の滑り台、脚の間のくぐり']],
+mech:'背中側の段で頭の上まで上り、鼻の形の滑り台を滑り降ります。本体に動く部分はありません。',
+why:'統計に「象形遊具」の区分ができたのは2010年度の調査からで、都市公園では2010年の15,384基から2022年は17,918基に増えています。それ以前の数は分かりません。消えたというより、古いものから更新されていると考えられます（推定）。',
+statText:'15,384基（2010）→ 17,918基（2022）、+16%。区分は2010年度の調査から',conf:[['形','g'],['寸法','g'],['色','g']],src:[1]}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n.toLocaleString('ja-JP');
+const pad2=n=>String(n).padStart(2,'0');
+const CONF={s:'出典あり',c:'計算',g:'推定',m:'記憶ベース'};
+const listEl=document.getElementById('list'),specEl=document.getElementById('spec');
+let cur=0,viewer=null;
+
+function spark(v,w,h,stroke){
+  const p=3,y0=YR[0],y1=YR[YR.length-1],mx=Math.max(...v);
+  const X=y=>p+(w-2*p)*(y-y0)/(y1-y0),Y=x=>h-p-(h-2*p)*x/mx;
+  const pts=v.map((x,i)=>X(YR[i]).toFixed(1)+','+Y(x).toFixed(1)).join(' ');
+  const xe=X(y1),ye=Y(v[v.length-1]),x2=X(2002);
+  return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><line x1="${x2}" x2="${x2}" y1="0" y2="${h}" stroke="currentColor" stroke-opacity=".3" stroke-dasharray="2 3"/><polyline points="${pts}" fill="none" stroke="${stroke}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${xe}" cy="${ye}" r="2.8" fill="${stroke}"/></svg>`;
+}
+
+function renderList(){
+  listEl.innerHTML=CATS.map((c,ci)=>{
+    const its=ITEMS.map((it,i)=>[it,i]).filter(([it])=>it.cat===ci);
+    return `<div class="grp"><h3>${c}</h3><ul>${its.map(([it,i])=>`<li><button class="it" type="button" data-i="${i}" aria-current="${i===cur}" style="--c:${it.col[0]}"><span class="no">${pad2(i+1)}</span><span class="sw"></span><span>${esc(it.n)}</span></button></li>`).join('')}</ul></div>`;
+  }).join('');
+}
+
+function renderSpec(i){
+  const it=ITEMS[i];
+  let stat='';
+  if(it.stat){
+    const [nm,v]=ST[it.stat],r=v[8]/v[1],pct=Math.round((r-1)*100);
+    stat=`<h4>数字（都市公園の設置数・区分「${esc(nm)}」）</h4><div class="stat">${spark(v,118,42,pct<0?'var(--red)':'var(--blue)')}<div class="v"><b>${fmt(v[1])} → ${fmt(v[8])}</b> 基<br>2001→2022年 ${pct>0?'+':pct<0?'−':'±'}${Math.abs(pct)}%（点線は2002年の指針）</div></div>`;
+  }else if(it.statText){stat=`<h4>数字（都市公園の設置数）</h4><p>${esc(it.statText)}</p>`}
+  specEl.innerHTML=`<div class="hd"><span class="num">No.${pad2(i+1)}</span><span class="cat">${CATS[it.cat]}</span></div>
+<h2>${esc(it.n)}</h2><p class="kana">${esc(it.k)}${it.a?`　別名：${esc(it.a)}`:''}</p>
+<h4>仕様（推定を含む復元）</h4><dl class="kv">${it.spec.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}<dt>塗装</dt><dd><span class="pal">${it.col.map(c=>`<i style="background:${c}"></i>`).join('')}</span>再現の配色（推定）</dd></dl>
+<h4>しくみ</h4><p>${esc(it.mech)}</p>
+<h4>減った理由・事故の例</h4><p>${esc(it.why)}</p>
+${stat}
+<h4>再現の確度</h4><div class="conf">${it.conf.map(([k,c])=>`<span class="${c}">${esc(k)}：${CONF[c]}</span>`).join('')}</div>
+<h4>出典</h4>${it.src.length?`<div class="refs-i">${it.src.map(s=>`<a href="#s${s}" title="${esc(SRC[s-1][1])}">[${s}]</a>`).join('')}</div>`:'<p>今回の調査では見つかっていません。</p>'}`;
+}
+
+function renderRatio(){
+  const el=document.getElementById('ratio'),lo=Math.log(.2),hi=Math.log(6.5);
+  const P=r=>(Math.log(r)-lo)/(hi-lo)*100,p1=P(1);
+  const rows=Object.entries(ST).map(([k,[n,v]])=>({k,n,v,r:v[8]/v[1]})).sort((a,b)=>a.r-b.r);
+  const ticks=[.25,.5,1,2,4].map(t=>`<span style="left:${P(t)}%">×${t}</span>`).join('');
+  el.innerHTML=`<div class="axis"><span class="lab">区分</span><span class="lab">1998–2022年</span><div class="ticks">${ticks}</div><span class="lab" style="text-align:right">2001 → 2022年</span></div>`+rows.map(o=>{
+    const p=P(o.r),c=o.r<1?'var(--red)':'var(--blue)';
+    return `<div class="rr"><span class="nm">${esc(o.n)}</span>${spark(o.v,110,30,c)}<div class="track"><span class="one" style="left:${p1}%"></span><span class="bar" style="left:${Math.min(p,p1)}%;width:${Math.abs(p-p1)}%;background:${c}"></span><span class="dot" style="left:${p}%;background:${c}"></span></div><span class="val">${fmt(o.v[1])}→${fmt(o.v[8])} <b>×${o.r.toFixed(2)}</b></span></div>`;
+  }).join('');
+}
+
+function renderTL(){
+  document.getElementById('tl').innerHTML=TL.map(([y,e,s,key])=>`<li class="${key?'key':''}"><span class="y">${esc(y)}</span><span class="e">${esc(e)} ${s.map(n=>`<a href="#s${n}">[${n}]</a>`).join('')}</span></li>`).join('');
+  document.getElementById('src').innerHTML=SRC.map(([n,t,u])=>`<li id="s${n}"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('');
+}
+
+function select(i,opts={}){
+  cur=(i+ITEMS.length)%ITEMS.length;
+  listEl.querySelectorAll('.it').forEach(b=>b.setAttribute('aria-current',String(+b.dataset.i===cur)));
+  renderSpec(cur);
+  const b=listEl.querySelector(`.it[data-i="${cur}"]`);
+  if(b&&!opts.init){
+    const horiz=listEl.scrollWidth>listEl.clientWidth+4;
+    if(horiz)listEl.scrollTo({left:b.offsetLeft-listEl.offsetLeft-16,behavior:'smooth'});
+    else listEl.scrollTo({top:b.offsetTop-listEl.offsetTop-listEl.clientHeight/2+20,behavior:'smooth'});
+  }
+  if(!opts.fromHash){try{history.replaceState(null,'','#'+ITEMS[cur].id)}catch(e){}}
+  if(viewer)viewer.load(cur);
+}
+
+listEl.addEventListener('click',e=>{const b=e.target.closest('.it');if(b)select(+b.dataset.i)});
+function fromHash(){const h=decodeURIComponent(location.hash.slice(1));const i=ITEMS.findIndex(it=>it.id===h);if(i>=0&&i!==cur)select(i,{fromHash:true});return i}
+window.addEventListener('hashchange',fromHash);
+
+renderList();renderRatio();renderTL();
+{const h=decodeURIComponent(location.hash.slice(1));const i=ITEMS.findIndex(it=>it.id===h);if(i>=0)cur=i;}
+select(cur,{init:true,fromHash:true});
+function makeViewer(){
+const T=THREE,TAU=Math.PI*2,G=9.81,UP=new T.Vector3(0,1,0),DOWN=new T.Vector3(0,-1,0);
+const fig=document.getElementById('fig'),cv=document.getElementById('cv'),lblBox=document.getElementById('lbls'),hudEl=document.getElementById('hud');
+const small=matchMedia('(max-width:700px)').matches||((navigator.maxTouchPoints||0)>0&&Math.min(screen.width,screen.height)<820);
+const R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(window.devicePixelRatio||1,small?1.75:2));
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+R.toneMapping=T.ACESFilmicToneMapping;
+const scene=new T.Scene();
+const cam=new T.PerspectiveCamera(36,1,.05,400);
+
+/* ---------- textures ---------- */
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const aniso=Math.min(8,R.capabilities.getMaxAnisotropy());
+function ctex(w,h,draw,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new T.CanvasTexture(c);if(srgb)t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=aniso;t.userData.keep=true;return t}
+function blob(g,x,y,s,sx,sy){g.beginPath();for(let k=0;k<8;k++){const a=k/8*TAU,r=s*(.55+rnd()*.6);g.lineTo(x+Math.cos(a)*r*sx,y+Math.sin(a)*r*sy)}g.closePath();g.fill()}
+const TX={};
+TX.sand=ctex(512,512,(g,w,h)=>{g.fillStyle='#ccb791';g.fillRect(0,0,w,h);for(let i=0;i<12000;i++){const l=rnd();g.fillStyle=l<.5?`rgba(115,90,58,${.06+rnd()*.16})`:`rgba(255,246,226,${.06+rnd()*.2})`;const r=.4+rnd()*1.6;g.fillRect(rnd()*w,rnd()*h,r,r)}for(let i=0;i<160;i++){g.fillStyle=`rgba(${110+rnd()*70|0},${100+rnd()*55|0},${84+rnd()*40|0},.85)`;blob(g,rnd()*w,rnd()*h,1.5+rnd()*3,1,.75)}});
+TX.sand.repeat.set(72,72);
+TX.patch=ctex(256,256,(g,w,h)=>{const r=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);r.addColorStop(0,'rgba(120,92,60,.5)');r.addColorStop(.6,'rgba(130,100,66,.32)');r.addColorStop(1,'rgba(130,100,66,0)');g.fillStyle=r;g.fillRect(0,0,w,h);for(let i=0;i<2500;i++){g.fillStyle=`rgba(90,70,45,${rnd()*.12})`;g.fillRect(rnd()*w,rnd()*h,2,2)}});
+const paintCache={};
+function paintTex(hex){if(paintCache[hex])return paintCache[hex];return paintCache[hex]=ctex(256,256,(g,w,h)=>{g.fillStyle=hex;g.fillRect(0,0,w,h);for(let i=0;i<420;i++){g.fillStyle=`rgba(${rnd()<.5?'0,0,0':'255,255,255'},${rnd()*.05})`;g.fillRect(rnd()*w,rnd()*h,6+rnd()*22,2+rnd()*6)}for(let i=0;i<22;i++){g.fillStyle=rnd()<.62?'#6b3a22':'#9aa0a4';blob(g,rnd()*w,rnd()*h,2+rnd()*6,1.7,.55)}})}
+function woodTex(base,line){return ctex(512,128,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<110;i++){const y=rnd()*h;g.strokeStyle=`rgba(${line},${.07+rnd()*.2})`;g.lineWidth=.5+rnd()*1.6;g.beginPath();g.moveTo(0,y);for(let x=0;x<=w;x+=16)g.lineTo(x,y+Math.sin(x*.015+i)*2.2+(rnd()-.5)*.8);g.stroke()}for(let i=0;i<3;i++){const x=rnd()*w,y=rnd()*h;g.fillStyle=`rgba(${line},.45)`;g.beginPath();g.ellipse(x,y,7+rnd()*6,3+rnd()*2,0,0,TAU);g.fill()}})}
+TX.wood=woodTex('#b8895b','80,50,25');TX.woodOld=woodTex('#8e8273','55,48,40');
+TX.log=ctex(256,512,(g,w,h)=>{g.fillStyle='#a87a4e';g.fillRect(0,0,w,h);for(let i=0;i<140;i++){const x=rnd()*w;g.strokeStyle=`rgba(80,50,28,${.08+rnd()*.22})`;g.lineWidth=.6+rnd()*1.8;g.beginPath();g.moveTo(x,0);for(let y=0;y<=h;y+=20)g.lineTo(x+Math.sin(y*.01+i)*3,y);g.stroke()}for(let i=0;i<7;i++){const x=rnd()*w,y=rnd()*h;g.strokeStyle='rgba(45,28,15,.7)';g.lineWidth=1.4;g.beginPath();g.moveTo(x,y);g.lineTo(x+(rnd()-.5)*6,y+40+rnd()*90);g.stroke()}});
+TX.conc=ctex(512,512,(g,w,h)=>{g.fillStyle='#aaa69d';g.fillRect(0,0,w,h);for(let i=0;i<30;i++){const r=g.createRadialGradient(0,0,0,0,0,40+rnd()*90);r.addColorStop(0,`rgba(${rnd()<.5?'70,68,62':'210,206,198'},${.06+rnd()*.1})`);r.addColorStop(1,'rgba(0,0,0,0)');g.save();g.translate(rnd()*w,rnd()*h);g.fillStyle=r;g.fillRect(-130,-130,260,260);g.restore()}for(let i=0;i<9000;i++){g.fillStyle=`rgba(${rnd()<.5?'60,58,54':'235,232,225'},${rnd()*.14})`;g.fillRect(rnd()*w,rnd()*h,1.4,1.4)}for(let i=0;i<260;i++){g.fillStyle='rgba(55,52,48,.55)';g.beginPath();g.arc(rnd()*w,rnd()*h,.6+rnd()*1.6,0,TAU);g.fill()}});
+TX.terr=ctex(512,512,(g,w,h)=>{g.fillStyle='#d3ccbe';g.fillRect(0,0,w,h);const cs=['#f5f2ec','#2f2e2b','#77746d','#b7ae9f','#8a6a58','#5d6d64','#e8e2d4'];for(let i=0;i<5200;i++){g.fillStyle=cs[rnd()*cs.length|0];blob(g,rnd()*w,rnd()*h,.8+rnd()*3.2,1,.8)}});
+TX.stripe=ctex(128,128,(g,w,h)=>{g.fillStyle='#f2b600';g.fillRect(0,0,w,h);g.fillStyle='#1b1a17';for(let i=-2;i<4;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64+32,0);g.lineTo(i*64+32+128,h);g.lineTo(i*64+128,h);g.closePath();g.fill()}});
+TX.checker=ctex(256,256,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);g.fillStyle='#e6e6e6';for(let y=0;y<8;y++)for(let x=0;x<8;x++){g.save();g.translate(x*32+16,y*32+16);g.rotate((x+y)%2?.8:-.8);g.beginPath();g.ellipse(0,0,11,3,0,0,TAU);g.fill();g.restore()}},false);
+TX.punch=ctex(256,256,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#000';for(let y=0;y<8;y++)for(let x=0;x<8;x++){g.beginPath();g.arc(x*32+(y%2?16:0)+8,y*32+16,8.5,0,TAU);g.fill()}},false);
+TX.rope=ctex(64,256,(g,w,h)=>{g.fillStyle='#c9b48a';g.fillRect(0,0,w,h);g.strokeStyle='rgba(110,85,50,.55)';g.lineWidth=5;for(let i=-8;i<16;i++){g.beginPath();g.moveTo(0,i*22);g.lineTo(w,i*22+30);g.stroke()}});
+TX.grass=ctex(512,512,(g,w,h)=>{g.fillStyle='#7a8a4c';g.fillRect(0,0,w,h);for(let i=0;i<16000;i++){g.fillStyle=rnd()<.5?`rgba(60,82,34,${.2+rnd()*.3})`:`rgba(170,170,100,${.1+rnd()*.25})`;g.fillRect(rnd()*w,rnd()*h,1,2+rnd()*3)}for(let i=0;i<40;i++){g.fillStyle='rgba(140,115,80,.35)';blob(g,rnd()*w,rnd()*h,6+rnd()*16,1,.7)}});
+TX.tread=ctex(512,64,(g,w,h)=>{g.fillStyle='#bdbdbd';g.fillRect(0,0,w,h);g.fillStyle='#3a3a3a';for(let x=0;x<w;x+=16){g.fillRect(x,8,6,h-16)}g.fillRect(0,h/2-2,w,4)},false);
+
+/* ---------- materials ---------- */
+const MC=new Map();
+function std(key,p){if(MC.has(key))return MC.get(key);const m=new T.MeshStandardMaterial(p);m.userData.keep=true;MC.set(key,m);return m}
+function rep(m,ru,rv){const k=m.uuid+'|'+ru+'|'+rv;if(MC.has(k))return MC.get(k);const n=m.clone();n.userData.keep=true;if(m.map){n.map=m.map.clone();n.map.repeat.set(ru,rv);n.map.userData.keep=true;n.map.needsUpdate=true}MC.set(k,n);return n}
+const M={
+  paint:hex=>std('p'+hex,{map:paintTex(hex),roughness:.42,metalness:.12}),
+  galv:std('galv',{color:0xb9bfc5,roughness:.36,metalness:.85}),
+  steel:std('steel',{color:0x5a5e63,roughness:.34,metalness:.9}),
+  stain:std('stain',{color:0xe6eaed,roughness:.14,metalness:1}),
+  chain:std('chain',{color:0x8f8a83,roughness:.48,metalness:.82}),
+  wood:std('wood',{map:TX.wood,roughness:.78}),
+  woodOld:std('woodOld',{map:TX.woodOld,roughness:.92}),
+  log:std('log',{map:TX.log,roughness:.72}),
+  conc:std('conc',{map:TX.conc,roughness:.95}),
+  terr:std('terr',{map:TX.terr,roughness:.26}),
+  rubber:std('rubber',{color:0x1e1e1e,roughness:.92,bumpMap:TX.tread,bumpScale:2}),
+  rope:std('rope',{map:TX.rope,roughness:1}),
+  grass:std('grass',{map:TX.grass,roughness:1}),
+  checker:std('checker',{color:0xaab0b5,metalness:.75,roughness:.42,bumpMap:TX.checker,bumpScale:2.5}),
+  punch:hex=>std('pu'+hex,{map:paintTex(hex),alphaMap:TX.punch,alphaTest:.5,side:T.DoubleSide,roughness:.45,metalness:.15}),
+  dark:std('dark',{color:0x121212,roughness:1})
+};
+const DIMMAT=new T.LineBasicMaterial({color:0x111111,depthTest:false,transparent:true,opacity:.9});DIMMAT.userData.keep=true;
+const REDMAT=new T.MeshBasicMaterial({color:0xd62d1a,transparent:true,opacity:.9,depthWrite:false});REDMAT.userData.keep=true;
+const GHOST=new T.MeshBasicMaterial({color:0x2f6bff,transparent:true,opacity:.2,depthWrite:false});GHOST.userData.keep=true;
+const GHOSTL=new T.LineBasicMaterial({color:0x2a5fe0,transparent:true,opacity:.95});GHOSTL.userData.keep=true;
+
+/* ---------- geometry helpers ---------- */
+const keep=g=>{g.userData.keep=true;return g};
+const CYL=keep(new T.CylinderGeometry(1,1,1,14,1)),SPH=keep(new T.SphereGeometry(1,20,14)),LINK=keep(new T.TorusGeometry(.0165,.0052,6,14));
+const GC={};
+const BOXG=(w,h,d)=>GC['b'+w+'_'+h+'_'+d]||(GC['b'+w+'_'+h+'_'+d]=keep(new T.BoxGeometry(w,h,d)));
+const V3=(x,y,z)=>new T.Vector3(x,y,z);
+const tv=new T.Vector3(),tq=new T.Quaternion(),tm=new T.Matrix4();
+function sh(o){o.castShadow=true;o.receiveShadow=true;return o}
+function pipe(a,b,r,m){const d=tv.subVectors(b,a),L=d.length();const me=sh(new T.Mesh(CYL,m));me.position.copy(a).addScaledVector(d,.5);me.quaternion.setFromUnitVectors(UP,d.normalize());me.scale.set(r,L,r);return me}
+function ball(p,r,m){const me=sh(new T.Mesh(SPH,m));me.position.copy(p);me.scale.setScalar(r);return me}
+function box(w,h,d,m,x=0,y=0,z=0){const me=sh(new T.Mesh(BOXG(w,h,d),m));me.position.set(x,y,z);return me}
+function cyl(rt,rb,h,m,seg=24,open=false){return sh(new T.Mesh(new T.CylinderGeometry(rt,rb,h,seg,1,open),m))}
+function tube(pts,r,m,closed=false,seg){const c=new T.CatmullRomCurve3(pts,closed,'centripetal');return sh(new T.Mesh(new T.TubeGeometry(c,seg||Math.max(24,pts.length*8),r,10,closed),m))}
+function torus(R,r,m,arc=TAU,seg=72){return sh(new T.Mesh(new T.TorusGeometry(R,r,10,seg,arc),m))}
+class Pipes{
+  constructor(){this.m=new Map()}
+  add(a,b,r,m){if(!this.m.has(m))this.m.set(m,[]);this.m.get(m).push([a.clone(),b.clone(),r]);return this}
+  build(parent){const q=new T.Quaternion(),s=new T.Vector3(),p=new T.Vector3(),d=new T.Vector3(),M4=new T.Matrix4();
+    for(const [m,list] of this.m){const im=new T.InstancedMesh(CYL,m,list.length);list.forEach(([a,b,r],i)=>{d.subVectors(b,a);const L=d.length();p.copy(a).addScaledVector(d,.5);q.setFromUnitVectors(UP,d.normalize());s.set(r,L,r);M4.compose(p,q,s);im.setMatrixAt(i,M4)});im.castShadow=im.receiveShadow=true;im.frustumCulled=false;parent.add(im)}
+    this.m.clear();return parent}
+}
+function balls(parent,pts,r,m){const im=new T.InstancedMesh(SPH,m,pts.length);const M4=new T.Matrix4(),q=new T.Quaternion(),s=new T.Vector3(r,r,r);pts.forEach((p,i)=>{M4.compose(p,q,s);im.setMatrixAt(i,M4)});im.castShadow=im.receiveShadow=true;im.frustumCulled=false;parent.add(im);return im}
+function chain(len,m=M.chain){const pitch=.044,n=Math.max(2,Math.round(len/pitch)),step=len/n;const im=new T.InstancedMesh(LINK,m,n);const q0=new T.Quaternion(),q1=new T.Quaternion().setFromAxisAngle(UP,Math.PI/2),s=new T.Vector3(1,1.65,1),p=new T.Vector3(),M4=new T.Matrix4();for(let i=0;i<n;i++){p.set(0,-(i+.5)*step,0);M4.compose(p,i%2?q1:q0,s);im.setMatrixAt(i,M4)}im.castShadow=true;im.frustumCulled=false;const g=new T.Group();g.add(im);return g}
+function aim(o,from,to){o.position.copy(from);o.quaternion.setFromUnitVectors(DOWN,tv.subVectors(to,from).normalize());return o}
+
+/* ---------- people ---------- */
+const POSES={
+ stand:{shL:[.05,0,.12],shR:[.05,0,-.12],elL:[-.15,0,0],elR:[-.15,0,0],hpL:[0,0,.03],hpR:[0,0,-.03],knL:[0,0,0],knR:[0,0,0]},
+ sit:{shL:[-.55,0,.12],shR:[-.55,0,-.12],elL:[-.75,0,0],elR:[-.75,0,0],hpL:[-1.5,0,.06],hpR:[-1.5,0,-.06],knL:[1.5,0,0],knR:[1.5,0,0]},
+ hang:{shL:[-3.0,0,-.14],shR:[-3.0,0,.14],elL:[-.05,0,0],elR:[-.05,0,0],hpL:[-.35,0,.04],hpR:[-.15,0,-.04],knL:[.65,0,0],knR:[.35,0,0]},
+ ride:{shL:[-.95,0,.12],shR:[-.95,0,-.12],elL:[-.55,0,0],elR:[-.55,0,0],hpL:[-1.2,0,.6],hpR:[-1.2,0,-.6],knL:[1.3,0,0],knR:[1.3,0,0]},
+ climb:{shL:[-2.7,0,.1],shR:[-1.3,0,-.15],elL:[-.3,0,0],elR:[-.8,0,0],hpL:[-1.1,0,.08],hpR:[-.2,0,-.05],knL:[1.3,0,0],knR:[.35,0,0]},
+ slide:{shL:[-.3,0,.4],shR:[-.3,0,-.4],elL:[-.5,0,0],elR:[-.5,0,0],hpL:[-1.45,0,.1],hpR:[-1.45,0,-.1],knL:[.25,0,0],knR:[.25,0,0]},
+ push:{shL:[-1.45,0,.08],shR:[-1.45,0,-.08],elL:[-.25,0,0],elR:[-.25,0,0],hpL:[-.55,0,.03],hpR:[.4,0,-.03],knL:[.7,0,0],knR:[.25,0,0]},
+ stand2:{shL:[-1.1,0,.1],shR:[-1.1,0,-.1],elL:[-.9,0,0],elR:[-.9,0,0],hpL:[-.25,0,.05],hpR:[-.25,0,-.05],knL:[.45,0,0],knR:[.45,0,0]}
+};
+const KSKIN='#e0ab84',KHAIR='#2b221d';
+function capG(r,l){const k='c'+r+'_'+l;return GC[k]||(GC[k]=keep(new T.CapsuleGeometry(r,l,4,10)))}
+const HAIRG=keep(new T.SphereGeometry(.102,18,10,0,TAU,0,Math.PI*.56));
+function kid(shirt='#f1efe8',pants='#2b3d63',pose='stand'){
+  const mS=std('ks'+shirt,{color:shirt,roughness:.85}),mP=std('kp'+pants,{color:pants,roughness:.85}),mK=std('kskin',{color:KSKIN,roughness:.62}),mH=std('khair',{color:KHAIR,roughness:.7}),mF=std('kshoe',{color:'#3b3b3b',roughness:.7});
+  const cap=(r,l,m)=>sh(new T.Mesh(capG(r,l),m));
+  const g=new T.Group();
+  const torso=cap(.1,.19,mS);torso.position.y=.21;torso.scale.set(1.08,1,.8);g.add(torso);
+  const hips=cap(.088,.06,mP);hips.rotation.z=Math.PI/2;hips.position.y=.03;hips.scale.set(1,1,.85);g.add(hips);
+  const neck=cap(.035,.03,mK);neck.position.y=.385;g.add(neck);
+  const head=sh(new T.Mesh(SPH,mK));head.scale.setScalar(.095);head.position.y=.49;g.add(head);
+  const hair=sh(new T.Mesh(HAIRG,mH));hair.position.y=.497;hair.rotation.x=-.32;g.add(hair);
+  const limb=(x,y,l1,l2,r1,r2,m1,m2,end,dy)=>{const a=new T.Group();a.position.set(x,y,0);const u=cap(r1,Math.max(.01,l1-r1),m1);u.position.y=-l1/2;a.add(u);const b=new T.Group();b.position.y=-l1;a.add(b);const lo=cap(r2,Math.max(.01,l2-r2),m2);lo.position.y=-l2/2;b.add(lo);end.position.y=-l2-dy;b.add(end);g.add(a);return [a,b]};
+  const hand=()=>{const h=sh(new T.Mesh(SPH,mK));h.scale.setScalar(.036);return h};
+  const foot=()=>{const f=sh(new T.Mesh(BOXG(.075,.05,.15),mF));f.position.z=.035;return f};
+  const [shL,elL]=limb(.155,.35,.2,.2,.038,.033,mS,mK,hand(),.02);
+  const [shR,elR]=limb(-.155,.35,.2,.2,.038,.033,mS,mK,hand(),.02);
+  const [hpL,knL]=limb(.068,0,.28,.28,.052,.043,mP,mK,foot(),.025);
+  const [hpR,knR]=limb(-.068,0,.28,.28,.052,.043,mP,mK,foot(),.025);
+  const J={shL,elL,shR,elR,hpL,knL,hpR,knR};
+  g.userData.pose=p=>{const P=POSES[p];for(const k in P)J[k].rotation.set(P[k][0],P[k][1],P[k][2])};
+  g.userData.pose(pose);return g;
+}
+const SHIRTS=['#f1efe8','#d8462b','#3d6fb6','#f0c23a','#5a9a5c','#e58fa7'],PANTS=['#2b3d63','#3a3a3a','#5c4a3b','#2f4f3f'];
+const kidN=(i,pose)=>kid(SHIRTS[i%SHIRTS.length],PANTS[i%PANTS.length],pose);
+/* ---------- overlays ---------- */
+let LB=[];
+function lab(m,text,p,cls='',grp='',obj=null){m.labels.push({text,p:p.clone(),cls,grp,obj});}
+function dim(m,a,b,text,off){
+  const g=m.dims;const ln=new T.Line(new T.BufferGeometry().setFromPoints([a,b]),DIMMAT);ln.renderOrder=10;g.add(ln);
+  const d=tv.subVectors(b,a).normalize().clone();const n=Math.abs(d.y)>.9?V3(1,0,0):V3(0,1,0);n.cross(d).normalize().multiplyScalar(.07);
+  for(const p of [a,b]){const t=new T.Line(new T.BufferGeometry().setFromPoints([p.clone().add(n),p.clone().sub(n)]),DIMMAT);t.renderOrder=10;g.add(t)}
+  const mid=a.clone().add(b).multiplyScalar(.5);if(off)mid.add(off);lab(m,text,mid,'d','dims');
+}
+function hzMat(w,d){const t=TX.stripe.clone();t.userData.keep=false;t.repeat.set(w/.5,d/.5);t.needsUpdate=true;return new T.MeshBasicMaterial({map:t,transparent:true,opacity:.62,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2})}
+function hzRect(m,cx,cz,w,d,ry=0){const me=new T.Mesh(new T.PlaneGeometry(w,d),hzMat(w,d));me.rotation.set(-Math.PI/2,0,ry);me.position.set(cx,.014,cz);me.renderOrder=3;m.danger.add(me);return me}
+function hzRing(m,r0,r1,cx=0,cz=0){const me=new T.Mesh(new T.RingGeometry(r0,r1,80,1),hzMat(r1*2,r1*2));me.rotation.x=-Math.PI/2;me.position.set(cx,.014,cz);me.renderOrder=3;m.danger.add(me);return me}
+function hzPath(m,pts,r=.016,parent){const me=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),Math.max(16,pts.length*4),r,6,false),REDMAT);me.renderOrder=4;(parent||m.danger).add(me);return me}
+function arcPts(cx,cy,cz,L,a0,a1,axis='x',n=28){const out=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;out.push(axis==='x'?V3(cx,cy-L*Math.cos(a),cz+L*Math.sin(a)):V3(cx+L*Math.sin(a),cy-L*Math.cos(a),cz))}return out}
+function ghostify(g){const edges=[];g.traverse(o=>{if(o.isMesh){o.material=GHOST;o.castShadow=o.receiveShadow=false;edges.push(o)}});for(const o of edges){const e=new T.LineSegments(new T.EdgesGeometry(o.geometry,35),GHOSTL);o.add(e)}return g}
+
+/* ---------- scene ---------- */
+const skyU={top:{value:new T.Vector3()},hor:{value:new T.Vector3()},bot:{value:new T.Vector3()}};
+const sky=new T.Mesh(keep(new T.SphereGeometry(190,32,16)),new T.ShaderMaterial({uniforms:skyU,side:T.BackSide,depthWrite:false,
+ vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+ fragmentShader:'uniform vec3 top;uniform vec3 hor;uniform vec3 bot;varying vec3 vW;void main(){float h=normalize(vW-cameraPosition).y;vec3 c=h>0.0?mix(hor,top,pow(clamp(h,0.0,1.0),0.55)):mix(hor,bot,pow(clamp(-h,0.0,1.0),0.45));gl_FragColor=vec4(c,1.0);}'}));
+sky.frustumCulled=false;sky.renderOrder=-1;scene.add(sky);
+const hemi=new T.HemisphereLight(0xffffff,0x887766,.7);scene.add(hemi);
+const sun=new T.DirectionalLight(0xffffff,3);sun.castShadow=true;sun.shadow.mapSize.set(small?1024:2048,small?1024:2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;scene.add(sun,sun.target);
+const ground=new T.Mesh(keep(new T.PlaneGeometry(380,380)),std('ground',{map:TX.sand,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const patch=new T.Mesh(keep(new T.CircleGeometry(1,64)),new T.MeshStandardMaterial({map:TX.patch,transparent:true,depthWrite:false,roughness:1}));patch.material.userData.keep=true;patch.rotation.x=-Math.PI/2;patch.position.y=.004;patch.receiveShadow=true;scene.add(patch);
+const THEMES={
+ day:{top:'#5b97d3',hor:'#dceaf3',bot:'#cdbd9c',fog:'#d8e7f1',sun:'#fff3df',sunI:3.1,hs:'#d9ecff',hg:'#b39a74',hi:.8,dir:[.55,.95,.45],exp:1.0},
+ dusk:{top:'#2c4472',hor:'#eaa070',bot:'#6e5a49',fog:'#cf9672',sun:'#ffc18c',sunI:2.6,hs:'#9fb3dc',hg:'#77583f',hi:.85,dir:[-.8,.42,.5],exp:1.12}
+};
+let TH=THEMES.day,envTex=null;const pmrem=new T.PMREMGenerator(R);
+const hx=h=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255];
+function makeEnv(th){const s=new T.Scene();const geo=new T.SphereGeometry(10,32,16);const pos=geo.attributes.position,cols=[],ct=new T.Color(th.top),ch=new T.Color(th.hor),cb=new T.Color(th.bot),c=new T.Color();for(let i=0;i<pos.count;i++){const y=pos.getY(i)/10;if(y>0)c.copy(ch).lerp(ct,Math.pow(y,.6));else c.copy(ch).lerp(cb,Math.pow(-y,.5));cols.push(c.r,c.g,c.b)}geo.setAttribute('color',new T.Float32BufferAttribute(cols,3));s.add(new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide})));const sb=new T.Mesh(new T.SphereGeometry(1.3,16,8),new T.MeshBasicMaterial({color:new T.Color(th.sun).multiplyScalar(5)}));sb.position.set(...th.dir).normalize().multiplyScalar(8);s.add(sb);const t=pmrem.fromScene(s,.04).texture;s.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});return t}
+function themeName(){const a=document.documentElement.getAttribute('data-theme');if(a==='dark')return 'dusk';if(a==='light')return 'day';return matchMedia('(prefers-color-scheme: dark)').matches?'dusk':'day'}
+function applyTheme(){TH=THEMES[themeName()];skyU.top.value.set(...hx(TH.top));skyU.hor.value.set(...hx(TH.hor));skyU.bot.value.set(...hx(TH.bot));scene.fog=new T.Fog(TH.fog,34,170);hemi.color.set(TH.hs);hemi.groundColor.set(TH.hg);hemi.intensity=TH.hi;sun.color.set(TH.sun);sun.intensity=TH.sunI;R.toneMappingExposure=TH.exp;if(envTex)envTex.dispose();envTex=makeEnv(TH);scene.environment=envTex;fig.style.background=TH.hor;fitShadow();dirty=3}
+function fitShadow(){const e=model?model.ext:5,c=model?model.cam.t:[0,0,0];const dir=V3(...TH.dir).normalize();sun.target.position.set(c[0],0,c[2]);sun.position.copy(sun.target.position).addScaledVector(dir,e*3+12);const s=sun.shadow.camera;s.left=-e;s.right=e;s.top=e;s.bottom=-e;s.near=.5;s.far=e*7+30;s.updateProjectionMatrix()}
+
+/* ---------- camera control ---------- */
+const ctl={th:.7,ph:1.15,r:9,t:V3(0,1,0),g:{th:.7,ph:1.15,r:9,t:V3(0,1,0)},rMin:2,rMax:40};
+let dirty=3,interacting=0;
+function applyCam(dt){const k=1-Math.exp(-dt*9),g=ctl.g;const d=Math.abs(g.th-ctl.th)+Math.abs(g.ph-ctl.ph)+Math.abs(g.r-ctl.r)+g.t.distanceTo(ctl.t);ctl.th+=(g.th-ctl.th)*k;ctl.ph+=(g.ph-ctl.ph)*k;ctl.r+=(g.r-ctl.r)*k;ctl.t.lerp(g.t,k);const s=Math.sin(ctl.ph);cam.position.set(ctl.t.x+ctl.r*s*Math.sin(ctl.th),ctl.t.y+ctl.r*Math.cos(ctl.ph),ctl.t.z+ctl.r*s*Math.cos(ctl.th));cam.lookAt(ctl.t);return d>1e-3}
+const ptrs=new Map();let pinch0=0,mid0=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button,sh:e.shiftKey});if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);mid0={x:(a.x+b.x)/2,y:(a.y+b.y)/2}}interacting=1;hint.hidden=true});
+cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;const g=ctl.g;
+  if(ptrs.size===1){if(p.b===2||p.sh||e.shiftKey){const s=g.r*.0016;const right=V3(Math.cos(ctl.th),0,-Math.sin(ctl.th));g.t.addScaledVector(right,-dx*s);g.t.y=Math.max(0,g.t.y+dy*s)}else{g.th-=dx*.0075;g.ph=Math.min(1.52,Math.max(.12,g.ph-dy*.0065))}}
+  else if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};if(pinch0>0){g.r=Math.min(ctl.rMax,Math.max(ctl.rMin,g.r*pinch0/d))}g.th-=(m.x-mid0.x)*.006;g.ph=Math.min(1.52,Math.max(.12,g.ph-(m.y-mid0.y)*.006));pinch0=d;mid0=m}
+  dirty=2});
+const endPtr=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0;if(!ptrs.size)interacting=0};
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('wheel',e=>{e.preventDefault();ctl.g.r=Math.min(ctl.rMax,Math.max(ctl.rMin,ctl.g.r*Math.exp(e.deltaY*.0012)));dirty=2;hint.hidden=true},{passive:false});
+cv.addEventListener('dblclick',()=>view('iso'));
+const hint=document.getElementById('hint');
+function view(name,snap){if(!model)return;const c=model.cam,g=ctl.g;g.t.set(...c.t);g.r=c.r;
+  if(name==='front'){g.th=0;g.ph=1.42}else if(name==='side'){g.th=Math.PI/2;g.ph=1.42}else if(name==='top'){g.th=0;g.ph=.13;g.r=c.r*1.05}else{g.th=c.th;g.ph=c.ph}
+  if(snap){ctl.th=g.th;ctl.ph=g.ph;ctl.r=g.r;ctl.t.copy(g.t)}dirty=3;
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)))}
+
+/* ---------- models ---------- */
+const BUILD={};let model=null;const root=new T.Group();scene.add(root);
+const TG={people:true,dims:false,danger:false,compare:false};
+let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,speed=1,amp=.55,simT=0;
+function unload(){if(!model)return;root.remove(model.root);model.root.traverse(o=>{if(o.geometry&&!o.geometry.userData.keep)o.geometry.dispose();const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const mm of ms){if(!mm.userData.keep){if(mm.map&&!mm.map.userData.keep)mm.map.dispose();mm.dispose()}}});LB.forEach(L=>L.el.remove());LB=[];model=null}
+function load(i){
+  unload();const it=ITEMS[i];
+  const m={it,root:new T.Group(),people:new T.Group(),dims:new T.Group(),danger:new T.Group(),compare:new T.Group(),labels:[],pp:[],cam:{t:[0,1.2,0],r:8,th:.7,ph:1.15},ext:5,patch:3,pc:[0,0],hud:null,update:null};
+  m.root.add(m.people,m.dims,m.danger,m.compare);
+  const msg=document.getElementById('msg');msg.hidden=true;
+  try{BUILD[it.id](m)}catch(err){console.error(err);msg.hidden=false;msg.textContent='このモデルの表示で問題が起きました。ほかの遊具は選べます。'}
+  root.add(m.root);model=m;
+  if(m.onAmp){try{m.onAmp(amp)}catch(err){console.error(err)}}
+  for(const L of m.labels){const el=document.createElement('span');el.className='lb '+L.cls;el.textContent=L.text;lblBox.appendChild(el);LB.push({...L,el})}
+  patch.visible=m.patch>0;patch.scale.setScalar(Math.max(.01,m.patch));patch.position.x=m.pc[0];patch.position.z=m.pc[1];
+  ctl.rMax=m.cam.r*3;ctl.rMin=Math.max(1.2,m.cam.r*.25);
+  fitShadow();applyToggles();view('iso',true);
+  const ampEl=document.getElementById('amp'),ampName=document.getElementById('ampName');
+  ampName.textContent=it.amp||'動く部分なし';ampEl.disabled=!it.amp;ampEl.closest('.amp').style.opacity=it.amp?'1':'.45';
+  const cb=document.querySelector('[data-tg=compare]');cb.hidden=!m.compare.children.length;
+  hudT=0;dirty=3;
+}
+function applyToggles(){if(!model)return;model.people.visible=TG.people;model.dims.visible=TG.dims;model.danger.visible=TG.danger;model.compare.visible=TG.compare;for(const o of model.pp)o.visible=TG.people;dirty=3}
+function grpOn(g){return !g||TG[g]}
+const lv=new T.Vector3();
+function updLabels(){const w=fig.clientWidth,h=fig.clientHeight;for(const L of LB){if(!grpOn(L.grp)||(L.obj&&!L.obj.visible)){L.el.style.display='none';continue}lv.copy(L.p);if(L.obj)L.obj.localToWorld(lv);lv.project(cam);if(lv.z>1||Math.abs(lv.x)>1.1||Math.abs(lv.y)>1.1){L.el.style.display='none';continue}L.el.style.display='';L.el.style.transform=`translate(${((lv.x*.5+.5)*w).toFixed(1)}px,${((-lv.y*.5+.5)*h).toFixed(1)}px) translate(-50%,-50%)`}}
+let hudT=0;
+function drawHud(){if(!model)return;const it=model.it;const rows=model.hud?model.hud(amp):[];hudEl.innerHTML=`<div class="k t">No.${pad2(ITEMS.indexOf(it)+1)} ${esc(it.n)}</div>`+rows.map(([k,v])=>`<div class="k">${esc(k)}<b>${esc(v)}</b></div>`).join('')}
+
+/* ---------- loop ---------- */
+let last=performance.now(),onScreen=true;
+new IntersectionObserver(es=>{onScreen=es[0].isIntersecting;dirty=2},{threshold:0}).observe(fig);
+function resize(){const w=fig.clientWidth,h=fig.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<520?44:36;cam.updateProjectionMatrix();dirty=3}
+new ResizeObserver(resize).observe(fig);
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(!onScreen||document.hidden)return;
+  if(playing)simT+=dt*speed;const moving=applyCam(dt);
+  if(!playing&&!moving&&!interacting&&dirty<=0)return;dirty--;
+  if(model&&model.update){try{model.update(simT,amp,playing?dt*speed:0)}catch(e){console.error(e);model.update=null}}
+  R.render(scene,cam);updLabels();hudT-=dt;if(hudT<=0){hudT=.25;drawHud()}}
+applyTheme();
+new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
+resize();requestAnimationFrame(frame);
+/* physics helpers shared by builders */
+const pend=(L,A,t)=>A*Math.sin(TAU*t/(TAU*Math.sqrt(L/G)));
+const kmh=v=>(v*3.6).toFixed(1)+' km/h';
+const vmax=(L,A)=>Math.sqrt(2*G*L*(1-Math.cos(A)));
+/* ---------- builder helpers ---------- */
+const D2R=Math.PI/180;
+function footing(p,x,z,r=.1){const c=cyl(r,r*1.15,.06,M.conc,16);c.position.set(x,.03,z);p.add(c)}
+function aframe(P,x,h,spread,r,m,brace,root){P.add(V3(x,0,-spread),V3(x,h,0),r,m).add(V3(x,0,spread),V3(x,h,0),r,m);const b=brace||.38;P.add(V3(x,h*b,-spread*(1-b)),V3(x,h*b,spread*(1-b)),r*.75,m);if(root){footing(root,x,-spread);footing(root,x,spread)}}
+function sweepX(prof,x0,x1,mat,ru=4,rv=4){const pos=[],uv=[],idx=[];let s=0;prof.forEach((p,i)=>{if(i)s+=Math.hypot(p[0]-prof[i-1][0],p[1]-prof[i-1][1]);pos.push(x0,p[0],p[1],x1,p[0],p[1]);uv.push(0,s*rv,(x1-x0)*ru,s*rv)});for(let i=0;i<prof.length-1;i++){const a=i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return sh(new T.Mesh(g,mat))}
+function dens(pts,st=.12,closed=false){const out=[],n=pts.length,lim=closed?n:n-1;for(let i=0;i<lim;i++){const a=pts[i],b=pts[(i+1)%n],k=Math.max(1,Math.ceil(a.distanceTo(b)/st));for(let j=0;j<k;j++)out.push(a.clone().lerp(b,j/k))}if(!closed)out.push(pts[n-1].clone());return out}
+function place(k,x,y,z,ry=0){k.position.set(x,y,z);k.rotation.y=ry;return k}
+function kids(m,parent,list){const g=new T.Group();list.forEach(k=>g.add(k));parent.add(g);m.pp.push(g);return g}
+function smoothAmp(m,a,dt){if(m.a==null)m.a=a;else m.a+=(a-m.a)*Math.min(1,dt*2.5);return m.a}
+function clearG(g){g.children.forEach(c=>{if(c.geometry)c.geometry.dispose()});g.clear()}
+TX.end=ctex(256,256,(g,w,h)=>{g.fillStyle='#c9a274';g.fillRect(0,0,w,h);for(let r=6;r<128;r+=4+rnd()*5){g.strokeStyle=`rgba(110,72,40,${.25+rnd()*.3})`;g.lineWidth=1+rnd()*1.5;g.beginPath();g.arc(128+(rnd()-.5)*4,128+(rnd()-.5)*4,r,0,TAU);g.stroke()}g.strokeStyle='rgba(60,35,18,.7)';g.lineWidth=2;g.beginPath();g.moveTo(128,128);g.lineTo(240,150);g.stroke()});
+const endMat=std('endgrain',{map:TX.end,roughness:.8});
+const tmpA=new T.Vector3(),tmpB=new T.Vector3();
+
+/* 01 箱型ブランコ */
+BUILD['hako-buranko']=m=>{
+  const r=m.root,P=new Pipes(),fr=M.paint('#2f7d4f'),ye=M.paint('#e8b21b'),pu=M.punch('#2c5aa0');
+  const PY=2.35,L=1.35,XS=1.16,W=1,B=-.8;
+  for(const s of [-1,1]){const x=s*XS;
+    P.add(V3(x,0,-1.1),V3(x,PY+.05,-.44),.03,fr).add(V3(x,0,1.1),V3(x,PY+.05,.44),.03,fr).add(V3(x,PY+.05,-.48),V3(x,PY+.05,.48),.03,fr).add(V3(x,.72,-.84),V3(x,.72,.84),.022,fr);
+    footing(r,x,-1.1);footing(r,x,1.1);
+    for(const z of [-.36,.36])r.add(pipe(V3(x-s*.015,PY,z),V3(x-s*.12,PY,z),.034,M.steel));}
+  P.add(V3(-XS,PY+.05,0),V3(XS,PY+.05,0),.034,fr).build(r);
+  const arms=[];
+  for(const s of [-1,1])for(const z of [-.36,.36]){const a=new T.Group();a.position.set(s*1.06,PY,z);a.add(pipe(V3(0,0,0),V3(0,-L,0),.017,ye),ball(V3(0,0,0),.03,M.steel),ball(V3(0,-L,0),.028,M.steel));r.add(a);arms.push(a)}
+  const cage=new T.Group();cage.position.set(0,PY-L,0);r.add(cage);
+  const arc=[];for(let i=0;i<=8;i++){const a=-i/8*Math.PI/2;arc.push([-.55+.25*Math.sin(a),.37+.25*Math.cos(a)])}
+  const prof=[[-.03,.62],...arc];
+  cage.add(sweepX(prof,-W+.02,W-.02,pu),sweepX(prof.map(([y,z])=>[y,-z]),-W+.02,W-.02,pu));
+  const loop=[[0,.62],...arc,...arc.slice().reverse().map(([y,z])=>[y,-z]),[0,-.62]];
+  for(const x of [-W,W]){cage.add(tube(dens(loop.map(([y,z])=>V3(x,y,z)),.1,true),.021,ye,true,160));cage.add(pipe(V3(x,-.42,-.62),V3(x,-.42,.62),.016,ye));for(const z of [-.36,.36])cage.add(pipe(V3(x,0,z),V3(x*1.06,0,z),.018,ye))}
+  new Pipes().add(V3(-W,0,-.62),V3(W,0,-.62),.021,ye).add(V3(-W,0,.62),V3(W,0,.62),.021,ye).add(V3(-W,B-.015,-.37),V3(W,B-.015,-.37),.02,ye).add(V3(-W,B-.015,.37),V3(W,B-.015,.37),.02,ye).add(V3(-W,-.45,-.4),V3(W,-.45,-.4),.016,ye).add(V3(-W,-.45,.4),V3(W,-.45,.4),.016,ye).build(cage);
+  cage.add(box(2*W-.04,.008,.76,M.checker,0,B,0));
+  for(const z of [-.4,.4])cage.add(box(2*W-.06,.04,.3,rep(M.wood,2,1),0,-.42,z));
+  kids(m,cage,[[.45,-.42,0],[-.45,-.42,0],[.45,.42,Math.PI],[-.45,.42,Math.PI]].map(([x,z,ry],i)=>place(kidN(i,'sit'),x,-.33,z,ry)));
+  const hz=hzRect(m,0,0,2.1,1),dz=new T.Group();m.danger.add(dz);
+  m.onAmp=a=>{const A=(8+42*a)*D2R;clearG(dz);for(const z of [-.37,.37])hzPath(m,arcPts(0,PY+B,z,L,-A,A,'x'),.016,dz);hz.scale.y=.95+2*L*Math.sin(A)};
+  lab(m,'カゴの通り道',V3(0,.06,1.35),'h','danger');lab(m,'カゴ底と地面の隙間 約0.2m',V3(-1.0,.22,.2),'h','danger');lab(m,'カゴ 約90kg（判決文の例）',V3(0,.5,0),'h','danger',cage);
+  dim(m,V3(1.55,0,1.25),V3(1.55,PY+.08,1.25),'高さ 約2.4m');dim(m,V3(-XS-.03,.03,1.5),V3(XS+.03,.03,1.5),'幅 約2.4m');dim(m,V3(1.35,PY,-.36),V3(1.35,PY-L,-.36),'吊りアーム 1.35m',V3(.25,0,0));dim(m,V3(-1.35,0,0),V3(-1.35,.2,0),'隙間 約0.2m',V3(-.45,0,0));
+  const om=Math.sqrt(G/L);
+  m.update=(t,a,dt)=>{const A=(8+42*smoothAmp(m,a,dt))*D2R,th=A*Math.sin(om*t);for(const ar of arms)ar.rotation.x=-th;cage.position.set(0,PY-L*Math.cos(th),L*Math.sin(th))};
+  m.hud=a=>{const A=(8+42*a)*D2R;return[['周期',(TAU/om).toFixed(1)+' 秒'],['振れ角','±'+Math.round(A/D2R)+'°'],['最下点の速さ',kmh(vmax(L,A))]]};
+  Object.assign(m,{cam:{t:[0,1.1,0],r:7.6,th:.8,ph:1.2},ext:4.2,patch:2.5});
+};
+
+/* 02 遊動円木 */
+BUILD['yudo-enboku']=m=>{
+  const r=m.root,P=new Pipes(),fr=M.paint('#2a5fa8'),PY=2.27,XE=3.1,ZB=.42,AX=1.6,LR=.125,LY=.55,AY=LY+LR+.03,Lp=PY-AY;
+  P.add(V3(-XE,2.3,-ZB),V3(XE,2.3,-ZB),.032,fr).add(V3(-XE,2.3,ZB),V3(XE,2.3,ZB),.032,fr);
+  for(const s of [-1,1]){const x=s*XE;P.add(V3(x,0,-1),V3(x,2.3,-ZB),.034,fr).add(V3(x,0,1),V3(x,2.3,ZB),.034,fr).add(V3(x,2.3,-ZB),V3(x,2.3,ZB),.03,fr).add(V3(x,.8,-.83),V3(x,.8,.83),.024,fr);footing(r,x,-1);footing(r,x,1)}
+  P.build(r);
+  for(const x of [-AX,AX])for(const z of [-ZB,ZB]){const s=torus(.026,.007,M.galv);s.position.set(x,PY+.012,z);s.rotation.y=Math.PI/2;r.add(s)}
+  const log=new T.Group();log.position.set(0,LY,0);r.add(log);
+  const lg=sh(new T.Mesh(new T.CylinderGeometry(LR,LR*1.04,4,28,1),[rep(M.log,2,1),endMat,endMat]));lg.rotation.z=Math.PI/2;log.add(lg);
+  const hm=M.paint('#c8322b');
+  for(const x of [-1.2,-.4,.4,1.2])log.add(tube([V3(x,LR-.01,-.085),V3(x,LR+.1,-.07),V3(x,LR+.135,0),V3(x,LR+.1,.07),V3(x,LR-.01,.085)],.012,hm,false,24));
+  for(const x of [-AX,AX]){const e=torus(.03,.008,M.galv);e.position.set(x,LR+.03,0);e.rotation.y=Math.PI/2;log.add(e)}
+  const LC=Math.hypot(Lp,ZB),chs=[];
+  for(const x of [-AX,AX])for(const z of [-ZB,ZB]){const c=chain(LC);r.add(c);chs.push([c,x,z])}
+  kids(m,log,[-1.45,-.65,.95].map((x,i)=>place(kidN(i+1,'ride'),x,LR+.07,0,Math.PI/2)));
+  const hz=hzRect(m,0,0,4,.62),dz=new T.Group();m.danger.add(dz);
+  m.onAmp=a=>{const A=(6+29*a)*D2R;clearG(dz);for(const x of [-2,2])hzPath(m,arcPts(x,LY+Lp,0,Lp,-A,A,'z'),.016,dz);hz.scale.x=1+2*Lp*Math.sin(A)/4};
+  lab(m,'端部の打撃域',V3(2.55,.06,.55),'h','danger');lab(m,'端部の打撃域',V3(-2.55,.06,.55),'h','danger');lab(m,'丸太 約100kg（推定）',V3(0,.48,0),'h','danger',log);
+  dim(m,V3(-2,.03,.6),V3(2,.03,.6),'丸太 4.0m');dim(m,V3(-XE,.03,1.3),V3(XE,.03,1.3),'枠 約6.2m');dim(m,V3(XE+.35,0,0),V3(XE+.35,2.3,0),'高さ 約2.3m');dim(m,V3(-2.35,0,-.25),V3(-2.35,LY+LR,-.25),'座面 約0.68m',V3(-.5,0,0));
+  const om=Math.sqrt(G/Lp);
+  m.update=(t,a,dt)=>{const A=(6+29*smoothAmp(m,a,dt))*D2R,th=A*Math.sin(om*t),dx=Lp*Math.sin(th),dy=Lp*(1-Math.cos(th));log.position.set(dx,LY+dy,0);for(const [c,x,z] of chs)aim(c,tmpA.set(x,PY,z),tmpB.set(x+dx,AY+dy,0))};
+  m.hud=a=>{const A=(6+29*a)*D2R;return[['周期',(TAU/om).toFixed(1)+' 秒'],['振れ角','±'+Math.round(A/D2R)+'°'],['端の最大速さ',kmh(vmax(Lp,A))]]};
+  Object.assign(m,{cam:{t:[0,.9,0],r:9.8,th:.95,ph:1.17},ext:5.6,patch:3.4});
+};
+
+/* 03 板座のぶらんこ */
+BUILD['itaza-buranko']=m=>{
+  const r=m.root,P=new Pipes(),fr=M.paint('#1f5fae'),tb=M.paint('#e8b21b'),H=2.6,L=2.15,XA=1.65,PX=[-.72,.72];
+  for(const s of [-1,1])aframe(P,s*XA,H,.95,.034,fr,.38,r);
+  P.add(V3(-XA-.05,H,0),V3(XA+.05,H,0),.04,tb).build(r);
+  const seats=PX.map(x=>{const g=new T.Group();g.position.set(x,H-.05,0);for(const dx of [-.2,.2]){const hk=torus(.03,.008,M.galv);hk.position.set(dx,.03,0);hk.rotation.y=Math.PI/2;g.add(hk);const c=chain(L);c.position.x=dx;g.add(c)}g.add(box(.46,.035,.17,M.wood,0,-L-.02,0),box(.42,.012,.03,M.steel,0,-L-.045,.06),box(.42,.012,.03,M.steel,0,-L-.045,-.06));r.add(g);return g});
+  kids(m,seats[0],[place(kidN(1,'stand2'),0,-L-.002+.61,-.01)]);
+  kids(m,seats[1],[place(kidN(2,'sit'),0,-L+.07,-.04)]);
+  const hzs=PX.map(x=>hzRect(m,x,0,.7,1)),dz=new T.Group();m.danger.add(dz);
+  m.onAmp=a=>{const A=(8+52*a)*D2R;clearG(dz);PX.forEach((x,i)=>{const Ai=i?A*.7:A;hzPath(m,arcPts(x,H-.05,0,L,-Ai,Ai,'x'),.016,dz);hzs[i].scale.y=.4+2*L*Math.sin(Ai)})};
+  lab(m,'戻ってくる座面',V3(-.72,.06,1.9),'h','danger');lab(m,'飛び降りた先にも座面が戻る',V3(.72,.06,-1.6),'h','danger');
+  dim(m,V3(XA+.3,0,0),V3(XA+.3,H,0),'高さ 約2.6m');dim(m,V3(-1.2,H-.05,0),V3(-1.2,H-.05-L,0),'鎖 2.15m',V3(-.3,0,0));dim(m,V3(.4,0,.4),V3(.4,H-.05-L,.4),'座面 約0.43m',V3(.35,0,0));
+  const om=Math.sqrt(G/L);
+  m.update=(t,a,dt)=>{const A=(8+52*smoothAmp(m,a,dt))*D2R;seats[0].rotation.x=-A*Math.sin(om*t);seats[1].rotation.x=-.7*A*Math.sin(om*t+1.9)};
+  m.hud=a=>{const A=(8+52*a)*D2R;return[['周期',(TAU/om).toFixed(1)+' 秒'],['振れ角','±'+Math.round(A/D2R)+'°'],['最下点の速さ',kmh(vmax(L,A))]]};
+  Object.assign(m,{cam:{t:[0,1.2,0],r:8.4,th:.95,ph:1.2},ext:4.5,patch:2.6});
+};
+
+/* 04 吊り輪 */
+BUILD['tsuriwa']=m=>{
+  const r=m.root,P=new Pipes(),fr=M.paint('#e8b21b'),H=2.45,XA=2.05,CL=.62,XS=[-1.6,-.8,0,.8,1.6];
+  for(const s of [-1,1])aframe(P,s*XA,H,.85,.034,fr,.4,r);
+  P.add(V3(-XA-.05,H,0),V3(XA+.05,H,0),.04,fr).build(r);
+  const rm=M.paint('#c8322b');
+  const rings=XS.map(x=>{const g=new T.Group();g.position.set(x,H-.045,0);g.add(chain(CL));const sw=torus(.022,.007,M.galv);sw.position.y=.012;sw.rotation.y=Math.PI/2;g.add(sw);const ring=torus(.1,.015,rm,TAU,48);ring.position.y=-CL-.1;g.add(ring);r.add(g);return g});
+  kids(m,rings[2],[place(kidN(3,'hang'),0,-CL-.2-.79,0,Math.PI/2)]);
+  hzRect(m,0,0,4.2,1.3);lab(m,'つかみ損ねると落下',V3(0,.06,.95),'h','danger');
+  dim(m,V3(XA+.3,0,0),V3(XA+.3,H,0),'高さ 約2.45m');dim(m,V3(-1.6,H-.05-CL-.2,.35),V3(-1.6,0,.35),'輪の下端 約1.6m',V3(-.45,0,0));dim(m,V3(.8,H+.12,0),V3(1.6,H+.12,0),'間隔 0.8m',V3(0,.12,0));
+  const om=Math.sqrt(G/(CL+.15));
+  m.update=(t,a,dt)=>{const A=(3+27*smoothAmp(m,a,dt))*D2R;rings.forEach((g,i)=>{g.rotation.z=A*Math.sin(om*t-i*.9)*(i===2?1:.75);g.rotation.x=.18*A*Math.sin(om*1.31*t+i)})};
+  m.hud=a=>{const A=(3+27*a)*D2R;return[['輪の周期',(TAU/om).toFixed(1)+' 秒'],['振れ角','±'+Math.round(A/D2R)+'°']]};
+  Object.assign(m,{cam:{t:[0,1.3,0],r:8.2,th:.7,ph:1.22},ext:4.6,patch:2.6});
+};
+
+/* 05 タイヤブランコ */
+BUILD['tire-buranko']=m=>{
+  const r=m.root,P=new Pipes(),fr=M.paint('#2f7d4f'),H=2.7,XA=1.35,LT=2.05;
+  for(const s of [-1,1])aframe(P,s*XA,H,1.05,.036,fr,.38,r);
+  P.add(V3(-XA-.05,H,0),V3(XA+.05,H,0),.042,fr).build(r);
+  const hs=cyl(.045,.045,.08,M.steel,16);hs.position.set(0,H-.05,0);r.add(hs);
+  const sw=new T.Group();sw.position.set(0,H-.09,0);r.add(sw);const inner=new T.Group();sw.add(inner);
+  const tire=torus(.29,.11,M.rubber,TAU,56);tire.rotation.x=Math.PI/2;tire.position.y=-LT;inner.add(tire);
+  for(let k=0;k<3;k++){const a=k*TAU/3,c=chain(Math.hypot(.29,LT-.11));aim(c,V3(0,0,0),V3(.29*Math.cos(a),-LT+.11,.29*Math.sin(a)));inner.add(c)}
+  kids(m,inner,[0,Math.PI].map((p,i)=>place(kidN(i+4,'sit'),.27*Math.cos(p),-LT+.18,.27*Math.sin(p),Math.PI/2-p)));
+  const hz=hzRing(m,0,1),dz=new T.Group();m.danger.add(dz);
+  m.onAmp=a=>{const A=(5+30*a)*D2R;clearG(dz);const pts=[],e=new T.Euler();for(let i=0;i<=48;i++){const f=i/48*TAU;e.set(A*Math.sin(f),0,.65*A*Math.cos(f));pts.push(V3(0,-LT,0).applyEuler(e).add(V3(0,H-.09,0)))}hzPath(m,pts,.016,dz);hz.scale.setScalar(LT*Math.sin(A)+.45)};
+  lab(m,'タイヤの通り道',V3(0,.06,1.6),'h','danger');
+  dim(m,V3(XA+.3,0,0),V3(XA+.3,H,0),'高さ 約2.7m');dim(m,V3(-.4,H-.09-LT,.7),V3(.4,H-.09-LT,.7),'外径 約0.8m',V3(0,.12,0));dim(m,V3(-.9,0,0),V3(-.9,H-.09-LT,0),'約0.56m',V3(-.35,0,0));
+  const om=Math.sqrt(G/LT);
+  m.update=(t,a,dt)=>{const A=(5+30*smoothAmp(m,a,dt))*D2R;sw.rotation.set(A*Math.sin(om*t),0,.65*A*Math.cos(om*t));inner.rotation.y=.7*Math.sin(t*.42)};
+  m.hud=a=>{const A=(5+30*a)*D2R;return[['周期',(TAU/om).toFixed(1)+' 秒'],['振れ角','±'+Math.round(A/D2R)+'°'],['最下点の速さ',kmh(vmax(LT,A))]]};
+  Object.assign(m,{cam:{t:[0,1.2,0],r:7.6,th:.6,ph:1.2},ext:4,patch:2.3});
+};
+/* path helpers */
+function pathSweep(path,cs,mat,ru=1,rv=1){const pos=[],uv=[],idx=[],n=path.length,mm=cs.length,t=new T.Vector3(),s=new T.Vector3(),nn=new T.Vector3();const cl=[0];for(let j=1;j<mm;j++)cl.push(cl[j-1]+Math.hypot(cs[j][0]-cs[j-1][0],cs[j][1]-cs[j-1][1]));let acc=0;
+  for(let i=0;i<n;i++){t.subVectors(path[Math.min(n-1,i+1)],path[Math.max(0,i-1)]).normalize();s.crossVectors(UP,t).normalize();nn.crossVectors(t,s).normalize();if(i)acc+=path[i].distanceTo(path[i-1]);for(let j=0;j<mm;j++){const [u,v]=cs[j];pos.push(path[i].x+s.x*u+nn.x*v,path[i].y+s.y*u+nn.y*v,path[i].z+s.z*u+nn.z*v);uv.push(cl[j]*ru,acc*rv)}}
+  for(let i=0;i<n-1;i++)for(let j=0;j<mm-1;j++){const a=i*mm+j,b=a+1,c=a+mm,d=c+1;idx.push(a,c,b,b,c,d)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return sh(new T.Mesh(g,mat))}
+function cumLen(p){const L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+p[i].distanceTo(p[i-1]));return L}
+function atLen(p,L,s,out,tan){let i=1;while(i<L.length-1&&L[i]<s)i++;const f=Math.max(0,Math.min(1,(s-L[i-1])/((L[i]-L[i-1])||1)));out.copy(p[i-1]).lerp(p[i],f);if(tan)tan.subVectors(p[i],p[i-1]).normalize();return out}
+const bx=new T.Vector3(),by=new T.Vector3(),bz=new T.Vector3(),bm=new T.Matrix4();
+function orient(o,fwd,up){bz.copy(fwd).normalize();by.copy(up);by.addScaledVector(bz,-by.dot(bz)).normalize();bx.crossVectors(by,bz);bm.makeBasis(bx,by,bz);o.quaternion.setFromRotationMatrix(bm)}
+const stainDS=std('stainDS',{color:0xe6eaed,roughness:.16,metalness:1,side:T.DoubleSide});
+const terrDS=std('terrDS',{map:TX.terr,roughness:.26,side:T.DoubleSide});
+const CHUTE=[[-.25,.16],[-.25,.03],[-.22,0],[.22,0],[.25,.03],[.25,.16]];
+
+/* 06 回旋塔 */
+BUILD['kaisento']=m=>{
+  const r=m.root,HP=3.35,RR=1.45,RY=1.75,pm=M.paint('#d6d9db'),sp=[M.paint('#c8322b'),M.paint('#e8b21b')],rg=M.paint('#1f5fae');
+  r.add(pipe(V3(0,0,0),V3(0,HP,0),.055,pm));footing(r,0,0,.32);
+  const cap=cyl(.0,.11,.18,M.paint('#c8322b'),20);cap.position.y=HP+.17;r.add(cap);
+  const U=new T.Group();U.position.y=HP;r.add(U);
+  U.add(ball(V3(0,0,0),.09,M.steel));
+  for(let k=0;k<8;k++){const a=k/8*TAU;U.add(pipe(V3(.05*Math.cos(a),0,.05*Math.sin(a)),V3(RR*Math.cos(a),RY-HP,RR*Math.sin(a)),.022,sp[k%2]))}
+  const ring=torus(RR,.026,rg,TAU,96);ring.rotation.x=Math.PI/2;ring.position.y=RY-HP;U.add(ring);
+  const ring2=torus(RR*.5,.016,rg,TAU,64);ring2.rotation.x=Math.PI/2;ring2.position.y=(RY-HP)*.5;U.add(ring2);
+  const holders=[0,1,2].map(i=>{const k=kidN(i,'hang');return k});const kg=kids(m,r,holders);
+  const grips=[0,1,2].map(i=>{const a=i/3*TAU+.3;return V3(RR*Math.cos(a),RY-HP-.02,RR*Math.sin(a))});
+  hzRing(m,RR-.3,RR+1.7);
+  for(let k=0;k<4;k++){const a=k/4*TAU+.4,p=V3(RR*Math.cos(a),.03,RR*Math.sin(a)),t=V3(-Math.sin(a),0,Math.cos(a));hzPath(m,[p,p.clone().addScaledVector(t,.8),p.clone().addScaledVector(t,1.6).addScaledVector(V3(Math.cos(a),0,Math.sin(a)),.25)])}
+  lab(m,'手が離れると輪の接線の向きへ飛ぶ',V3(RR+.9,.08,1.1),'h','danger');
+  dim(m,V3(-.45,0,-.45),V3(-.45,HP,-.45),'柱 約3.4m',V3(-.3,0,0));dim(m,V3(-RR,RY+.1,0),V3(RR,RY+.1,0),'輪の直径 約2.9m',V3(0,.18,0));dim(m,V3(RR+.15,0,0),V3(RR+.15,RY,0),'輪の高さ 約1.75m',V3(.45,0,0));
+  let phi=0;const qS=new T.Quaternion(),qT=new T.Quaternion(),ax=new T.Vector3(),gp=new T.Vector3(),ro=new T.Vector3(),dv=new T.Vector3(),tg=new T.Vector3();
+  const per=a=>6.5-4.8*a;
+  m.update=(t,a,dt)=>{const s=smoothAmp(m,a,dt),w=TAU/per(s);phi+=w*dt;const al=(3+11*s)*D2R*(1+.18*Math.sin(t*2.3)),psi=-phi+.7;ax.set(Math.sin(psi),0,Math.cos(psi));qT.setFromAxisAngle(ax,al);qS.setFromAxisAngle(UP,phi);U.quaternion.copy(qT).multiply(qS);U.updateMatrixWorld();
+    holders.forEach((k,i)=>{gp.copy(grips[i]);U.localToWorld(gp);ro.set(gp.x,0,gp.z);const rr=ro.length();ro.normalize();dv.set(0,-G,0).addScaledVector(ro,w*w*rr).normalize();tg.crossVectors(UP,ro);orient(k,tg,dv.clone().negate());k.position.copy(gp).addScaledVector(dv,.806)})};
+  m.hud=a=>{const w=TAU/per(a),v=w*RR;return[['1回転',per(a).toFixed(1)+' 秒'],['輪の速さ',kmh(v)],['体の傾き',Math.round(Math.atan(w*w*RR/G)/D2R)+'°']]};
+  Object.assign(m,{cam:{t:[0,1.55,0],r:9.2,th:.6,ph:1.2},ext:4.6,patch:2.9});
+};
+
+/* 07 グローブジャングル */
+BUILD['globe-jungle']=m=>{
+  const r=m.root,C=1.32,RS=1.2,LB=-69*D2R,cols=['#c8322b','#e8b21b','#1f5fae','#2f8a45'].map(c=>M.paint(c)),wh=M.paint('#f2f1ec');
+  r.add(pipe(V3(0,.04,0),V3(0,C+RS+.08,0),.04,M.galv));const hs=cyl(.13,.16,.22,M.steel,20);hs.position.y=.11;r.add(hs);footing(r,0,0,.34);
+  const S=new T.Group();r.add(S);
+  for(let k=0;k<12;k++){const lo=k/12*TAU,pts=[];for(let i=0;i<=18;i++){const la=LB+(Math.PI/2-.04-LB)*i/18;pts.push(V3(RS*Math.cos(la)*Math.cos(lo),C+RS*Math.sin(la),RS*Math.cos(la)*Math.sin(lo)))}S.add(tube(pts,.019,cols[k%4],false,48))}
+  for(const la of [LB,-40*D2R,-10*D2R,25*D2R,55*D2R]){const t=torus(RS*Math.cos(la),.019,wh,TAU,72);t.rotation.x=Math.PI/2;t.position.y=C+RS*Math.sin(la);S.add(t)}
+  const yb=C+RS*Math.sin(LB),rb=RS*Math.cos(LB);
+  for(let k=0;k<4;k++){const a=k/4*TAU+.39;S.add(pipe(V3(0,yb,0),V3(rb*Math.cos(a),yb,rb*Math.sin(a)),.018,M.galv))}
+  const fl=new T.Mesh(new T.CircleGeometry(rb-.02,40),M.checker);fl.rotation.x=-Math.PI/2;fl.position.y=yb+.02;sh(fl);S.add(fl);
+  S.add(ball(V3(0,C+RS-.02,0),.07,M.steel));
+  const a0=.5;kids(m,S,[place(kidN(1,'climb'),(RS+.17)*Math.cos(a0),C-.15,(RS+.17)*Math.sin(a0),Math.PI/2-a0+Math.PI),place(kidN(5,'sit'),.08,yb+.1,-.05,1.2)]);
+  const pu=kidN(2,'push');place(pu,0,.61,-(RS+.55),0);pu.rotation.y=0;m.people.add(pu);
+  hzRing(m,rb-.1,RS+.9);lab(m,'下端と地面の隙間（足の巻き込み）',V3(rb+.25,.3,.5),'h','danger');
+  dim(m,V3(-RS,C,RS+.2),V3(RS,C,RS+.2),'直径 約2.4m',V3(0,.15,0));dim(m,V3(RS+.4,0,0),V3(RS+.4,C+RS+.08,0),'高さ 約2.6m');dim(m,V3(-rb-.3,0,0),V3(-rb-.3,yb,0),'隙間 約0.2m',V3(-.4,0,0));
+  let phi=0;const per=a=>8-6.2*a;
+  m.update=(t,a,dt)=>{const s=smoothAmp(m,a,dt);phi+=TAU/per(s)*dt;S.rotation.y=-phi};
+  m.hud=a=>{const w=TAU/per(a);return[['1回転',per(a).toFixed(1)+' 秒'],['赤道の速さ',kmh(w*RS)],['下端の速さ',kmh(w*rb)]]};
+  Object.assign(m,{cam:{t:[0,1.2,0],r:7.4,th:.5,ph:1.2},ext:3.8,patch:2.4});
+};
+
+/* 08 回転シーソー */
+BUILD['kaiten-seesaw']=m=>{
+  const r=m.root,PH=.8,HL=1.8,ye=M.paint('#e8b21b'),rd=M.paint('#c8322b'),bl=M.paint('#1f5fae');
+  r.add(pipe(V3(0,0,0),V3(0,.7,0),.065,M.paint('#8d9196')));footing(r,0,0,.34);
+  const Hd=new T.Group();Hd.position.y=.7;r.add(Hd);
+  const bh=cyl(.09,.09,.1,M.steel,20);bh.position.y=.04;Hd.add(bh);
+  for(const z of [-.08,.08])Hd.add(box(.16,.14,.012,bl,0,.13,z));
+  Hd.add(pipe(V3(0,.1,-.12),V3(0,.1,.12),.02,M.steel));
+  const Bm=new T.Group();Bm.position.y=PH-.7;Hd.add(Bm);
+  Bm.add(pipe(V3(-HL,0,0),V3(HL,0,0),.045,ye));
+  for(const s of [-1,1]){Bm.add(box(.34,.04,.26,M.wood,s*(HL-.18),.06,0));Bm.add(tube([V3(s*(HL-.48),0,-.14),V3(s*(HL-.48),.3,-.14),V3(s*(HL-.48),.36,0),V3(s*(HL-.48),.3,.14),V3(s*(HL-.48),0,.14)],.017,rd,false,24))}
+  kids(m,Bm,[place(kidN(0,'sit'),HL-.2,.15,0,-Math.PI/2),place(kidN(3,'sit'),-HL+.2,.15,0,Math.PI/2)]);
+  hzRing(m,1.25,HL+.3);lab(m,'回りながら上下する端',V3(HL+.2,.08,.9),'h','danger');
+  dim(m,V3(-HL,.05,.55),V3(HL,.05,.55),'長さ 約3.6m');dim(m,V3(.35,0,-.3),V3(.35,PH,-.3),'支点 約0.8m',V3(.35,0,0));
+  const TM=asinSafe((PH-.28)/HL);let psi=0;const per=a=>13-9*a;
+  m.update=(t,a,dt)=>{const s=smoothAmp(m,a,dt);psi+=TAU/per(s)*dt;Hd.rotation.y=psi;Bm.rotation.z=TM*Math.max(-1,Math.min(1,1.15*Math.sin(TAU*t/2.6)))};
+  m.hud=a=>{const w=TAU/per(a);return[['1回転',per(a).toFixed(1)+' 秒'],['端の水平の速さ',kmh(w*HL)],['上下の傾き','±'+Math.round(TM/D2R)+'°']]};
+  Object.assign(m,{cam:{t:[0,.7,0],r:6.4,th:.75,ph:1.15},ext:3.3,patch:2.2});
+};
+function asinSafe(x){return Math.asin(Math.max(-1,Math.min(1,x)))}
+
+/* 09 板のシーソー */
+BUILD['ita-seesaw']=m=>{
+  const r=m.root,P=new Pipes(),rd=M.paint('#c8322b'),gr=M.paint('#3f8f4f'),ye=M.paint('#e8b21b'),PH=.58,HL=1.8;
+  for(const z of [-.16,.16])P.add(V3(-.36,0,z),V3(0,PH-.03,z),.03,rd).add(V3(.36,0,z),V3(0,PH-.03,z),.03,rd).add(V3(-.2,.25,z),V3(.2,.25,z),.022,rd);
+  P.add(V3(0,PH-.03,-.2),V3(0,PH-.03,.2),.03,M.steel).build(r);footing(r,-.36,0,.12);footing(r,.36,0,.12);
+  const Pk=new T.Group();Pk.position.y=PH;r.add(Pk);
+  Pk.add(box(2*HL,.05,.26,rep(gr,1,1),0,0,0));
+  Pk.add(box(.12,.05,.3,M.steel,0,-.04,0));
+  for(const s of [-1,1])Pk.add(tube([V3(s*(HL-.42),.02,-.12),V3(s*(HL-.42),.28,-.12),V3(s*(HL-.42),.33,0),V3(s*(HL-.42),.28,.12),V3(s*(HL-.42),.02,.12)],.016,ye,false,24));
+  kids(m,Pk,[place(kidN(1,'sit'),HL-.17,.1,0,-Math.PI/2),place(kidN(4,'sit'),-HL+.17,.1,0,Math.PI/2)]);
+  const TM=asinSafe((PH-.03)/HL);
+  const dust=[-1,1].map(s=>{const d=new T.Mesh(new T.RingGeometry(.1,.16,32),new T.MeshBasicMaterial({color:0xc9b48f,transparent:true,opacity:0,depthWrite:false}));d.rotation.x=-Math.PI/2;d.position.set(s*HL*Math.cos(TM),.02,0);r.add(d);return d});
+  for(const s of [-1,1])hzRect(m,s*(HL-.15),0,.6,.6);
+  lab(m,'着地の衝撃（緩衝材なし）',V3(HL,.08,.55),'h','danger');lab(m,'支点の挟み込み',V3(0,.75,.3),'h','danger');
+  const cg=new T.Group();for(const s of [-1,1]){const t=torus(.2,.08,M.rubber,TAU,32);t.position.set(s*(HL-.15),.12,0);cg.add(t)}ghostify(cg);m.compare.add(cg);lab(m,'緩衝用のタイヤ（推定）',V3(-HL+.15,.45,.45),'c','compare');
+  dim(m,V3(-HL,.03,.55),V3(HL,.03,.55),'長さ 約3.6m');dim(m,V3(-.6,0,-.35),V3(-.6,PH,-.35),'支点 約0.55m',V3(-.35,0,0));
+  const per=a=>3.0-1.0*a,kk=a=>1.05+.6*a;let ph=0,prev=0;
+  m.update=(t,a,dt)=>{const s=smoothAmp(m,a,dt);ph+=TAU/per(s)*dt;const v=Math.max(-1,Math.min(1,kk(s)*Math.sin(ph)));Pk.rotation.z=TM*v;
+    const side=v>=.999?0:v<=-.999?1:-1;if(side>=0&&prev!==side){dust[side].userData.t=0}prev=side;
+    dust.forEach(d=>{if(d.userData.t==null)return;d.userData.t+=dt;const u=d.userData.t/.55;d.scale.setScalar(1+u*3);d.material.opacity=Math.max(0,.75*(1-u));if(u>1)d.userData.t=null})};
+  m.hud=a=>{const k=kk(a),w=TAU/per(a),v=HL*TM*k*w*Math.sqrt(Math.max(0,1-1/(k*k)));return[['支点の高さ','0.55 m'],['着地時の端の速さ',kmh(v)+'（目安）']]};
+  Object.assign(m,{cam:{t:[0,.5,0],r:6,th:.55,ph:1.2},ext:3,patch:2});
+};
+/* sliding rider shared by slides: returns update(t,mu) */
+function rider(m,parent,path,{hold=.9,rest=.7,mu0=.36,mu1=.22,kidI=1,lift=.11}={}){
+  const L=cumLen(path),tot=L[L.length-1],k=place(kidN(kidI,'slide'),0,0,0);const g=kids(m,parent,[k]);
+  const pos=new T.Vector3(),tan=new T.Vector3(),nrm=new T.Vector3(),sd=new T.Vector3();let s=0,v=0,phase=0,tm=0;
+  const put=()=>{atLen(path,L,s,pos,tan);sd.crossVectors(UP,tan).normalize();nrm.crossVectors(tan,sd).normalize();k.position.copy(pos).addScaledVector(nrm,lift);orient(k,tan,nrm)};put();
+  return (dt,a)=>{const mu=mu0+(mu1-mu0)*a;tm+=dt;
+    if(phase===0){k.visible=true;s=0;v=0;put();if(tm>hold){phase=1;tm=0}}
+    else if(phase===1){atLen(path,L,s,pos,tan);const sinA=-tan.y,cosA=Math.sqrt(Math.max(0,1-sinA*sinA));const acc=G*(sinA-mu*cosA);v=Math.max(sinA>.05?.05:0,v+acc*dt);s+=v*dt;put();if(s>=tot-.02||v<=0&&sinA<.05){phase=2;tm=0}}
+    else{if(tm>rest){phase=0;tm=0}}
+    return v};
+}
+function speedAt(path,mu,stopAtFlat=true){const L=cumLen(path);let v=0,vmaxv=0;for(let i=1;i<path.length;i++){const d=L[i]-L[i-1],sinA=(path[i-1].y-path[i].y)/(d||1),cosA=Math.sqrt(Math.max(0,1-sinA*sinA));const v2=v*v+2*G*(sinA-mu*cosA)*d;v=Math.sqrt(Math.max(0,v2));vmaxv=Math.max(vmaxv,v)}return vmaxv}
+
+/* 10 高い鋼板の滑り台 */
+BUILD['takai-suberidai']=m=>{
+  const r=m.root,P=new Pipes(),bl=M.paint('#1f5fae'),ye=M.paint('#e8b21b'),HT=3.0;
+  const path=[];for(let i=0;i<=40;i++){const x=.05+4.95*i/40;path.push(V3(x,HT-2.55*i/40+.0,0))}
+  for(let i=1;i<=14;i++){const a=i/14,x=5+.9*a;path.push(V3(x,.45-.07*Math.sin(Math.min(1,a*1.6)*Math.PI/2),0))}
+  r.add(pathSweep(path,CHUTE,stainDS,1,1));
+  for(const x of [-.55,.05])for(const z of [-.3,.3])P.add(V3(x,0,z),V3(x,HT,z),.03,bl);
+  P.add(V3(-.55,HT,-.3),V3(.05,HT,-.3),.026,bl).add(V3(-.55,HT,.3),V3(.05,HT,.3),.026,bl).add(V3(-.55,1.5,-.3),V3(.05,1.5,-.3),.02,bl).add(V3(-.55,1.5,.3),V3(.05,1.5,.3),.02,bl);
+  for(const z of [-.3,.3]){P.add(V3(-.55,HT,z),V3(-.55,HT+.55,z),.022,ye).add(V3(.05,HT,z),V3(.05,HT+.55,z),.022,ye).add(V3(-.55,HT+.55,z),V3(.05,HT+.55,z),.022,ye).add(V3(-.55,HT+.28,z),V3(.05,HT+.28,z),.018,ye)}
+  for(const [x,y] of [[2.5,HT-2.55*2.45/4.95],[4.4,HT-2.55*4.35/4.95],[5.7,.4]])for(const z of [-.22,.22]){P.add(V3(x,0,z),V3(x,y-.02,z),.024,bl);footing(r,x,z,.07)}
+  for(const z of [-.25,.25]){P.add(V3(-1.25,0,z),V3(-.6,HT,z),.024,bl);r.add(tube([V3(-.6,HT,z),V3(-.5,HT+.55,z),V3(-.35,HT+.62,z),V3(-.2,HT+.55,z)],.022,ye,false,24))}
+  for(let i=1;i<=11;i++){const a=i/11.6;P.add(V3(-1.25+.65*a,HT*a,-.25),V3(-1.25+.65*a,HT*a,.25),.016,M.galv)}
+  P.build(r);r.add(box(.62,.04,.62,M.checker,-.25,HT,0));
+  for(const x of [-.55,.05])for(const z of [-.3,.3])footing(r,x,z,.08);
+  const run=rider(m,r,path,{kidI:2});
+  const cg=new T.Group();const p2=[];for(let i=0;i<=20;i++){const x=2+2.6*i/20;p2.push(V3(x,1.0-.75*i/20,-2.2))}for(let i=1;i<=6;i++)p2.push(V3(4.6+.5*i/6,.25,-2.2));
+  cg.add(pathSweep(p2,CHUTE,GHOST,1,1));for(const x of [1.45,1.95])for(const z of [-2.5,-1.9])cg.add(pipe(V3(x,0,z),V3(x,2.0,z),.03,GHOST));cg.add(box(.6,.04,.6,GHOST,1.7,1.0,-2.2));ghostify(cg);m.compare.add(cg);
+  lab(m,'現行の幼児用製品の例 高さ2.0m・落下高さ1.0m',V3(1.7,2.25,-2.2),'c','compare');
+  hzRect(m,-.6,0,1.6,1.6);lab(m,'踊り場から落下 約3.0m',V3(-.6,.08,1.0),'h','danger');lab(m,'日射で熱くなる鋼板',V3(2.6,1.9,.3),'h','danger');
+  dim(m,V3(-1.6,0,-.5),V3(-1.6,HT,-.5),'踊り場 約3.0m',V3(-.3,0,0));dim(m,V3(-1.25,.03,.75),V3(5.9,.03,.75),'全長 約7.2m');
+  m.update=(t,a,dt)=>{run(dt,smoothAmp(m,a,dt))};
+  m.hud=a=>{const mu=.36+(.22-.36)*a;return[['斜度','27°'],['滑走部の最高速',kmh(speedAt(path,mu))],['仮定した摩擦係数',mu.toFixed(2)]]};
+  Object.assign(m,{cam:{t:[2.3,1.3,-.3],r:11.8,th:1.08,ph:1.17},ext:6.4,patch:3.8,pc:[2.2,0]});
+};
+
+/* 11 人研ぎの山 */
+BUILD['jintogi-yama']=m=>{
+  const r=m.root,prof=[[3.2,0],[3.05,.3],[2.7,.8],[2.15,1.4],[1.55,1.95],[1.05,2.28],[.75,2.36],[0,2.38]];
+  const hAt=x=>{for(let i=1;i<prof.length;i++){const [r0,y0]=prof[i-1],[r1,y1]=prof[i];if(x<=r0&&x>=r1)return y0+(y1-y0)*(r0-x)/(r0-r1)}return x>3.2?0:2.38};
+  const cm=rep(M.conc,10,3);cm.side=T.DoubleSide;
+  const mound=sh(new T.Mesh(new T.LatheGeometry(prof.map(([x,y])=>new T.Vector2(x,y)),72),cm));r.add(mound);
+  const par=torus(.75,.06,M.conc,TAU,48);par.rotation.x=Math.PI/2;par.position.y=2.42;r.add(par);
+  const chutes=[0,2.3].map(lam=>{const pts=[];const c=Math.cos(lam),s=Math.sin(lam);for(let i=0;i<=34;i++){const x=.8+(3.7-.8)*i/34;pts.push(V3(c*x,Math.max(.12,hAt(x)+.04),s*x))}const cs=[[-.3,.14],[-.3,.04],[-.26,0],[.26,0],[.3,.04],[.3,.14]];r.add(pathSweep(pts,cs,terrDS,1.4,1.4));return pts});
+  const sa=4.2;for(let k=0;k<8;k++){const x=1.1+k*.27;const st=box(.5,.1,.22,M.conc);st.position.set(Math.cos(sa)*x,hAt(x)+.02,Math.sin(sa)*x);st.rotation.y=-sa;r.add(st)}
+  const ta=3.3,tx=2.95;const hole=new T.Mesh(new T.CircleGeometry(.42,32,0,Math.PI),M.dark);hole.position.set(Math.cos(ta)*tx,.02,Math.sin(ta)*tx);hole.rotation.y=Math.PI/2-ta;hole.translateZ(.08);r.add(hole);
+  const arch=torus(.44,.07,M.conc,Math.PI,32);arch.position.copy(hole.position);arch.rotation.y=Math.PI/2-ta;r.add(arch);
+  const run=rider(m,r,chutes[0],{kidI:3,mu0:.4,mu1:.24,lift:.12});
+  m.people.add(place(kidN(4,'stand'),.25,2.38+.61,-.3,2.4));
+  hzRing(m,2.95,3.95);lab(m,'硬いコンクリート面',V3(3.5,.08,-.9),'h','danger');lab(m,'頂上 約2.4m',V3(0,2.9,.5),'h','danger');
+  dim(m,V3(-3.2,.03,3.4),V3(3.2,.03,3.4),'直径 約6.4m');dim(m,V3(-3.6,0,0),V3(-3.6,2.38,0),'高さ 約2.4m');
+  lab(m,'人研ぎの滑走面',V3(2.2,1.6,.35),'d','dims');
+  m.update=(t,a,dt)=>{run(dt,smoothAmp(m,a,dt))};
+  m.hud=a=>{const mu=.4+(.24-.4)*a;return[['滑走面','人研ぎ'],['最高速',kmh(speedAt(chutes[0],mu))],['仮定した摩擦係数',mu.toFixed(2)]]};
+  Object.assign(m,{cam:{t:[0,1.1,0],r:11,th:.7,ph:1.12},ext:5.6,patch:4.1});
+};
+
+/* 12 ローラー滑り台 */
+BUILD['roller-suberidai']=m=>{
+  const r=m.root,P=new Pipes(),ye=M.paint('#e8b21b'),bl=M.paint('#1f5fae'),RC=1.25;
+  const path=[];
+  for(let i=0;i<=30;i++){const a=i/30;path.push(V3(-3.6+3.4*a,1.65-.7*a,0))}
+  for(let i=1;i<=24;i++){const f=i/24*Math.PI/2;path.push(V3(-.2+RC*Math.sin(f),.95-.12*i/24,RC-RC*Math.cos(f)))}
+  for(let i=1;i<=26;i++){const a=i/26;path.push(V3(-.2+RC,.83-.43*a,RC+3.1*a))}
+  for(let i=1;i<=4;i++)path.push(V3(-.2+RC,.4,RC+3.1+.1*i));
+  const L=cumLen(path),tot=L[L.length-1],n=Math.floor(tot/.075);
+  const rl=new T.InstancedMesh(CYL,M.paint('#d9dcde'),n);rl.castShadow=rl.receiveShadow=true;rl.frustumCulled=false;r.add(rl);
+  const RP=[],pos=new T.Vector3(),tan=new T.Vector3(),sd=new T.Vector3(),nr=new T.Vector3();
+  for(let i=0;i<n;i++){const s=(i+.5)*.075;atLen(path,L,s,pos,tan);sd.crossVectors(UP,tan).normalize();nr.crossVectors(tan,sd).normalize();RP.push({p:pos.clone(),sd:sd.clone(),nr:nr.clone(),s,ang:0})}
+  const qa=new T.Quaternion(),qr=new T.Quaternion(),sc=new T.Vector3(.026,.5,.026),M4=new T.Matrix4();
+  const setRollers=()=>{RP.forEach((o,i)=>{qa.setFromUnitVectors(UP,o.sd);qr.setFromAxisAngle(o.sd,o.ang);M4.compose(o.p,qr.multiply(qa),sc);rl.setMatrixAt(i,M4)});rl.instanceMatrix.needsUpdate=true};setRollers();
+  const side=k=>path.map((p,i)=>{atLen(path,L,L[i],pos,tan);sd.crossVectors(UP,tan).normalize();return p.clone().addScaledVector(sd,k*.29)});
+  const ed=[side(-1),side(1)];
+  for(const e of ed){r.add(tube(e.map(p=>p.clone().add(V3(0,-.01,0))),.022,M.galv,false,160));r.add(tube(e.map(p=>p.clone().add(V3(0,.36,0))),.02,ye,false,160))}
+  const posts=[];for(let i=0;i<path.length;i+=4)for(const k of [0,1]){const a=ed[k][i];P.add(a,a.clone().add(V3(0,.36,0)),.014,ye);if(i>=30&&i<=54)posts.push([k,a])}
+  for(let i=0;i<path.length;i+=10)for(const k of [0,1]){const a=ed[k][i];P.add(V3(a.x,0,a.z),V3(a.x,a.y-.03,a.z),.024,bl);footing(r,a.x,a.z,.06)}
+  P.add(V3(-4.1,0,-.35),V3(-4.1,1.62,-.35),.026,bl).add(V3(-4.1,0,.35),V3(-4.1,1.62,.35),.026,bl).build(r);r.add(box(.55,.05,.7,M.checker,-3.85,1.62,0));
+  const outer=posts.filter(([k,a])=>{atLen(path,L,0,pos,tan);return a.distanceTo(V3(-.2,a.y,RC))>RC});
+  outer.forEach(([k,a])=>m.danger.add(ball(a.clone().add(V3(0,.2,0)),.05,REDMAT)));
+  lab(m,'カーブ外側の手すり支柱（2021年の事故で顔を打った部分）',V3(1.45,1.35,.9),'h','danger');hzRect(m,.6,.75,1.7,1.7);
+  dim(m,V3(-4.1,0,-.75),V3(-4.1,1.65,-.75),'出発 約1.65m',V3(-.3,0,0));dim(m,V3(-3.6,.03,-.7),V3(1.05,.03,-.7),'直線 約3.4m+カーブ',V3(0,0,-.2));
+  const k=place(kidN(0,'slide'),0,0,0);kids(m,r,[k]);let s=0,v=0,ph=0,tm=0;const up2=new T.Vector3(),ss=new T.Vector3();
+  const eff=a=>.45+.4*a,vAt=(a,si)=>{atLen(path,L,si,pos);return Math.sqrt(Math.max(.04,2*G*eff(a)*(1.65-pos.y)))};
+  m.update=(t,a,dt)=>{const A=smoothAmp(m,a,dt);tm+=dt;
+    if(ph===0){s=0;v=0;if(tm>.8){ph=1;tm=0}}else if(ph===1){v=vAt(A,s);s+=v*dt;if(s>=tot-.05){ph=2;tm=0}}else if(tm>.7){ph=0;tm=0}
+    atLen(path,L,s,pos,tan);sd.crossVectors(UP,tan).normalize();nr.crossVectors(tan,sd).normalize();
+    const inCurve=s>L[30]&&s<L[54];const lat=inCurve?Math.min(.17,v*v/(G*RC)*.12):0;ss.copy(sd).multiplyScalar(-lat);
+    k.position.copy(pos).addScaledVector(nr,.12).add(ss);up2.copy(nr).addScaledVector(sd,inCurve?-.35*lat/.17:0);orient(k,tan,up2);
+    if(ph===1){for(const o of RP){if(Math.abs(o.s-s)<.4)o.ang+=v*dt/.026}setRollers()}};
+  m.hud=a=>{const vc=vAt(a,L[30]);return[['カーブ手前の速さ',kmh(vc)],['カーブの横向き加速度',(vc*vc/RC/G).toFixed(2)+' G'],['速度の残り具合',Math.round(eff(a)*100)+'%（仮定）']]};
+  Object.assign(m,{cam:{t:[-1.0,.8,1.0],r:11.2,th:.8,ph:1.1},ext:5.8,patch:3.6,pc:[-.6,1.2]});
+};
+function setPipe(me,a,b){const d=tv.subVectors(b,a),L=d.length();me.position.copy(a).addScaledVector(d,.5);me.quaternion.setFromUnitVectors(UP,d.normalize());me.scale.y=L}
+function ellPts(span,h,z,n=36){const out=[];for(let i=0;i<=n;i++){const t=Math.PI*i/n;out.push(V3(-span*Math.cos(t),h*Math.sin(t),z))}return out}
+
+/* 13 高いジャングルジム */
+BUILD['takai-jungle']=m=>{
+  const r=m.root,P=new Pipes(),N=4,NY=5,S=.55,o=-N*S/2,cols=['#c8322b','#e8b21b','#1f5fae','#2f8a45','#f2f1ec','#c8322b'].map(c=>M.paint(c)),up=M.paint('#d9dcde'),nodes=[];
+  for(let j=0;j<=NY;j++)for(let i=0;i<=N;i++)for(let k=0;k<=N;k++){const p=V3(o+i*S,j*S,o+k*S);nodes.push(p);if(i<N)P.add(p,V3(o+(i+1)*S,j*S,o+k*S),.017,cols[j]);if(k<N)P.add(p,V3(o+i*S,j*S,o+(k+1)*S),.017,cols[j]);if(j<NY)P.add(p,V3(o+i*S,(j+1)*S,o+k*S),.017,up)}
+  P.build(r);balls(r,nodes,.027,M.galv);
+  kids(m,r,[place(kidN(1,'climb'),o+2*S,1.2,o-.17,0),place(kidN(3,'sit'),o+1.5*S,NY*S+.08,o+2.5*S,2.5)]);
+  hzRect(m,0,0,N*S+1.6,N*S+1.6);lab(m,'落下高さ 約2.75m・格子の内側への落下',V3(0,.08,N*S/2+.6),'h','danger');
+  dim(m,V3(-o+.35,0,-o+.35),V3(-o+.35,NY*S,-o+.35),'高さ 約2.75m');dim(m,V3(o,.03,-o+.4),V3(-o,.03,-o+.4),'幅 約2.2m');dim(m,V3(o-.3,0,o),V3(o-.3,S,o),'1マス 0.55m',V3(-.45,0,0));
+  m.hud=()=>[['高さ','約2.75 m'],['1マス','0.55 m']];
+  Object.assign(m,{cam:{t:[0,1.3,0],r:7.2,th:.65,ph:1.15},ext:3.6,patch:2.2});
+};
+
+/* 14 太鼓橋 */
+BUILD['taikobashi']=m=>{
+  const r=m.root,P=new Pipes(),rd=M.paint('#c8322b'),ye=M.paint('#e8b21b'),SP=1.8,H=2.4;
+  for(const z of [-.3,.3]){r.add(tube(ellPts(SP,H,z),.026,rd,false,96));footing(r,-SP,z,.08);footing(r,SP,z,.08)}
+  const pts=ellPts(SP,H,0,400),L=cumLen(pts),tot=L[L.length-1],rp=new T.Vector3();
+  for(let s=.22;s<tot-.15;s+=.26){atLen(pts,L,s,rp);P.add(V3(rp.x,rp.y,-.3),V3(rp.x,rp.y,.3),.017,ye)}P.build(r);
+  const at=new T.Vector3(),tn=new T.Vector3();atLen(pts,L,tot*.38,at,tn);const kd=kidN(2,'climb');kd.position.set(at.x-.18,at.y-.1,0);kd.rotation.y=Math.PI/2;kids(m,r,[kd]);
+  const cg=new T.Group();for(const z of [-.3,.3])cg.add(tube(ellPts(SP,2.0,z),.026,GHOST,false,96));ghostify(cg);m.compare.add(cg);lab(m,'現在の目安 高さ2m以下',V3(0,2.15,.6),'c','compare');
+  hzRect(m,0,0,2*SP+.8,1.8);lab(m,'頂上から落下 約2.4m',V3(0,.08,1.05),'h','danger');
+  dim(m,V3(0,0,.75),V3(0,H,.75),'高さ 約2.4m（推定）',V3(.3,0,0));dim(m,V3(-SP,.03,.85),V3(SP,.03,.85),'長さ 約3.6m');
+  m.hud=()=>[['頂部','約2.4 m（旧型の推定）'],['現在の目安','2 m以下']];
+  Object.assign(m,{cam:{t:[0,1.2,0],r:7.4,th:.55,ph:1.2},ext:3.6,patch:2.3});
+};
+
+/* 15 高い雲梯 */
+BUILD['takai-untei']=m=>{
+  const r=m.root,P=new Pipes(),gr=M.paint('#2f8a45'),ye=M.paint('#e8b21b'),H=2.2,XE=2.05;
+  for(const x of [-XE,XE]){for(const z of [-.25,.25]){P.add(V3(x,0,z),V3(x,H,z),.03,gr);footing(r,x,z,.08)}for(let y=.3;y<H-.1;y+=.3)P.add(V3(x,y,-.25),V3(x,y,.25),.016,ye)}
+  for(const z of [-.25,.25])P.add(V3(-XE,H,z),V3(XE,H,z),.028,gr);
+  for(let x=-1.8;x<=1.81;x+=.3)P.add(V3(x,H,-.25),V3(x,H,.25),.016,ye);
+  P.build(r);
+  const hk=new T.Group();r.add(hk);const kd=kidN(4,'hang');kd.rotation.y=Math.PI/2;kd.position.y=-.806;hk.add(kd);m.pp.push(hk);
+  hzRect(m,0,0,2*XE+.8,1.5);lab(m,'上を歩く・走ると転落（約2.2m）',V3(0,.08,1.0),'h','danger');
+  dim(m,V3(XE+.3,0,0),V3(XE+.3,H,0),'高さ 約2.2m');dim(m,V3(-XE,.03,.7),V3(XE,.03,.7),'長さ 約4.1m');dim(m,V3(0,H+.15,0),V3(.3,H+.15,0),'0.3m',V3(0,.15,0));
+  m.update=(t,a,dt)=>{const c=t/1.1,i=Math.floor(c)%13,f=c-Math.floor(c);const x=-1.8+.3*i+.3*(f*f*(3-2*f));hk.position.set(x,H-.02,0);hk.rotation.z=-.25*Math.sin(f*Math.PI*2)};
+  m.hud=()=>[['高さ','約2.2 m'],['横木の間隔','0.3 m']];
+  Object.assign(m,{cam:{t:[0,1.2,0],r:7.6,th:.6,ph:1.2},ext:3.8,patch:2.5});
+};
+
+/* 16 ロケット遊具 */
+BUILD['rocket']=m=>{
+  const r=m.root,P=new Pipes(),wh=M.paint('#f2f1ec'),rd=M.paint('#c8322b'),bl=M.paint('#1f5fae'),RB=.9,HB=4.5;
+  for(let k=0;k<12;k++){if(k===6)continue;const a=k/12*TAU;P.add(V3(RB*Math.cos(a),0,RB*Math.sin(a)),V3(RB*Math.cos(a),HB,RB*Math.sin(a)),.024,wh)}
+  P.build(r);for(const y of [.35,.9,1.5,2.2,3.0,3.7,HB]){const t=torus(RB,y===2.2?.05:.022,y===2.2?rd:wh,TAU,64);t.rotation.x=Math.PI/2;t.position.y=y;r.add(t)}
+  for(const y of [1.5,3.0]){const d=new T.Mesh(new T.RingGeometry(.28,RB-.02,40,1,.9,TAU-.9),M.checker);d.rotation.x=-Math.PI/2;d.position.y=y;sh(d);r.add(d)}
+  const LP=new Pipes();for(let y=.3;y<3.0;y+=.3)LP.add(V3(.55,y,-.22),V3(.55,y,.22),.014,M.galv);LP.add(V3(.55,0,-.22),V3(.55,3.0,-.22),.018,bl).add(V3(.55,0,.22),V3(.55,3.0,.22),.018,bl).build(r);
+  const cone=cyl(.0,RB+.04,1.7,rd,36);cone.position.y=HB+.85;r.add(cone);r.add(ball(V3(0,HB+1.72,0),.06,M.steel));
+  const cb=cyl(RB+.04,RB+.04,.12,M.paint('#c9ced3'),36);cb.position.y=HB+.03;r.add(cb);
+  const fs=new T.Shape();fs.moveTo(0,0);fs.lineTo(.75,0);fs.lineTo(.12,1.5);fs.lineTo(0,1.5);fs.closePath();const fg=new T.ExtrudeGeometry(fs,{depth:.035,bevelEnabled:false});
+  for(let k=0;k<3;k++){const a=k/3*TAU+Math.PI/3,f=sh(new T.Mesh(fg,rd));f.position.set((RB-.02)*Math.cos(a),0,(RB-.02)*Math.sin(a));f.rotation.y=-a;f.translateZ(-.0175);r.add(f)}
+  const sa=Math.PI,path=[];for(let i=0;i<=30;i++){const u=i/30,d=RB+.05+2.8*u;path.push(V3(Math.cos(sa)*d,1.5-1.12*Math.sin(u*Math.PI/2)**1.2,Math.sin(sa)*d))}
+  r.add(pathSweep(path,CHUTE,stainDS,1,1));for(const d of [1.9,2.9])for(const z of [-.22,.22])r.add(pipe(V3(-d,0,z),V3(-d,1.5-1.12*Math.sin(((d-RB-.05)/2.8)*Math.PI/2)**1.2-.02,z),.022,bl));
+  const run=rider(m,r,path,{kidI:5,mu0:.34,mu1:.2});
+  m.people.add(place(kidN(1,'stand'),.1,3.0+.61,.2,1.2));
+  hzRing(m,RB,2.1);lab(m,'最上段の床 約3.0m（推定）',V3(0,3.25,RB+.3),'h','danger');
+  dim(m,V3(RB+.45,0,0),V3(RB+.45,HB+1.75,0),'高さ 約6.2m（推定）');dim(m,V3(-RB,.03,RB+.4),V3(RB,.03,RB+.4),'直径 約1.8m');
+  m.update=(t,a,dt)=>{run(dt,smoothAmp(m,a,dt))};
+  m.hud=()=>[['高さ','約6.2 m（推定）'],['床の高さ','1.5 m・3.0 m']];
+  Object.assign(m,{cam:{t:[-.8,2.4,0],r:11.5,th:-.9,ph:1.2},ext:5,patch:3});
+};
+
+/* 17 木製の複合遊具 */
+BUILD['mokusei-fukugo']=m=>{
+  const r=m.root,lo=std('logOld',{map:TX.log,color:0x9c9384,roughness:.9}),pl=rep(M.woodOld,1,1),DH=1.8,TX0=2.4;
+  const tower=(cx,roof)=>{for(const x of [-.55,.55])for(const z of [-.55,.55]){const p=cyl(.075,.08,2.9,lo,14);p.position.set(cx+x,1.45,z);r.add(p);const rot=torus(.085,.02,M.dark,TAU,24);rot.rotation.x=Math.PI/2;rot.position.set(cx+x,.06,z);m.danger.add(rot)}
+    for(let i=0;i<10;i++)r.add(box(1.25,.05,.115,pl,cx,DH,-.56+i*.125));
+    for(const z of [-.62,.62]){const rl=cyl(.05,.05,1.2,lo,12);rl.rotation.z=Math.PI/2;rl.position.set(cx,2.45,z);r.add(rl)}
+    if(roof){const rf=cyl(0,1.05,.9,rep(M.woodOld,2,1),4);rf.position.set(cx,3.3,0);rf.rotation.y=Math.PI/4;r.add(rf)}};
+  tower(-TX0,true);tower(TX0,false);
+  const NP=12,x0=-TX0+.62,x1=TX0-.62,planks=[],ropes=[];
+  for(let i=0;i<NP;i++){const b=box(.12,.045,.6,pl);r.add(b);planks.push(b)}
+  for(const z of [-.32,.32])for(let i=0;i<=NP;i++){const p=sh(new T.Mesh(CYL,M.rope));p.scale.set(.015,1,.015);r.add(p);ropes.push([p,z,i])}
+  for(const z of [-.36,.36])r.add(tube([V3(x0,2.55,z),V3(0,2.35,z),V3(x1,2.55,z)],.016,M.rope,false,40));
+  const NP2=new Pipes();for(let i=0;i<=6;i++){const z=-.5+i/6;NP2.add(V3(TX0+.62,DH,z),V3(TX0+1.6,0,z),.012,M.rope)}for(let j=0;j<=7;j++){const u=j/7;NP2.add(V3(TX0+.62+.98*u,DH*(1-u),-.5),V3(TX0+.62+.98*u,DH*(1-u),.5),.012,M.rope)}
+  for(let i=1;i<=6;i++){const u=i/7;NP2.add(V3(-TX0-.62-.7*u,DH*(1-u),-.35),V3(-TX0-.62-.7*u,DH*(1-u),.35),.04,lo)}NP2.add(V3(-TX0-.62,DH,-.38),V3(-TX0-1.32,0,-.38),.05,lo).add(V3(-TX0-.62,DH,.38),V3(-TX0-1.32,0,.38),.05,lo).build(r);
+  const sp=[];for(let i=0;i<=26;i++){const u=i/26;sp.push(V3(-TX0,DH-1.45*Math.sin(u*Math.PI/2)**1.3,.62+2.9*u))}r.add(pathSweep(sp,CHUTE,stainDS,1,1));
+  const hk=new T.Group();r.add(hk);const kd=kidN(2,'stand');kd.rotation.y=Math.PI/2;kd.position.y=.635;hk.add(kd);m.pp.push(hk);
+  lab(m,'地際の腐朽（推定）',V3(-TX0+.55,.25,.85),'h','danger');hzRect(m,0,0,7.8,2.6);
+  dim(m,V3(TX0+.9,0,-.9),V3(TX0+.9,DH,-.9),'デッキ 約1.8m');dim(m,V3(-TX0-1.4,.03,-1.1),V3(TX0+1.65,.03,-1.1),'全長 約7m');
+  const a=new T.Vector3(),b=new T.Vector3();
+  const pt=(i,t,A,z)=>{const u=i/NP,s=Math.sin(Math.PI*u);return V3(x0+(x1-x0)*u,DH-.25*s-.08*A*s*Math.sin(t*5.2),z+.18*A*s*Math.sin(t*2.1))};
+  m.update=(t,aa,dt)=>{const A=smoothAmp(m,aa,dt);planks.forEach((p,i)=>{const c=pt(i+.5,t,A,0);p.position.copy(c);p.rotation.x=.25*A*Math.cos(Math.PI*(i+.5)/NP)*Math.sin(t*2.1)});for(const [p,z,i] of ropes){setPipe(p,pt(Math.max(0,i-.5),t,A,z),pt(Math.min(NP,i+.5),t,A,z))}const c=pt(NP/2,t,A,0);hk.position.copy(c)};
+  m.hud=a=>[['デッキ','約1.8 m'],['吊り橋の揺れ',Math.round(18*a)+' cm（設定）']];
+  Object.assign(m,{cam:{t:[0,1.4,0],r:11,th:.6,ph:1.17},ext:5.8,patch:4.4});
+};
+
+/* 18 タイヤ跳び */
+BUILD['taiya-tobi']=m=>{
+  const r=m.root,cols=['#c8322b','#1f5fae','#e8b21b','#f2f1ec'],RA=2.6,N=8,tops=[];
+  for(let i=0;i<N;i++){const a=(-55+110*i/(N-1))*D2R,x=RA*Math.sin(a),z=RA-RA*Math.cos(a),hc=.02+.14*(.5+.5*Math.sin(i*1.7));const t=torus(.31,.11,std('tp'+cols[i%4],{map:paintTex(cols[i%4]),roughness:.72}),TAU,40);t.position.set(x,hc,z);t.rotation.y=-a+Math.PI/2;r.add(t);tops.push(V3(x,hc+.42,z))}
+  const dirt=new T.Mesh(new T.RingGeometry(RA-.55,RA+.55,64,1,Math.PI*.35,Math.PI*.3*1.02),new T.MeshStandardMaterial({map:TX.patch,transparent:true,depthWrite:false}));dirt.rotation.x=-Math.PI/2;dirt.position.set(0,.006,RA);m.root.add(dirt);
+  const kd=kidN(3,'stand2');const hk=new T.Group();hk.add(kd);r.add(hk);m.pp.push(hk);kd.position.y=.61;
+  lab(m,'内側に雨水がたまる',V3(tops[3].x,tops[3].y+.15,tops[3].z),'h','danger');
+  dim(m,V3(tops[0].x-.5,0,tops[0].z),V3(tops[0].x-.5,tops[0].y,tops[0].z),'約'+tops[0].y.toFixed(2)+'m',V3(-.3,0,0));
+  const tmpP=new T.Vector3();
+  m.update=(t,a,dt)=>{const A=smoothAmp(m,a,dt),c=t*(.9+1.1*A),i=Math.floor(c)%(2*N-2),f=c-Math.floor(c);const j=i<N-1?i:2*N-2-i,k=i<N-1?j+1:j-1;tmpP.copy(tops[j]).lerp(tops[k],f);tmpP.y+=Math.sin(f*Math.PI)*.45;hk.position.copy(tmpP);hk.rotation.y=Math.atan2(tops[k].x-tops[j].x,tops[k].z-tops[j].z);kd.userData.pose(f<.15||f>.85?'stand2':'stand')};
+  m.hud=()=>[['タイヤ','8本（推定）'],['見えている高さ','約0.3〜0.6 m']];
+  Object.assign(m,{cam:{t:[0,.45,.9],r:7.4,th:-.45,ph:1.08},ext:3.6,patch:0});
+};
+
+/* 19 土管の山 */
+BUILD['dokan-yama']=m=>{
+  const r=m.root,gm=rep(M.grass,6,2);gm.side=T.DoubleSide;
+  const prof=[[3.1,0],[2.8,.35],[2.2,.95],[1.4,1.38],[.6,1.55],[0,1.58]].map(([x,y])=>new T.Vector2(x,y));
+  r.add(sh(new T.Mesh(new T.LatheGeometry(prof,64),gm)));
+  const inner=std('concIn',{map:TX.conc,color:0x6b6862,roughness:1,side:T.BackSide});
+  for(const z of [-.7,.75]){const o=sh(new T.Mesh(new T.CylinderGeometry(.55,.55,6.4,36,1,true),rep(M.conc,3,2)));o.rotation.z=Math.PI/2;o.position.set(0,.5,z);r.add(o);const i=new T.Mesh(new T.CylinderGeometry(.47,.47,6.4,36,1,true),inner);i.rotation.z=Math.PI/2;i.position.set(0,.5,z);r.add(i);for(const s of [-1,1]){const e=sh(new T.Mesh(new T.RingGeometry(.47,.55,36),M.conc));e.position.set(s*3.2,.5,z);e.rotation.y=s*Math.PI/2;r.add(e)}}
+  kids(m,r,[place(kidN(1,'sit'),.2,1.58+.07,.1,1.2),place(kidN(4,'stand'),3.75,.61,.75,-Math.PI/2)]);
+  lab(m,'管の中は暗く、外から見通しにくい（推定）',V3(3.3,1.25,.75),'h','danger');
+  dim(m,V3(3.35,0,-.7),V3(3.35,1.05,-.7),'外径 約1.1m',V3(.35,0,0));dim(m,V3(-3.2,.03,1.6),V3(3.2,.03,1.6),'管の長さ 約6.4m（2本つなぎ想定）');
+  m.hud=()=>[['山の高さ','約1.6 m'],['管の外径','約1.1 m']];
+  Object.assign(m,{cam:{t:[0,.8,0],r:9.6,th:1.1,ph:1.2},ext:5,patch:3.4});
+};
+
+/* 20 ゾウのすべり台 */
+BUILD['zou-suberidai']=m=>{
+  const r=m.root,zm=std('zou',{map:paintTex('#9fb3c4'),roughness:.82}),pk=std('zouin',{map:paintTex('#e7b8b8'),roughness:.82});
+  const body=sh(new T.Mesh(SPH,zm));body.scale.set(1.55,.95,.95);body.position.set(0,1.5,0);r.add(body);
+  for(const x of [-.85,.85])for(const z of [-.5,.5]){const l=cyl(.3,.34,1.05,zm,20);l.position.set(x,.52,z);r.add(l)}
+  const head=sh(new T.Mesh(SPH,zm));head.scale.set(.72,.72,.7);head.position.set(1.7,1.95,0);r.add(head);
+  for(const s of [-1,1]){const e=sh(new T.Mesh(SPH,zm));e.scale.set(.12,.62,.55);e.position.set(1.45,2.05,s*.62);e.rotation.x=s*.35;r.add(e);const ei=sh(new T.Mesh(SPH,pk));ei.scale.set(.06,.48,.42);ei.position.set(1.52,2.05,s*.64);ei.rotation.x=s*.35;r.add(ei);r.add(ball(V3(2.25,2.2,s*.36),.06,M.dark))}
+  const path=[];for(let i=0;i<=34;i++){const u=i/34;path.push(V3(2.3+2.3*u,2.15-1.85*Math.sin(u*Math.PI/2)**1.15,0))}
+  r.add(pathSweep(path,[[-.26,.12],[-.26,.03],[-.23,0],[.23,0],[.26,.03],[.26,.12]],terrDS,1.4,1.4));
+  r.add(tube(path.map(p=>p.clone().add(V3(0,-.2,0))),.24,zm,false,80));
+  r.add(box(.9,.08,.9,M.conc,1.2,2.42,0));
+  for(let i=0;i<9;i++){const x=-2.5+i*.27,y=.13+i*.26;r.add(box(.3,.26,.8,zm,x,y,0))}
+  r.add(tube([V3(-1.5,1.55,0),V3(-1.75,1.3,0),V3(-1.8,1.05,.05)],.05,zm,false,16));
+  for(const z of [-.42,.42])r.add(tube([V3(-2.6,0,z),V3(-2.6,.92,z),V3(-.32,3.1,z)],.02,M.paint('#e8b21b'),false,30));
+  const run=rider(m,r,path,{kidI:0,mu0:.4,mu1:.24});
+  lab(m,'鼻の滑り台（人研ぎ）',V3(3.6,1.6,.45),'d','dims');
+  dim(m,V3(-.2,0,-1.2),V3(-.2,2.42,-1.2),'頂部 約2.4m');dim(m,V3(-2.6,.03,1.1),V3(4.6,.03,1.1),'長さ 約7.2m');
+  m.update=(t,a,dt)=>{run(dt,smoothAmp(m,a,dt))};
+  m.hud=a=>{const mu=.4+(.24-.4)*a;return[['最高速',kmh(speedAt(path,mu))],['仮定した摩擦係数',mu.toFixed(2)]]};
+  Object.assign(m,{cam:{t:[1,1.3,0],r:10,th:.55,ph:1.2},ext:5.2,patch:3.6,pc:[.8,0]});
+};
+
+return {load,
+  setAmp(a){amp=a;if(model&&model.onAmp)model.onAmp(a);hudT=0;dirty=3},
+  setSpeed(s){speed=s},setPlay(p){playing=p;dirty=2},isPlaying:()=>playing,
+  toggle(k,on){TG[k]=on;applyToggles()},view};
+}
+const bPlay=document.getElementById('bPlay'),ampEl=document.getElementById('amp');
+try{
+  if(!window.THREE)throw new Error('three.js not loaded');
+  viewer=makeViewer();viewer.setAmp(+ampEl.value);viewer.load(cur);
+  if(!viewer.isPlaying()){bPlay.textContent='再生';bPlay.setAttribute('aria-pressed','false')}
+}catch(err){
+  console.error(err);viewer=null;const msg=document.getElementById('msg');msg.hidden=false;
+  msg.textContent='3D表示を開始できませんでした（WebGLが使えないか、ライブラリを読み込めませんでした）。一覧と解説はそのまま読めます。';
+}
+bPlay.addEventListener('click',()=>{if(!viewer)return;const p=!viewer.isPlaying();viewer.setPlay(p);bPlay.textContent=p?'一時停止':'再生';bPlay.setAttribute('aria-pressed',String(p))});
+document.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-sp]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(viewer)viewer.setSpeed(+b.dataset.sp)}));
+ampEl.addEventListener('input',()=>{if(viewer)viewer.setAmp(+ampEl.value)});
+document.querySelectorAll('[data-tg]').forEach(b=>b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));if(viewer)viewer.toggle(b.dataset.tg,on)}));
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{if(viewer)viewer.view(b.dataset.view)}));
+document.getElementById('bPrev').addEventListener('click',()=>select(cur-1));
+document.getElementById('bNext').addEventListener('click',()=>select(cur+1));
+document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,select'))return;if(e.key==='ArrowLeft')select(cur-1);else if(e.key==='ArrowRight')select(cur+1)});
+
+}</script>
+</body>
+</html>
