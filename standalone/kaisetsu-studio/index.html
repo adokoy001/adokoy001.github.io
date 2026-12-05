@@ -188,14 +188,14 @@ code{font-family:var(--font-mono);font-size:12.5px;background:var(--paper);borde
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="otovoice.js"></script>
-<script src="textscore.js"></script>
+<script src="otostudio.js"></script>
 <script src="kaisetsu.js"></script>
 <script src="episode-gps.js"></script>
 <script src="episode-howto.js"></script>
 <script src="episode-kutsu.js"></script>
 <script src="episode-kyodai.js"></script>
 <script src="episode-jikan.js"></script>
+<script src="episode-yugu.js"></script>
 <script>
 (() => {
 'use strict';
@@ -203,7 +203,7 @@ const $ = id => document.getElementById(id);
 const stage = $('stage');
 function fail(msg) { const d = document.createElement('div'); d.className = 'err'; d.textContent = msg; stage.appendChild(d); $('cover').hidden = true; }
 if (!window.THREE) return fail('3Dの部品（three.js）を読み込めませんでした。ページを開き直してください。');
-if (!window.OtoVoice) return fail('声の部品（otovoice.js）を読み込めませんでした。ページを開き直してください。');
+if (!window.OtoVoice) return fail('声の部品（otostudio.js）を読み込めませんでした。ページを開き直してください。');
 if (!window.Kaisetsu) return fail('解説の部品（kaisetsu.js）を読み込めませんでした。ページを開き直してください。');
 
 /* ---------- 回を選ぶ（#gps、#howto） ---------- */
@@ -381,6 +381,5 @@ K.ready.then(() => { sync(); });
 window.__k = K;
 })();
 </script>
-
 </body>
 </html>

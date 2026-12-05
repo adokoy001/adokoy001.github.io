@@ -6,8 +6,7 @@
  *
  * ■ 読み込む順番
  *   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
- *   <script src="otovoice.js"></script>       声
- *   <script src="textscore.js"></script>      BGM（なくても動く。そのときは BGM なし）
+ *   <script src="otostudio.js"></script>      声（OtoVoice）と BGM（TextScore）が、この1つに入っている（OtoStudio 1.3.0 から。それまでは otovoice.js と textscore.js の2つ）
  *   <script src="kaisetsu.js"></script>       このファイル
  *   <script src="episode-xxx.js"></script>    回（Kaisetsu.episode({...}) を呼ぶ）
  *   書き出しには webm-muxer.js か mp4-muxer.js も要る（どちらも npm のものをそのまま）

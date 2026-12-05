@@ -55,13 +55,13 @@ delay 0.5
 [[w?? - - - - - - - |]*6]*R
 @cl strings vol=0.07 rev=0.8 trem=6 hp=200
 [D3+Eb3:12 D3+Eb3+A3:12]*R
-@wh1 voice vol=0.26 rev=0.9 dly=0.6 whisper=0.95 air=1.2
+@wh1 voice as=onna vol=0.26 rev=0.9 dly=0.6 whisper=0.95 air=1.2
 [-:2 D4:3 -:5 Eb4:2 C#4:2 -:6 D4:4]*R
 はすしふ はすしふ
 @wh2 voicem vol=0.2 rev=0.9 dly=0.7 whisper=1 air=0.8
 [-:7 A2:4 -:6 G#2:3 -:4]*R
 ほふ ほふ
-@wh3 voicek vol=0.18 rev=0.95 dly=0.8 whisper=0.9 air=1.5
+@wh3 voicek as=kodomo vol=0.18 rev=0.95 dly=0.8 whisper=0.9 air=1.5
 [-:13 A4:1 G#4:1 A4:2 -:7]*R
 ひしひ ひしひ
 ` };
@@ -78,13 +78,13 @@ reverb 8
 [-:4 | -:4 | -:4 | A5??:4 | -:4 | -:4 | -:4 | -:4 |]*R
 @cl strings vol=0.05 rev=0.9 trem=5 hp=200
 [D3+Eb3:16 C#3+D3:16]*R
-@wh1 voice vol=0.26 rev=0.95 dly=0.7 whisper=0.95 air=1.2
+@wh1 voice as=onna vol=0.26 rev=0.95 dly=0.7 whisper=0.95 air=1.2
 [-:6 D4:4 -:10 C#4:3 -:9]*R
 はふ はふ
 @wh2 voicem vol=0.2 rev=0.95 dly=0.8 whisper=1 air=0.8
 [-:14 A2:5 -:13]*R
 ほ ほ
-@wh3 voicek vol=0.18 rev=0.95 dly=0.9 whisper=0.9 air=1.5
+@wh3 voicek as=kodomo vol=0.18 rev=0.95 dly=0.9 whisper=0.9 air=1.5
 [-:22 Eb5:1 D5:2 -:7]*R
 しひ しひ
 ` };

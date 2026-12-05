@@ -68,7 +68,7 @@ reverb 6
 delay 0.75
 @box musicbox vol=0.3 rev=0.7 dly=0.35 det=-35 oct=-1 len=1
 [A5 G5 A5 -:1 | Bb5 A5:0.5 G5:0.5 D5:2 | A5 G5 Eb5 D5 | G5:4 | A5 Bb5 D6 -:1 | Bb5 A5:0.5 G5:0.5 A5:2 | G5 Eb5 D5 Eb5 | D5:4 |]*R
-@hum voicek vol=0.3 rev=0.75 whisper=0.6 air=1
+@hum voicek as=kodomo vol=0.3 rev=0.75 whisper=0.6 air=1
 [-:4 | -:4 | A4:2 G4:2 | D4:4 | -:4 | -:4 | G4:2 Eb4:2 | D4:4 |]*R
 うううううう うううううう
 @drone sub vol=0.3
