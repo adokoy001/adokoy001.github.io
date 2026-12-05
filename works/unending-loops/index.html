@@ -1,0 +1,1230 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="太陽の右の縁を、少しぼやけた観測カメラの映像として映し続ける。コロナループがうねり、竜巻の山が腕を伸ばし、細い触手が弧を描いて落ちる。">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0}
+[hidden]{display:none!important}
+</style>
+<title>やまない環</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: 画面いっぱいの一枚の観測映像。文字は左上の観測時刻だけ、操作は触れたときだけ右下に出る */
+:root{
+  --bg:#020403;
+  --ink:#b9c7b4;
+  --ink-dim:rgba(185,199,180,.55);
+  --panel:rgba(8,14,9,.62);
+  --line:rgba(150,190,140,.28);
+  --accent:#e8c24a;
+  --mono:ui-monospace,"SF Mono","Roboto Mono",Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);overflow:hidden;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;background:var(--bg)}
+#clock{position:fixed;left:max(10px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 8px);
+  font:11px/1 var(--mono);letter-spacing:.04em;color:var(--ink-dim);font-variant-numeric:tabular-nums;pointer-events:none;
+  text-shadow:0 0 3px #000}
+#bar{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 14px);
+  display:flex;gap:10px;transition:opacity .6s;opacity:1}
+#bar.idle{opacity:0;pointer-events:none}
+.icon{appearance:none;-webkit-appearance:none;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;
+  color:var(--ink);background:var(--panel);border:1px solid var(--line);cursor:pointer;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:color .2s,border-color .2s}
+.icon:hover{border-color:var(--accent)}
+.icon:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.icon[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
+.icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){#bar,.icon{transition:none}}
+#err{position:fixed;inset:auto 0 40% 0;margin:0 auto;max-width:34em;padding:0 16px;font:13px/1.7 var(--sans);color:var(--ink);text-align:center;white-space:pre-wrap}
+</style>
+</head>
+<body>
+
+<canvas id="view" aria-label="太陽の右の縁でコロナループが揺れ続ける生成映像"></canvas>
+<div id="clock" aria-hidden="true"></div>
+<div id="bar">
+  <button type="button" class="icon" id="bLite" aria-label="軽量モードにする" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C13 4 8 8.5 7 15l-2 5"/><path d="M20 4c0 7-4.5 11-12.4 11.2"/><path d="M10.5 11.5h5.5"/></svg>
+  </button>
+  <button type="button" class="icon" id="bFull" aria-label="全画面にする" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <g id="fsIn"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></g>
+      <g id="fsOut" hidden><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></g>
+    </svg>
+  </button>
+</div>
+<p id="err" hidden></p>
+
+<script>
+(() => {
+'use strict';
+const cv=document.getElementById('view'),clockEl=document.getElementById('clock'),bar=document.getElementById('bar'),errEl=document.getElementById('err');
+const fail=(msg)=>{errEl.textContent=msg;errEl.hidden=false;};
+const reduce=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}})();
+const rnd=(a,b)=>a+Math.random()*(b-a);
+// 軽量モード（スマホ向け）。初回は、タッチ操作の端末か論理コアが4以下なら軽量にする。切り替えは端末に覚えておく
+let lite=(()=>{try{return matchMedia('(pointer: coarse)').matches||(navigator.hardwareConcurrency>0&&navigator.hardwareConcurrency<=4);}catch(e){return false;}})();
+try{const v=localStorage.getItem('yamanai-wa-lite');if(v==='1')lite=true;else if(v==='0')lite=false;}catch(e){}
+
+/* =========================================================
+   音：「見返す太陽」の軽量モードの構成を流用（床・鐘・フレアの衝撃・sting・捕食の引き込み音）。
+   心音と激昂は外した。引き込み音は、触手が引き戻されるときに鳴らす。
+   ========================================================= */
+function createEngine(lite){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return null;
+  let ctx;
+  try{ctx=new AC({latencyHint:'playback'});}catch(e){ctx=new AC();}
+  const sr=ctx.sampleRate;
+  const kr=(p)=>{try{if('automationRate' in p)p.automationRate='k-rate';}catch(e){}return p;};
+  const disposer=(list)=>()=>{list.forEach((n)=>{try{n.disconnect();}catch(e){}});};
+
+  const comp=ctx.createDynamicsCompressor();
+  comp.threshold.value=-20;comp.knee.value=14;comp.ratio.value=4;comp.attack.value=0.03;comp.release.value=0.5;
+  const clipPre=ctx.createGain();clipPre.gain.value=0.5;
+  const clip=ctx.createWaveShaper();
+  {const n=2049,c=new Float32Array(n);
+    for(let i=0;i<n;i++){const v=2*(i/(n-1)*2-1),a=Math.abs(v);
+      c[i]=Math.sign(v)*(a<=0.6?a:0.6+0.38*Math.tanh((a-0.6)/0.38));}
+    clip.curve=c;}
+  comp.connect(clipPre);clipPre.connect(clip);clip.connect(ctx.destination);
+  const master=ctx.createGain();master.gain.value=0;master.connect(comp);
+
+  const gainN=(v)=>{const g=ctx.createGain();g.gain.value=v;return g;};
+  const osc=(type,f)=>{const o=ctx.createOscillator();o.type=type;o.frequency.value=f;return o;};
+  const filt=(type,f,q)=>{const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;kr(b.frequency);kr(b.Q);return b;};
+  const lfo=(rate,depth,param)=>{kr(param);const o=osc('sine',rate);const g=gainN(depth);o.connect(g);g.connect(param);o.start();};
+
+  // 残響（モノラル。1.8秒、軽量モードでは1秒）
+  const ir=ctx.createBuffer(1,Math.floor(sr*(lite?1:1.8)),sr);
+  {const d=ir.getChannelData(0);
+    for(let i=0;i<d.length;i++){const x=i/d.length;d[i]=(Math.random()*2-1)*Math.pow(1-x,3.0)*Math.min(1,i/(sr*0.04));}}
+  const verb=ctx.createConvolver();verb.buffer=ir;
+  const wet=gainN(0.7);verb.connect(wet);wet.connect(master);
+  const dry=gainN(1);dry.connect(master);
+  const duckDry=gainN(1),duckWet=gainN(1);
+  duckDry.connect(dry);duckWet.connect(verb);
+  function route(node,d,w,bed){
+    const made=[];
+    if(d){const g=gainN(d);node.connect(g);g.connect(bed?duckDry:dry);made.push(g);}
+    if(w){const g=gainN(w);node.connect(g);g.connect(bed?duckWet:verb);made.push(g);}
+    return made;
+  }
+
+  // 鐘の長いエコー
+  const echoIn=gainN(1);
+  const dl1=ctx.createDelay(4),dl2=ctx.createDelay(4);
+  dl1.delayTime.value=0.73;dl2.delayTime.value=1.13;
+  const fb1=gainN(0.52),fb2=gainN(0.5);
+  const elp1=filt('lowpass',1700,0.4),elp2=filt('lowpass',1300,0.4);
+  echoIn.connect(dl1);
+  dl1.connect(elp1);elp1.connect(fb1);fb1.connect(dl2);
+  dl2.connect(elp2);elp2.connect(fb2);fb2.connect(dl1);
+  const mkPan=(v)=>{if(ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=v;return p;}return gainN(1);};
+  const pan1=mkPan(-0.7),pan2=mkPan(0.7);
+  elp1.connect(pan1);elp2.connect(pan2);
+  const echoOut=gainN(0.9);pan1.connect(echoOut);pan2.connect(echoOut);
+  route(echoOut,0.6,0.75,false);
+
+  const brown=ctx.createBuffer(1,sr*6,sr);
+  {const d=brown.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+0.02*(Math.random()*2-1))/1.02;d[i]=l*3.5;}}
+  const white=ctx.createBuffer(1,sr*3,sr);
+  {const d=white.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+  const loopSrc=(buf,off)=>{const s=ctx.createBufferSource();s.buffer=buf;s.loop=true;s.start(0,off||0);return s;};
+
+  // 1. 超低音と唸るノコギリ波（D1）
+  const sub=gainN(0.3);
+  [36.71,36.93].forEach((f)=>{const o=osc('sine',f);o.connect(sub);o.start();});
+  const growl=osc('sawtooth',36.71);
+  const growlLP=filt('lowpass',95,7);
+  const growlG=gainN(0.16);
+  growl.connect(growlLP);growlLP.connect(growlG);growlG.connect(sub);growl.start();
+  lfo(0.019,45,growlLP.frequency);
+  const oct=osc('triangle',73.42);const octG=gainN(0.07);
+  oct.connect(octG);octG.connect(sub);oct.start();lfo(0.014,0.05,octG.gain);
+  route(sub,1.0,0.25,true);
+
+  // 2. 不協和パッド（4声）
+  const padLP=filt('lowpass',420,1.2);lfo(0.012,220,padLP.frequency);
+  [[73.42,0.05,0.021],[77.78,0.04,0.013],[103.83,0.035,0.029],[146.83,0.025,0.017]].forEach(([f,base,rate])=>{
+    const amp=base*1.5;
+    const vg=gainN(amp);lfo(rate*0.6,amp*0.95,vg.gain);
+    const o=osc('sawtooth',f);o.connect(vg);o.start();
+    vg.connect(padLP);
+  });
+  const padOut=gainN(0.55);padLP.connect(padOut);
+  route(padOut,0.45,0.9,true);
+
+  // 3. 下がり続けるシェパードトーン（5本）
+  const SN=5,SBASE=55;
+  const shep=[];const shepBus=gainN(0.05);
+  for(let k=0;k<SN;k++){
+    const o=osc('sine',100);kr(o.frequency);
+    const g=gainN(0);kr(g.gain);
+    o.connect(g);g.connect(shepBus);o.start();shep.push({o,g,f:100});
+  }
+  route(shepBus,0.25,1.0,true);
+  let shepPhase=0,shepLast=ctx.currentTime;
+  function shepard(){
+    const now=ctx.currentTime;
+    shepPhase-=(now-shepLast)/80;shepLast=now;
+    const ph=((shepPhase%1)+1)%1;
+    for(let k=0;k<SN;k++){
+      const lp=(k+ph)/SN;
+      const f=SBASE*Math.pow(2,SN*lp);
+      const a=Math.exp(-Math.pow((lp-0.48)/0.17,2));
+      const v=shep[k];
+      v.o.frequency.cancelScheduledValues(now);v.g.gain.cancelScheduledValues(now);
+      if(f>v.f*1.5)v.o.frequency.setValueAtTime(f,now);else v.o.frequency.setTargetAtTime(f,now,0.08);
+      v.f=f;
+      v.g.gain.setTargetAtTime(a,now,0.1);
+    }
+  }
+
+  // 4. 呼吸するノイズと地鳴り
+  const breathBP=filt('bandpass',380,1.4);lfo(0.026,180,breathBP.frequency);
+  const breathG=gainN(0.35);lfo(0.037,0.3,breathG.gain);
+  loopSrc(brown).connect(breathBP);breathBP.connect(breathG);route(breathG,0.5,0.7,true);
+  const rumbleLP=filt('lowpass',120,0.7);const rumbleG=gainN(0.5);
+  loopSrc(brown,2.3).connect(rumbleLP);rumbleLP.connect(rumbleG);route(rumbleG,1.0,0.3,true);
+
+  // 5. 鐘（軽量版の6倍音）
+  const BELL=[[0.5,0.9,10],[1.0,0.75,7],[1.183,0.6,5.5],[1.506,0.35,4.2],[2.0,0.55,4.8],[2.662,0.22,3.0]];
+  const bellLP=filt('lowpass',2800,0.5);
+  route(bellLP,0.35,1.25,false);
+  const bellEcho=gainN(0.85);bellLP.connect(bellEcho);bellEcho.connect(echoIn);
+  function strike(time,f,amp,bend){
+    const nodes=[];
+    const b=gainN(amp);b.connect(bellLP);nodes.push(b);
+    let last=null,lastEnd=0;
+    BELL.forEach(([r,a,dec])=>{
+      const end=time+dec*1.9;
+      const o=osc('sine',f*r*(1+(Math.random()-0.5)*0.002));kr(o.detune);
+      o.detune.setValueAtTime(0,time);o.detune.linearRampToValueAtTime(-bend,end);
+      const g=gainN(0);
+      g.gain.setValueAtTime(0.0001,time);g.gain.exponentialRampToValueAtTime(a,time+0.006);g.gain.exponentialRampToValueAtTime(0.0001,end);
+      o.connect(g);g.connect(b);o.start(time);o.stop(end+0.05);
+      nodes.push(o,g);
+      if(end>lastEnd){lastEnd=end;last=o;}
+    });
+    const n=ctx.createBufferSource();n.buffer=white;n.loop=true;
+    const bp=filt('bandpass',f*4.2,3);const g=gainN(0);
+    g.gain.setValueAtTime(0.0001,time);g.gain.exponentialRampToValueAtTime(0.25,time+0.003);g.gain.exponentialRampToValueAtTime(0.0001,time+0.12);
+    n.connect(bp);bp.connect(g);g.connect(b);n.start(time,Math.random());n.stop(time+0.15);
+    n.onended=disposer([n,bp,g]);
+    if(last)last.onended=disposer(nodes);
+  }
+  function toll(time){
+    const notes=[146.83,138.59,103.83,155.56,116.54];
+    const f=notes[Math.floor(Math.random()*notes.length)];
+    const count=3+Math.floor(Math.random()*3);
+    for(let k=0;k<count;k++){
+      const sour=k===count-1&&Math.random()<0.4;
+      strike(time+k*6.4+Math.random()*0.2,sour?f*0.944:f,0.34-k*0.03,25);
+    }
+    return count*6.4;
+  }
+
+  // 6. フレアの衝撃
+  function boom(time,amp){
+    const n=ctx.createBufferSource();n.buffer=brown;n.loop=true;
+    const lp=filt('lowpass',400,0.9);
+    lp.frequency.setValueAtTime(420,time);lp.frequency.exponentialRampToValueAtTime(55,time+4.5);
+    const g=gainN(0);
+    g.gain.setValueAtTime(0.0001,time);g.gain.exponentialRampToValueAtTime(2.2*amp,time+0.12);g.gain.exponentialRampToValueAtTime(0.0001,time+7.5);
+    n.connect(lp);lp.connect(g);
+    n.onended=disposer([n,lp,g,...route(g,0.8,0.8,false)]);
+    n.start(time,Math.random()*3);n.stop(time+8);
+    const o=osc('sine',52);
+    o.frequency.setValueAtTime(52,time);o.frequency.exponentialRampToValueAtTime(24,time+4);
+    const og=gainN(0);
+    og.gain.setValueAtTime(0.0001,time);og.gain.exponentialRampToValueAtTime(0.6*amp,time+0.08);og.gain.exponentialRampToValueAtTime(0.0001,time+4.5);
+    o.connect(og);
+    o.onended=disposer([o,og,...route(og,1.0,0.3,false)]);
+    o.start(time);o.stop(time+4.7);
+    rumbleG.gain.setTargetAtTime(0.5+1.1*amp,time,0.6);
+    rumbleG.gain.setTargetAtTime(0.5,time+2.5,4);
+  }
+
+  // 7. sting：吸い込み → 無音 → 一撃
+  function sting(time){
+    const n=ctx.createBufferSource();n.buffer=white;n.loop=true;
+    const bp=filt('bandpass',250,2.5);
+    const IN=7;
+    bp.frequency.setValueAtTime(250,time);bp.frequency.exponentialRampToValueAtTime(2600,time+IN);
+    const g=gainN(0);
+    g.gain.setValueAtTime(0.0001,time);g.gain.exponentialRampToValueAtTime(0.32,time+IN);g.gain.setValueAtTime(0,time+IN+0.02);
+    n.connect(bp);bp.connect(g);
+    n.onended=disposer([n,bp,g,...route(g,0.7,0.35,false)]);
+    n.start(time);n.stop(time+IN+0.1);
+    [duckDry.gain,duckWet.gain].forEach((p)=>{
+      p.cancelScheduledValues(time);
+      p.setValueAtTime(1,time+IN-0.1);
+      p.linearRampToValueAtTime(0.06,time+IN+0.03);
+      p.setValueAtTime(0.06,time+IN+1.1);
+      p.linearRampToValueAtTime(1,time+IN+7);
+    });
+    const hit=time+IN+1.1;
+    boom(hit,1);
+    strike(hit,73.42,0.5,60);
+    return hit-ctx.currentTime;
+  }
+
+  // 8. 引き込み音（「見返す太陽」の捕食で、獲物を引きずり込むときの音）
+  function reel(time,dur,amp){
+    const n=ctx.createBufferSource();n.buffer=brown;n.loop=true;
+    const bp=filt('bandpass',70,6);
+    bp.frequency.setValueAtTime(70,time);bp.frequency.exponentialRampToValueAtTime(170,time+dur);
+    const g=gainN(0);
+    g.gain.setValueAtTime(0.0001,time);g.gain.exponentialRampToValueAtTime(1.4*amp,time+dur);g.gain.exponentialRampToValueAtTime(0.0001,time+dur+0.4);
+    n.connect(bp);bp.connect(g);
+    n.onended=disposer([n,bp,g,...route(g,0.8,0.6,false)]);
+    n.start(time,Math.random()*3);n.stop(time+dur+0.5);
+  }
+
+  return {
+    ctx,on:false,
+    fadeIn(){const n=ctx.currentTime;master.gain.cancelScheduledValues(n);master.gain.setValueAtTime(master.gain.value,n);master.gain.linearRampToValueAtTime(0.7,n+6);},
+    fadeOut(){const n=ctx.currentTime;master.gain.cancelScheduledValues(n);master.gain.setValueAtTime(master.gain.value,n);master.gain.linearRampToValueAtTime(0,n+1.2);},
+    shepard,toll,boom,sting,reel
+  };
+}
+
+let audio=null,wantSound=true,everStarted=false;
+let nextTollAt=Infinity,lastShepAt=0;
+const AC_OK=!!(window.AudioContext||window.webkitAudioContext);
+// 音は最初に画面に触れたときに鳴り始める（音の切り替えボタンは置かない）
+const audioLive=()=>!!(audio&&audio.on&&audio.ctx.state==='running');
+async function startSound(){
+  if(!audio)audio=createEngine(lite);
+  if(!audio)return;
+  audio.on=true;
+  try{await audio.ctx.resume();}catch(e){}
+  if(audio.ctx.state!=='running'){audio.on=false;return;}
+  audio.fadeIn();
+  if(!everStarted)nextTollAt=performance.now()/1000+9;
+  everStarted=true;
+}
+
+/* =========================================================
+   映像
+   ========================================================= */
+const gl=cv.getContext('webgl2',{antialias:false,alpha:false,depth:false,stencil:false,powerPreference:'high-performance'});
+if(!gl){fail('この端末・ブラウザでは WebGL2 が使えないため、映像を描けません。');return;}
+
+const VS='#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+// ノイズはすべて起動時に焼いたテクスチャから引く（uF: なめらかな4オクターブ、uW: 乱数表）。
+// ループの位置・揺れ・フレア・ジェットの時間発展は JS 側で計算して uniform で渡す。
+const FS=`#version 300 es
+precision highp float;
+precision mediump sampler2D;
+uniform sampler2D uF,uW;
+uniform vec2 uRes,uSeed;
+uniform ivec2 uSi;
+uniform int uFr;
+uniform float uT,uFade;
+uniform vec4 uD[3];   // 束ごとの (足元x, 足元y, cos, sin)
+uniform vec3 uSh;     // 束ごとのずれ（せん断）
+uniform vec4 uFl;
+uniform vec4 uB[2];
+uniform vec4 uJa[2],uJb[2],uJc[2],uJd[2];   // 縁の細い筋（a: 根元x, 横の速さ, 縦の速さ, 重さ / b: 弧の上の範囲（噴き出してからの時間）, 明るさ, 太さ / c: 始まってからの時間, くねりの振れ幅, 位相, 曲がり / d: 弧の長さの基準, |横の速さ|, 頂点の高さ, 波数）
+uniform vec4 uIm[4];               // 落ちた物質が当たった所（x, -, 明るさ, -）
+uniform vec4 uTa[2],uTb[2],uTc[2];
+uniform vec4 uQa[5],uQb[5],uQc[5];
+uniform vec4 uAr,uK,uCv;
+uniform float uNz,uGl,uLite;   // uLite: 軽量モードなら1
+uniform vec4 uCam;   // カメラ：視野の中心x, y, 回転, 倍率
+out vec4 outC;
+// AIAの入口フィルタを支える網の向き（撮像素子の横方向から40°・50°と、それに直交する130°・140°）
+const vec2 DIR[4]=vec2[4](vec2(.7660,.6428),vec2(.6428,.7660),vec2(-.6428,.7660),vec2(-.7660,.6428));
+vec4 F(vec2 p){return texture(uF,p*.0625+uSeed);}
+vec4 FL(vec2 p){return textureLod(uF,p*.0625+uSeed,0.);}
+
+vec4 loops(vec2 q,vec4 D,float sh,float wide,float K,float Ls,int off,float px,float grain,float ipx){
+  vec2 v=q-D.xy;
+  v=vec2(D.z*v.x+D.w*v.y,-D.w*v.x+D.z*v.y);
+  v.x=(v.x+sh*v.y)*wide;
+  float vy=max(v.y,1e-4);
+  // ループごとの揺れ。フレアの衝撃は有限の速さ（毎秒500km相当）で外へ届き、長いループほど遅れて、ゆっくり大きく振れる。
+  // 足元は動かず頂上ほど振れる。衝撃のあとは束全体が外へ押し広げられ、何秒もかけて戻る。
+  // 周期はループの長さにほぼ比例（観測では2〜10分が大半。映像の1秒が4分なので0.5〜3秒）、減衰は周期の2.5倍ほど
+  float L0=(dot(v,v)+1e-8)/vy;
+  // この束の光がほぼ届かない所は計算しない。軽量モードでは打ち切りを手前にし、境目が見えないよう手前から薄める
+  float eo=mix(4.,2.4,uLite);
+  if(v.y<1e-3||L0>eo*Ls)return vec4(0.);
+  float P=.5+4.*L0;
+  float w0=6.2832/P;
+  // 衝撃がなくても続く、ごく小さな振動（減衰しないキンク振動。振れ幅は1画素に満たない）
+  float sway=.005*sin(uT*3.3+L0*9.+D.x*9.);
+  float ex=0.;
+  for(int i=0;i<2;i++){
+    vec4 B=uB[i];
+    float tau=B.x-L0*1.8;
+    float on=step(0.,tau);tau=max(tau,0.);
+    sway+=on*B.y*(D.x>B.z?.12:-.12)*exp(-tau/(2.5*P))*sin(w0*tau);
+    ex+=on*B.y*B.y*.2*(1.-exp(-tau*4.))*exp(-tau*.22);
+  }
+  v.x-=sway*vy;
+  float r2=dot(v,v)+1e-8;
+  float L=r2/vy;
+  float u=log(L/(1.+ex))*K;
+  // uの1画素あたりの変化（線の太さを画素でそろえるため。分岐の中でも使えるよう、fwidthでなく式で求める）
+  float gx=2.*K*v.x/r2,gy=K*(vy*vy-v.x*v.x)/(vy*r2);
+  float fw=length(vec2(gx*wide,gx*wide*sh+gy))*ipx*1.2+1e-5;
+  float phi=acos(clamp(v.x*inversesqrt(r2),-1.,1.));   // 足元0 → 頂上π/2 → 反対の足元π
+  // フレア直後に光る低いループと、遅れて現れるポストフレアループ
+  float fa=(L-uFl.w)/(.3*uFl.w+.02);
+  float fb=(L-uAr.y)/(.35*uAr.y+.015);fb=exp(-fb*fb);
+  float fl=uFl.z*exp(-fa*fa)+uAr.x*fb;
+  float g=smoothstep(.1,.62,L);
+  vec3 base=mix(vec3(1.,.82,.2),vec3(.3,.95,.32),g);
+  float idf=floor(u),f=u-idf;int id=int(idf)+off;
+  float r0=fract(idf*.6180339+.13),r1=fract(idf*.7548777+.71);
+  float tt=uT*(.12+.3*r0)+r1*20.;
+  float kf=floor(tt),e=tt-kf;float env=4.*e*(1.-e);env*=env;
+  vec4 c1=texelFetch(uW,(ivec2(int(kf)+id*31,id)+uSi)&255,0);
+  // 大きなフレアのあとは、ポストフレアループで冷えて雨になる筋が増える
+  float cool=step(.82-.45*uAr.z*fb,c1.w);
+  float z=fract(c1.y*5.);
+  float w=px*(.7+1.5*c1.z)*(1.+.5*cool);
+  float dd=abs(f-(.3+.4*c1.y))/(fw*w);
+  float line=exp(-dd*dd)+.2/(1.+.08*dd*dd);
+  float dir=fract(c1.x*7.)>.5?1.:-1.;
+  // 熱い筋：明るい塊が弧に沿って一定の速さで流れる（毎秒60〜150km相当）。
+  // 冷えた筋：先に緑（171Å）から消え、続いて橙（304Å）の雨粒になって頂上から両足へ落ちる。
+  // 落下は太陽の重力の約1/3の加速で、足元で毎秒70〜140km相当。雨粒は後ろの緑を吸って暗く見せる
+  float tof=sqrt(L*abs(1.5708-phi)*80.);
+  float fx=cool>.5?(tof-uT)*1.2:(L*phi*7.*dir-uT*(.5+.6*z));
+  float flow=F(vec2(fx,idf*.37)).r;
+  float bHot=env*mix(.12,1.,smoothstep(.3,.72,flow))*(1.+3.*fl);
+  float gB=smoothstep(0.,.08,e)*(1.-smoothstep(.12,.35,e));
+  float rB=smoothstep(.3,.42,e)*(1.-smoothstep(.85,1.,e))*smoothstep(.45,.7,flow);
+  vec3 hot=mix(base,vec3(.75,1.,.55),.35*fract(c1.z*3.))+vec3(1.,.9,.6)*fl;
+  vec3 em=cool>.5?hot*gB*.8+vec3(1.,.36,.07)*rB*(.3+1.6*grain):hot*bHot;
+  float m=line*step(.3,c1.x)*exp(-L/Ls)*(1.-smoothstep(.22,.7,fw))*step(1e-3,v.y)*mix(1.,1.-smoothstep(.6*eo*Ls,eo*Ls,L0),uLite);
+  return vec4(em*m,cool*rB*.7*m);
+}
+
+void main(){
+  // 縁に直交する向き（画面の横）に約0.95、縁に沿う向き（縦）に0.75以上が入る大きさ
+  float unit=min(uRes.y*1.333,uRes.x*.768);
+  // 太陽の右の縁（西の縁）を写す：縁は画面の左寄りを縦に走り、コロナは右へ広がる（回転は uCam.z に入っている）
+  vec2 ps=(gl_FragCoord.xy-vec2(.27*uRes.x,.5*uRes.y))/unit;
+  // カメラ：視野がゆっくり動く。p は太陽の側の座標、ps は画面の側の座標
+  float ccs=cos(uCam.z),csn=sin(uCam.z);
+  vec2 p=uCam.xy+vec2(ccs*ps.x-csn*ps.y,csn*ps.x+ccs*ps.y)/uCam.w;
+  float upx=unit*uCam.w;   // 太陽の側の1単位が何画素か
+  float px=max(1.,unit/520.);
+  float t=uT;
+  vec2 cc=vec2(.25,-3.2);
+  float h=length(p-cc)-3.2;
+  float hh=max(h,0.);
+
+  vec4 gr=texelFetch(uW,(ivec2(gl_FragCoord.xy/(1.1*px))+ivec2(uFr*13,uFr*7))&255,0);
+  float grain=step(.5,gr.r);
+
+  vec3 col=vec3(0.);
+  vec3 green=vec3(.15,.72,.2);
+  float sky=smoothstep(-.02,.05,h);
+  float mk=smoothstep(-.07,.006,h);
+  float hz=.35,ang=0.,pd=0.;
+  vec4 lp=vec4(0.);
+  // コロナ（霞・筋・ループ）は縁の近くより上だけ計算する。円盤の上は彩層で覆われる
+  if(h>-.07){
+    vec4 wn=F(p*2.2+vec2(t*.04,t*.027));
+    vec2 q=p+(wn.rg-.5)*(.025+.08*hh);
+    hz=wn.b;
+    if(h>-.02){
+      // 開いた磁力線の筋。明るい塊が外へ流れていく
+      ang=atan(q.x-.02,q.y+.3501);
+      float rays=smoothstep(.35,.8,F(vec2(ang*10.,t*.07)+3.).a);rays*=rays;
+      pd=F(vec2(ang*26.,hh*5.-t*1.6)).g;
+      float atm=exp(-hh*1.5);
+      float shade=.45+.55*(1.-smoothstep(-.5,1.,p.x*.7+p.y*.45));
+      // プロミネンスの上の空洞（コロナキャビティ）。171Åでは見えにくいので、淡く暗くするだけ。噴出のときは一緒に上がって濃くなる
+      vec2 cvv=vec2((p.x-uCv.x)/.26,(hh-uCv.y)/.3);
+      float cav=uCv.z*exp(-dot(cvv,cvv)*1.6);
+      col+=green*atm*shade*sky*(.07+.3*hz*hz+rays*(.25+1.1*pd*pd))*(1.-cav);
+      // フレアの衝撃波の前線
+      float bw=(length(p-vec2(uB[0].z,-.03))-uB[0].x*.55)/.05;
+      col+=green*1.6*exp(-bw*bw)*uB[0].y*exp(-uB[0].x*.8)*sky*atm;
+      // 縁の細い筋（触手）：斜めに噴き上がった物質が、放物線を描いて縁の別の所へ落ちる。
+      // ただし整った噴水にならないよう、生き物のようにくねらせる：
+      //  ・根元から頭へ、ゆるいうねりが走る（弧に沿って測った長さで数えるので、頂点でも間隔が詰まらない）
+      //  ・不規則な曲がりが、ゆっくり形を変える
+      //  ・体全体がゆっくり横へ曲がり、頭が探るように振れる。落ちるにつれて、うねりが大きくなる
+      //  ・コロナの揺らぎの場（q）でずらして描く（以前の筋と同じ、場所ごとの不規則な曲がり）
+      //  ・太さは以前の筋のように根元から離れるほど少し太く、物質と一緒に流れるむらがある。
+      //    中の模様も以前の筋と同じ（細い繊維と、外へ流れる明暗）
+      //  ・縁に触れている所（根元と、落ちた先）はくねらない
+      for(int i=0;i<2;i++){
+        vec4 J=uJa[i],K=uJb[i],C=uJc[i],E=uJd[i];
+        if(K.z>.003){
+          vec2 pq=vec2(q.x,hh+q.y-p.y);
+          float xa=J.x+J.y*K.x,xb=J.x+J.y*K.y;
+          float mg=2.4*C.y+abs(C.w)+.06+6.*K.w;
+          if(pq.x>min(xa,xb)-mg&&pq.x<max(xa,xb)+mg&&pq.y<E.z+mg){
+            float a=(pq.x-J.x)/J.y;                    // この横位置を通る物質の、噴き出してからの時間
+            float sl=(J.z-J.w*a)/J.y;                  // 弧の傾き
+            float n2=1.+sl*sl;
+            float e=pq.y-(J.z*a-.5*J.w*a*a);           // 弧からの縦のずれ
+            float a2=a+e*sl/(n2*J.y);                  // 弧の上でいちばん近い点の時間
+            float ep=e*inversesqrt(n2);                // 弧からの符号つきの距離
+            if(abs(ep)<mg&&a2>K.x-.06&&a2<K.y+.06){   // 弧から遠い所は、ここで打ち切る（軽さのため）
+              float z=J.z-J.w*a2,c=E.y;
+              float sA=E.x-.5*(z*sqrt(c*c+z*z)+c*c*asinh(z/c))/J.w;   // 噴き出し口から弧に沿って測った長さ
+              float hb=J.z*a2-.5*J.w*a2*a2;              // 弧のその点の高さ
+              float u=clamp((a2-K.x)/max(K.y-K.x,.04),0.,1.);   // 体に沿う位置（0=後ろの端, 1=頭）
+              float tau=C.x-a2;                          // その物質が噴き出した時刻（頭が0）
+              float att=1.-smoothstep(0.,.15,K.x);       // 根元がまだ縁についているか
+              float env=mix(.4+.6*u,u*u*(3.-2.*u),att)*smoothstep(0.,.09,hb);
+              float ph=E.w*(sA-.25*C.x)+C.z;
+              float ph2=1.6*ph+1.7+.9*C.x;
+              float wv=sin(ph)+.25*sin(ph2);
+              float dv=E.w*(cos(ph)+.4*cos(ph2))*C.y*env;   // うねりの、弧に沿った傾き
+              float mn=F(vec2(sA*2.6+float(i)*9.1,C.x*.35+3.)).r-.5;   // ゆっくり形を変える不規則な曲がり
+              float off=C.y*env*wv+C.w*env*u+.11*mn*env;
+              float d=(ep-off)*inversesqrt(1.+dv*dv);
+              float nb=F(vec2(tau*3.1+float(i)*5.3,7.7)).b;
+              float wd=K.w*(.7+.9*min(sA,.5))*(.7+.6*nb);   // 以前の筋のように、根元から離れるほど少し太い
+              float dj=abs(d)/wd;
+              if(dj<4.&&a2>K.x-.04&&a2<K.y+.04){
+                // 中の模様は以前の筋と同じ作り：幅の向きに細い繊維、長さの向きに外へ流れる明暗（毎秒0.32）
+                float pj=F(vec2(d/wd*1.3+float(i)*3.7,sA*5.-C.x*1.6)).g;
+                float ends=smoothstep(K.x-.04,K.x+.06,a2)*(1.-smoothstep(K.y-.05,K.y+.03,a2));
+                float jb=exp(-dj*dj)*ends*K.z*(.45+1.05*pj*pj)*exp(-pq.y*1.5)*sky;
+                col+=mix(vec3(1.,.42,.08),vec3(1.,.85,.35),pj)*jb;
+              }
+            }
+          }
+        }
+      }
+    }
+    float ipx=1./upx;
+    lp=loops(q,uD[0],uSh.x,1.,20.,.4,0,px,grain,ipx);
+    lp+=loops(q,uD[1],uSh.y,1.25,18.,.3,71,px,grain,ipx);
+    lp+=loops(q,uD[2],uSh.z,.8,14.,.75,149,px,grain,ipx)*.8;
+  }
+
+  // 光球・彩層（縁より下だけ）。304Åの彩層は、網目と細かな模様が絶えず蠢いている。
+  // ゆっくり変わる流れ場で模様を運び（2つの位相を交互に使い、伸びきる前に入れ替える）、細かい模様は渦を巻くようにねじる。
+  // 縁の近くでは、縁へ向かって伸びる細い筋（円盤の上に見えるスピキュールの根元）が揺れる
+  vec2 sc=vec2((p.x-cc.x)*9.,pow(max(-h,0.),.55)*16.);
+  if(h<.006){
+    vec4 fl0=F(sc*.6+vec2(t*.05,-t*.04));
+    vec2 fv=(fl0.rg-.5)*.6;
+    float ph=fract(t*.4);
+    // 軽量モードでは、2つの位相の重ね合わせをやめて1回だけ読む
+    float m=uLite>.5?F(sc*.5+fv*.5).r:mix(F(sc*.5+fv*ph).r,F(sc*.5+fv*fract(ph+.5)+vec2(7.3,2.9)).r,abs(ph*2.-1.));
+    vec2 sw=(fl0.ba-.5)*1.4;
+    float m2=F(sc*2.5+vec2(sw.x*cos(t*1.3)-sw.y*sin(t*1.1),sw.x*sin(t*1.3)+sw.y*cos(t*1.1))+vec2(3.,t*.06)).g;
+    float net=smoothstep(.72,.95,1.-abs(fl0.b*2.-1.));
+    float fib=0.;
+    if(h>-.13&&uLite<.5){vec4 fb=F(vec2(sc.x*12.+fv.x*6.,sc.y*1.2-t*.8));fib=(fb.a-.5)*1.4*smoothstep(-.13,-.015,h);}
+    vec3 surf=mix(vec3(.15,.02,.0),vec3(.95,.34,.04),smoothstep(.25,.8,m))*(.45+.8*m2)*(1.+fib);
+    surf+=vec3(.9,.38,.07)*net*.22;
+    surf*=.45+.9*exp(min(h,0.)/.09);
+    surf+=green*.1*hz;
+    col=mix(col,surf,1.-smoothstep(-.004,.004,h));
+  }
+
+  // スピキュール：縁の細い噴出。304Åでは5分ほどで伸びて落ちる（映像では1秒あまり）。長さ8〜20Mm
+  vec4 sp=vec4(.5);
+  if(abs(h)<.15){
+    sp=F(vec2(sc.x*14.,t*.55));
+    float sph=.005+.05*sp.b*sp.b*sp.a;
+    col+=vec3(1.,.36,.06)*exp(-hh/sph)*step(0.,h)*.75*(.5+sp.r);
+  }
+
+  col*=1.-min(lp.a*mk,.75);
+  col+=lp.rgb*mk*1.15;
+  // ポストフレアループの列（アーケード）。縁から見ると、入れ子になった明るいループが並ぶ
+  if(uAr.x>.01){
+    vec2 ap=p-vec2(uAr.w,-.03);
+    float ar=length(ap*vec2(.85,1.));
+    float ang2=atan(ap.x,ap.y+.0001);
+    float ring=0.;
+    for(int k=0;k<3;k++){
+      float rk=uAr.y*(.55+.22*float(k));
+      float dk=(ar-rk)/(.004+.012*rk);
+      ring+=exp(-dk*dk)*(.55+.45*F(vec2(ang2*6.+float(k)*5.,t*.3)).g);
+    }
+    col+=vec3(.55,1.,.45)*ring*uAr.x*smoothstep(-.01,.04,ap.y)*mk*.5;
+  }
+
+  // 竜巻状のプロミネンス：縁から立ち上がる捻れた柱。背後の光を吸い、橙に粒立って光る。
+  // 手前側と奥側の模様を逆向きに流して、柱が回って見えるようにしている
+  for(int i=0;i<2;i++){
+    vec4 A=uTa[i],B=uTb[i],C=uTc[i];
+    if(C.x>.003){
+      float a=hh/A.y;
+      float cx=A.x+B.x*hh+B.y*hh*a+B.z*hh*sin(7.*a-B.w);
+      float wd=A.z*(pow(max(1.-a,0.),1.3)+.08+C.z*a*a*1.6);
+      float d=(p.x-cx)/wd;
+      if(abs(d)<1.15&&a<1.3&&h>-.004){
+        float th=d*(1.+.5*d*d);
+        float yy=hh*5.-t*.25;
+        // 周囲1周で模様がちょうど1回り（裏へ回った模様が反対側から戻ってくる）
+        float tf=FL(vec2((th+A.w)*2.546-hh*C.y,yy)).r;
+        float tb=FL(vec2((3.1416-th+A.w)*2.546-hh*C.y,yy+5.)).g;
+        float de=abs(d)+.3*(tf-.5);
+        float body=sqrt(max(1.-de*de,0.));
+        float tp=1.-smoothstep(.7,1.,a+.35*(tf-.5));
+        float fr=smoothstep(.38,.7,tf),bk=smoothstep(.4,.75,tb);
+        float dens=body*tp*C.x*(.65+.8*fr+.4*bk);
+        col=col*(1.-min(dens*.8,.85))+(vec3(.55,.07,0.)*bk*.6+mix(vec3(.6,.1,0.),vec3(1.,.5,.12),fr)*(.3+fr))*body*tp*C.x*(.62+.65*grain)*(1.+1.5*C.z);
+      }
+    }
+  }
+  // 触手：山の胴から伸びては引っ込む腕。根元から先へ細くなり、反りながらのたうつ
+  for(int i=0;i<5;i++){
+    vec4 Qa=uQa[i],Qb=uQb[i],Qc=uQc[i];
+    if(Qb.x>.004){
+      vec2 r=vec2(p.x,hh)-Qa.xy;
+      float sl=dot(r,Qa.zw),nn=dot(r,vec2(Qa.w,-Qa.z));
+      if(sl>0.&&sl<Qb.x&&h>0.){
+        float uu=sl/Qb.x;
+        float c=nn-Qb.y*sl*sl-.012*uu*sin(sl*30.-Qc.x);
+        float d=abs(c)/(Qb.w*(1.-.85*uu));
+        if(d<1.){
+          // 模様は物質と一緒に動く（伸びるときは外へ、戻るときは内へ）。重力で流れ落ちるときは塊にちぎれる
+          float tx=FL(vec2((sl-Qb.z)*7.,float(i)*3.3+c*20.)).r;
+          float fr=smoothstep(.35,.7,tx);
+          float dens=sqrt(1.-d*d)*uTc[0].x*mix(1.,smoothstep(.42,.6,tx)*(1.-.5*uu),Qc.y);
+          col=col*(1.-min(dens*(.5+.5*fr),.85))+mix(vec3(.6,.1,0.),vec3(1.,.5,.12),fr)*(.25+fr)*dens*(.5+.9*grain);
+        }
+      }
+    }
+  }
+
+  // 落ちた物質が表面に当たった所が、ぼうっと明るくなる。縁はもともと明るいので、足すのではなく白っぽい色へ寄せる
+  for(int i=0;i<4;i++){
+    vec4 I=uIm[i];
+    if(I.z>.004){
+      vec2 dI=vec2(p.x-I.x,h*1.5);
+      float r2=dot(dI,dI);
+      col=mix(col,vec3(1.,.9,.66),min(.75,exp(-r2/(.02*.02))*I.z));
+      col+=vec3(.55,.3,.1)*exp(-r2/(.06*.06))*I.z*.3;
+    }
+  }
+
+  // 活動領域の芯と、フレアの輝点
+  vec2 cp=p-vec2(-.02,-.035);
+  float e=exp(-(cp.x*cp.x/(.24*.24)+cp.y*cp.y/(.034*.034)));
+  float glow=exp(-dot(cp,cp)/(.17*.17));
+  float pulse=.9+.7*uFl.y;
+  col+=vec3(1.,.8,.15)*glow*.45*pulse;
+  col+=vec3(1.,.93,.45)*e*.45*pulse;
+  float kn=0.;
+  if(e>.003)kn=smoothstep(.6,.8,F(p*vec2(14.,22.)+vec2(t*.4,0.)).a)*(.3+sp.g);
+  col+=vec3(.82,.42,1.)*kn*e*1.3*pulse;
+  float fxx=p.x-uFl.x;
+  float fk=uFl.y*exp(-(fxx*fxx/(.06*.06)+cp.y*cp.y/(.03*.03)));
+  col+=vec3(1.,.9,1.)*fk*4.;
+
+  // 激しい所では露出が追いつかず、全体が白く持ち上がる
+  col*=1.+.45*uGl;
+  float lumPre=dot(col,vec3(.3,.5,.2));
+  col=1.-exp(-col*1.3);
+  // 撮像素子の飽和（大きなフレアのとき、露出を長くしたコマだけに出る）：平らに白飛びした核、
+  // 南北に伸びる電荷のあふれ、入口フィルタの網による回折像（8本の腕。像の間隔は波長に比例し、
+  // 171Åは約16画素、304Åは約29画素ごと。外ほど暗く、波長の幅で腕の向きに伸びる）
+  if(uK.z>.001){
+    // 撮像素子の縦横（画像の縦横）に直す。右の縁を見ているので、縁に沿う向き（南北）が縦になる
+    vec2 kd0=p-uK.xy;
+    vec2 kd=vec2(kd0.y,-kd0.x);
+    float core=exp(-(kd.x*kd.x/(.014*.014)+kd.y*kd.y/(.009*.009)));
+    float bw=max(.0016,1.2/upx);
+    float blen=.02+.16*uK.z;
+    float run=.8+.2*fract(sin(floor(kd.y*upx*.5)*12.9898)*43758.55);
+    float bl=exp(-kd.x*kd.x/(bw*bw))*(1.-smoothstep(blen*.5,blen,abs(kd.y)))*run;
+    float rs=max(.0016,1.1/upx);
+    vec3 dif=vec3(0.);
+    for(int k=0;k<4;k++){
+      vec2 dv=DIR[k];
+      float ta=dot(kd,dv),tn=dot(kd,vec2(-dv.y,dv.x));
+      float tn2=tn*tn/(rs*rs);
+      if(tn2<9.){
+        float m1=floor(ta/.0326+.5),d1=(ta-m1*.0326)/(rs*(1.+.04*abs(m1)));
+        float m2=floor(ta/.058+.5),d2=(ta-m2*.058)/(rs*(1.+.04*abs(m2)));
+        dif+=vec3(.55,1.,.6)*step(.5,abs(m1))*exp(-tn2-d1*d1-.08*abs(m1));
+        dif+=vec3(1.,.62,.32)*step(.5,abs(m2))*exp(-tn2-d2*d2-.08*abs(m2))*.8;
+      }
+    }
+    col+=dif*.6*uK.z;
+    col=max(col,vec3(.96,.98,.93)*bl*uK.z);
+    col=mix(col,vec3(1.,.99,.97),clamp(core*uK.z*1.8,0.,1.));
+  }
+  vec2 vg=gl_FragCoord.xy/uRes-.5;
+  col*=1.-.35*dot(vg,vg);
+  col+=(fract(52.9829189*fract(dot(gl_FragCoord.xy+float(uFr%256)*vec2(17.,59.),vec2(.06711056,.00583715))))-.5)*.03*uNz;
+  // αには「明るすぎる分」を入れて、眩しさ（光のあふれ）の元にする。回折などの写り込みは含めない
+  outC=vec4(max(col,0.)*uFade,(1.-exp(-max(lumPre-.9,0.)*.9))*uFade);
+}`;
+
+const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;};
+let prog;
+try{
+  prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));
+  gl.bindAttribLocation(prog,0,'a');gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));
+}catch(ex){fail('シェーダーの準備に失敗しました。\n'+ex.message);return;}
+gl.useProgram(prog);
+const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const loc=0;gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+const U={};['uRes','uT','uSeed','uSi','uFr','uFade','uD','uSh','uFl','uB','uJa','uJb','uJc','uJd','uIm','uTa','uTb','uTc','uQa','uQb','uQc','uAr','uK','uCv','uNz','uGl','uLite','uCam','uF','uW'].forEach((n)=>{U[n]=gl.getUniformLocation(prog,n);});
+
+// ノイズのテクスチャを焼く
+const N=256;
+function bakeSmooth(){
+  const out=new Uint8Array(N*N*4);
+  for(let c=0;c<4;c++){
+    const f=new Float32Array(N*N);let amp=.5;
+    for(let o=0;o<4;o++){
+      const n=16<<o,cell=N/n,g=new Float32Array(n*n);
+      for(let i=0;i<g.length;i++)g[i]=Math.random();
+      for(let y=0;y<N;y++){
+        const gy=y/cell,iy=Math.floor(gy);let ty=gy-iy;ty=ty*ty*(3-2*ty);
+        const r0=(iy%n)*n,r1=((iy+1)%n)*n;
+        for(let x=0;x<N;x++){
+          const gx=x/cell,ix=Math.floor(gx);let tx=gx-ix;tx=tx*tx*(3-2*tx);
+          const x0=ix%n,x1=(ix+1)%n;
+          const a=g[r0+x0]+(g[r0+x1]-g[r0+x0])*tx,b=g[r1+x0]+(g[r1+x1]-g[r1+x0])*tx;
+          f[y*N+x]+=amp*(a+(b-a)*ty);
+        }
+      }
+      amp*=.5;
+    }
+    let lo=1e9,hi=-1e9;for(let i=0;i<f.length;i++){if(f[i]<lo)lo=f[i];if(f[i]>hi)hi=f[i];}
+    for(let i=0;i<f.length;i++)out[i*4+c]=Math.round(255*(f[i]-lo)/(hi-lo));
+  }
+  return out;
+}
+function tex(unit,data,filter){
+  const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,N,N,0,gl.RGBA,gl.UNSIGNED_BYTE,data);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,filter);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filter);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
+}
+tex(0,bakeSmooth(),gl.LINEAR);
+{const w=new Uint8Array(N*N*4);for(let i=0;i<w.length;i++)w[i]=Math.random()*256;tex(1,w,gl.NEAREST);}
+gl.uniform1i(U.uF,0);gl.uniform1i(U.uW,1);
+
+/* ---------- カメラ映像としての仕上げ（新しいコマが来たときだけ） ----------
+   シーンを一度テクスチャに描き、次の順に仕上げて画面へ出す。
+   1. 眩しさ：明るすぎる所（αに入れた「明るすぎる分」）を1/4・1/16・1/64に縮めながらぼかして足す（激しい時だけ）
+   2. やや不明瞭な映像：少しのぼけ（縁ほど強い）、304Åの層のわずかな位置ずれ（別の望遠鏡の画像を重ねているため）、
+      前のコマの残像、暗い所の階調の段（圧縮された動画のような）
+   3. ときどき配信が乱れたように画質が落ちる（ブロック状になってぼける）
+   AIAのコマは12秒おきなので、映像の1秒に20コマ。シーンはコマが変わったときだけ描き、間は前の絵を見せておく */
+const BVS='#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const BHEAD='#version 300 es\nprecision mediump float;\nuniform sampler2D uSrc;uniform vec2 uTx,uOut;out vec4 o;\n';
+const BFS_BRIGHT=BHEAD+`vec3 bp(vec2 uv){vec4 c=texture(uSrc,uv);return c.rgb*c.a*1.8;}
+void main(){vec2 uv=gl_FragCoord.xy/uOut;
+ o=vec4((bp(uv-uTx)+bp(uv+uTx)+bp(uv+vec2(uTx.x,-uTx.y))+bp(uv+vec2(-uTx.x,uTx.y)))*.25,1.);}`;
+const BFS_DOWN=BHEAD+`void main(){vec2 uv=gl_FragCoord.xy/uOut;
+ o=vec4((texture(uSrc,uv-uTx).rgb+texture(uSrc,uv+uTx).rgb+texture(uSrc,uv+vec2(uTx.x,-uTx.y)).rgb+texture(uSrc,uv+vec2(-uTx.x,uTx.y)).rgb)*.25,1.);}`;
+const BFS_BLUR=BHEAD+`void main(){vec2 uv=gl_FragCoord.xy/uOut;
+ vec3 c=texture(uSrc,uv).rgb*.227027;
+ c+=(texture(uSrc,uv+uTx*1.384615).rgb+texture(uSrc,uv-uTx*1.384615).rgb)*.316216;
+ c+=(texture(uSrc,uv+uTx*3.230769).rgb+texture(uSrc,uv-uTx*3.230769).rgb)*.070270;
+ o=vec4(c,1.);}`;
+const BFS_COMP=`#version 300 es
+precision mediump float;
+uniform sampler2D uA,uH,uB,uC,uD;
+uniform vec2 uOut,uMis;
+uniform float uK,uSoft,uBlock,uPersist,uLite;
+out vec4 o;
+void main(){
+  vec2 tx=1./uOut;
+  vec2 uv=gl_FragCoord.xy*tx;
+  vec2 suv=uv;
+  if(uBlock>.01){float bs=2.+4.*uBlock;suv=mix(uv,(floor(gl_FragCoord.xy/bs)+.5)*bs*tx,.75*min(1.,uBlock*1.6));}
+  vec3 c=texture(uA,suv).rgb;
+  if(uLite<.5){
+    vec2 cq=uv-.5;
+    float r=.6+1.6*uSoft+2.*dot(cq,cq);
+    vec3 cb=texture(uA,suv+vec2(r,0.)*tx).rgb+texture(uA,suv-vec2(r,0.)*tx).rgb+texture(uA,suv+vec2(0.,r)*tx).rgb+texture(uA,suv-vec2(0.,r)*tx).rgb;
+    c=mix(c,cb*.25,.35+.4*uSoft);
+    c.r=mix(c.r,texture(uA,suv+uMis*tx).r,.6);
+  }
+  if(uK>.001)c+=(texture(uB,uv).rgb*1.2+texture(uC,uv).rgb*1.7+texture(uD,uv).rgb*2.6)*uK*vec3(1.,.96,.88);
+  c=min(c,vec3(1.));
+  c=mix(c,texture(uH,uv).rgb,uPersist);
+  float l=dot(c,vec3(.3,.5,.2));
+  c=mix(c,floor(c*42.+.5)/42.,(1.-smoothstep(.03,.2,l))*.75);
+  o=vec4(c,1.);
+}`;
+const PP=(()=>{try{
+  const mk=(fs,names)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,BVS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));
+    gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
+    const u={};names.forEach((n)=>{u[n]=gl.getUniformLocation(p,n);});return {p,u};};
+  const pr={bright:mk(BFS_BRIGHT,['uSrc','uTx','uOut']),down:mk(BFS_DOWN,['uSrc','uTx','uOut']),blur:mk(BFS_BLUR,['uSrc','uTx','uOut']),
+    comp:mk(BFS_COMP,['uA','uH','uB','uC','uD','uOut','uMis','uK','uSoft','uBlock','uPersist','uLite'])};
+  [pr.bright,pr.down,pr.blur].forEach((q)=>{gl.useProgram(q.p);gl.uniform1i(q.u.uSrc,2);});
+  gl.useProgram(pr.comp.p);
+  [['uA',2],['uH',3],['uB',4],['uC',5],['uD',6]].forEach(([n,k])=>gl.uniform1i(pr.comp.u[n],k));
+  gl.useProgram(prog);
+  const target=(w,h,old)=>{
+    gl.activeTexture(gl.TEXTURE7);   // 0と1はノイズのテクスチャが使っているので触らない
+    const t=old?old.t:gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    const f=old?old.f:gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
+    const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
+    if(ok){gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);}
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    if(!ok)throw new Error('framebuffer');
+    return {t,f,w,h};
+  };
+  let A=null,ok=true,hi=0;const L=[],Hs=[];
+  const S={w:0,h:0};
+  S.size=(W,H)=>{
+    try{
+      A=target(W,H,A);
+      (lite?[8,32,128]:[4,16,64]).forEach((d,k)=>{   // 眩しさのぼかしの段。軽量モードは一段ずつ粗く
+const w=Math.max(1,Math.ceil(W/d)),h=Math.max(1,Math.ceil(H/d));
+        L[k]=[target(w,h,L[k]&&L[k][0]),target(w,h,L[k]&&L[k][1])];});
+      Hs[0]=target(W,H,Hs[0]);Hs[1]=target(W,H,Hs[1]);
+      S.w=W;S.h=H;
+    }catch(e){ok=false;S.w=S.h=0;}
+  };
+  S.ready=(W,H)=>ok&&!!A&&S.w===W&&S.h===H;
+  S.begin=()=>{gl.bindFramebuffer(gl.FRAMEBUFFER,A.f);gl.viewport(0,0,A.w,A.h);};
+  const pass=(q,src,dst,tx,ty)=>{
+    gl.useProgram(q.p);
+    gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,src.t);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,dst.f);gl.viewport(0,0,dst.w,dst.h);
+    gl.uniform2f(q.u.uTx,tx,ty);gl.uniform2f(q.u.uOut,dst.w,dst.h);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  };
+  S.finish=(k,soft,block,persist,mx,my)=>{
+    if(k>.001){
+      let src=A;
+      for(let i=0;i<3;i++){
+        const p0=L[i][0],p1=L[i][1];
+        pass(i===0?pr.bright:pr.down,src,p0,1/src.w,1/src.h);
+        pass(pr.blur,p0,p1,1/p0.w,0);
+        pass(pr.blur,p1,p0,0,1/p0.h);
+        src=p0;
+      }
+    }
+    const Hp=Hs[hi],Hc=Hs[1-hi];hi=1-hi;
+    gl.useProgram(pr.comp.p);
+    [[2,A],[3,Hp],[4,L[0][0]],[5,L[1][0]],[6,L[2][0]]].forEach(([u,x])=>{gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,x.t);});
+    gl.bindFramebuffer(gl.FRAMEBUFFER,Hc.f);gl.viewport(0,0,A.w,A.h);
+    const u=pr.comp.u;
+    gl.uniform2f(u.uOut,A.w,A.h);gl.uniform2f(u.uMis,mx,my);
+    gl.uniform1f(u.uK,k);gl.uniform1f(u.uSoft,soft);gl.uniform1f(u.uBlock,block);gl.uniform1f(u.uPersist,persist);gl.uniform1f(u.uLite,lite?1:0);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER,Hc.f);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);
+    gl.blitFramebuffer(0,0,A.w,A.h,0,0,A.w,A.h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  };
+  return S;
+}catch(e){return null;}})();
+gl.useProgram(prog);
+
+/* ---------- 時間発展（すべて JS 側） ---------- */
+const hot=window.claude&&window.claude.hot;
+const st={t:0,tt:0,seed:Math.random(),obs:Date.now(),clock:true};   // t: 世界の時計（ゆっくり）、tt: 縁の細い筋と映像の乱れの時計（実時間）
+const SPEED=reduce?.35:1;
+// 巨大感のため、触手（縁から伸びる黄色寄りの細い筋＝ジェット）以外の時間を2.5倍ゆっくり進める（SLOW）。
+// 細い筋だけは前の速さのまま（実時間の時計 st.tt で動く）。竜巻の山の腕は、ほかと一緒にゆっくり動く。
+// 下のコメントにある「映像で〜秒」は SLOW=1 のときの値で、いまはその2.5倍かかる
+const SLOW=.4;
+const CADENCE=240;   // SLOW=1 のとき映像の1秒が観測の4分。いまは観測の約1.6分（96倍）
+const CYCLE=1500*SLOW;    // 約25分ごとに暗転して別の領域へ
+const sstep=(a,b,x)=>{const k=Math.min(1,Math.max(0,(x-a)/(b-a)));return k*k*(3-2*k);};
+
+// 双極子（ループの束）3つ
+const DIP=[
+  {ax:0,ay:-.07,phi:.2,sh:.35,f1:.31,f2:.23},
+  {ax:-.2,ay:-.06,phi:-.55,sh:.5,f1:.27,f2:.39},
+  {ax:.08,ay:-.2,phi:-.4,sh:-.45,f1:.19,f2:.13}
+];
+const shArr=new Float32Array(3),dArr=new Float32Array(12),bArr=new Float32Array(8);
+const prevFlare={x:0,s:0,age:99};
+const flare={x:0,s:0,age:99};
+const lastBig={x:0,s:0,age:99};
+let nextFlare=4,nextBig=rnd(50,80),bigAt=Infinity,bigX=null,aiaK=0,rframe=0,nowR=0,lastReel=-9,glare=0;
+
+/* 竜巻状のプロミネンス（大きな山と、そばの小さな柱）。観測での太陽竜巻は：
+   - 群れで現れ、数時間〜数日続き、ゆっくり（毎秒1.5km前後）高くなる。2割ほどは最後に噴出する
+   - 171Åでは背後を吸って暗く、304Åでは光る
+   - 見かけの回転は1周14〜60分（映像では4〜14秒）。40〜50分周期の揺れが重なり、ときどき逆回りに見える */
+const ROTWRAP=Math.PI*2;
+const mkTw=(delay)=>({s:0,alive:false,next:delay,x0:0,w0:.025,pitch:12,born:0,life:100,
+  H:0,Hv:0,Hb:.25,hk:1,lean:0,lv:0,lt:0,cur:0,cv:0,ct:0,wob:0,wt:.05,wph:0,rot:0,rv:0,
+  om0:1,oA:.5,oP:11,oPh:0,ev:0,end:0,dying:0,eruptT:Infinity,er:0});
+const TW=[mkTw(1),mkTw(16)];
+const taArr=new Float32Array(8),tbArr=new Float32Array(8),tcArr=new Float32Array(8);
+function twSpawn(T,i,t){
+  const M=TW[0],big=i===0;
+  if(!big&&(lite||!(M.alive&&!M.dying))){T.next=t+rnd(5,15);return;}   // 軽量モードでは小さな柱を出さない
+  T.alive=true;T.dying=0;T.born=t;T.eruptT=Infinity;T.er=0;T.s=0;
+  T.x0=big?rnd(.14,.3)*(Math.random()<.5?-1:1):M.x0+(Math.random()<.5?-1:1)*rnd(.1,.17);
+  T.w0=big?rnd(.18,.28):rnd(.045,.075);T.pitch=rnd(7,20)*(Math.random()<.5?-1:1);
+  T.Hb=big?rnd(.34,.52):rnd(.12,.2);T.hk=1;T.H=0;T.Hv=0;
+  T.lean=0;T.lv=0;T.lt=rnd(-.2,.2);T.cur=0;T.cv=0;T.ct=0;T.wt=rnd(.02,.05);T.rv=0;
+  T.om0=rnd(.45,1.3)*(Math.random()<.5?-1:1);T.oA=Math.abs(T.om0)*rnd(.4,1.4);T.oP=rnd(10,12.5);T.oPh=rnd(0,6.3);
+  T.life=big?rnd(90,200):rnd(40,110);T.end=t+T.life;T.ev=t+rnd(3,7);
+}
+function twKick(T,dir,s){
+  if(!T.alive||T.dying)return;
+  T.lv+=dir*s*rnd(.25,.5);T.cv-=dir*s*rnd(.2,.5);T.Hv+=s*.2;
+  if(T===TW[0])TEN.forEach((Q)=>{if(Q.state===1){Q.state=2;Q.lt=0;Q.k=rnd(10,14);}Q.until=Math.max(Q.until,st.t+rnd(1,3.5));});
+}
+// 噴出は大きなフレアと一緒に起きる。音が鳴っていれば、吸い込み音のあいだがゆっくり浮き上がる段階になる
+function erupt(T,t,now){
+  T.dying=1;bigX=T.x0;
+  if(bigAt===Infinity){
+    bigAt=audioLive()?now+audio.sting(audio.ctx.currentTime+.05):now+rnd(3,5);
+    nextBig=Math.max(nextBig,t+60);
+  }
+  T.eruptT=t+(bigAt-now)*SPEED*SLOW;
+  TW.forEach((o)=>{if(o!==T&&o.alive&&!o.dying)o.dying=2;});
+}
+function twStep(T,i,dt,t,now){
+  const o=i*4;
+  if(!T.alive){if(t>=T.next)twSpawn(T,i,t);if(!T.alive){tcArr[o]=0;return;}}
+  if(!T.dying&&t>=T.end){if(i===0&&Math.random()<.3)erupt(T,t,now);else T.dying=2;}
+  if(!T.dying&&t>=T.ev){
+    T.ev=t+rnd(2.5,8);
+    const k=Math.random();
+    if(k<.22){T.hk=rnd(1.15,1.45);T.Hv+=.12;}                       // 突き上げ
+    else if(k<.38)T.hk=rnd(.65,.85);                                // 沈み込み
+    else if(k<.6){T.lt=rnd(-.3,.3);T.lv+=rnd(-.2,.2);}              // 倒れ込み
+    else if(k<.78)T.om0=rnd(.45,1.8)*(Math.random()<.35?-1:1)*Math.sign(T.om0); // 回転の急変・逆転
+    else if(k<.9){T.ct=rnd(-.5,.5);T.wt=rnd(.04,.1);}              // のたうち
+    else{T.hk=1;T.ct=0;T.wt=rnd(.02,.05);}
+  }
+  if(T.dying===1){
+    // ゆっくり浮き上がり（毎秒10〜30km相当）、フレアと同時に指数的に加速して飛び去る（毎秒200〜450km相当）
+    if(t<T.eruptT){T.Hv=Math.min(T.Hv+.01*dt,.03);T.H+=T.Hv*dt;}
+    else{T.er=Math.min(1,T.er+dt/3);T.H+=T.H*dt/2.5;if(T.H>1.25)T.s-=dt/1.6;}
+  }else{
+    // ふだんは一生のあいだに少しずつ高くなる（毎秒1〜2km相当）
+    const Ht=T.dying===2?0:T.Hb*(.65+.55*Math.min(1,(t-T.born)/T.life))*T.hk;
+    T.Hv+=(-.7*(T.H-Ht)-.45*T.Hv)*dt;T.H+=T.Hv*dt;
+    T.s+=((T.dying?0:1)-T.s)*dt/5;
+  }
+  if(T.dying&&T.s<.01){T.alive=false;T.s=0;T.dying=0;T.next=t+rnd(6,16);tcArr[o]=0;return;}
+  T.lv+=(-.5*(T.lean-T.lt)-.3*T.lv)*dt+(Math.random()-.5)*.5*Math.sqrt(dt);T.lean+=T.lv*dt;
+  T.cv+=(-1.6*(T.cur-T.ct)-.5*T.cv)*dt+(Math.random()-.5)*.8*Math.sqrt(dt);T.cur+=T.cv*dt;
+  T.wob+=(T.wt-T.wob)*dt/2.5;T.wph=(T.wph+dt*(1.2+Math.abs(T.rv)*.5))%62.83185;
+  // 回転：平均の回り＋40〜50分周期の揺れ。噴出中はねじれがほどけるように速く回る
+  const rt=(T.om0+T.oA*Math.sin(6.2832*(t-T.born)/T.oP+T.oPh))*(1+1.5*T.er);
+  T.rv+=(rt-T.rv)*dt/1.8;T.rot=(T.rot+T.rv*dt)%ROTWRAP;if(T.rot<0)T.rot+=ROTWRAP;
+  taArr[o]=T.x0;taArr[o+1]=Math.max(T.H,.02);taArr[o+2]=T.w0;taArr[o+3]=T.rot;
+  tbArr[o]=T.lean;tbArr[o+1]=T.cur;tbArr[o+2]=T.wob;tbArr[o+3]=T.wph;
+  tcArr[o]=Math.max(T.s,0);tcArr[o+1]=T.pitch;tcArr[o+2]=T.er;
+}
+
+/* 触手（山から伸びる筋）。物質が曲がった磁力線に沿って噴き上がり（毎秒60〜150km相当）、
+   磁気張力で弾かれるように引き戻されるか、重力（太陽の重力の4〜8割の加速）でゆっくり流れ落ちる */
+const TEN=[0,1,2,3,4].map((i)=>({len:0,lv:0,lt:0,k:1,ang:0,at:0,cur:0,cv:0,ct:0,mat:0,wig:rnd(0,6),w:.016,ra:.5,
+  state:0,drain:0,acc:.04,until:rnd(4,9)+i*1.5}));
+const qaArr=new Float32Array(20),qbArr=new Float32Array(20),qcArr=new Float32Array(20);
+const MATW=16/7;
+function retract(Q,snap){
+  Q.lt=0;
+  if(snap){Q.state=2;Q.k=rnd(6,12);}else{Q.state=3;Q.drain=0;Q.acc=rnd(.03,.06);}
+  if(Q.len>.18&&audioLive()&&nowR-lastReel>4){lastReel=nowR;audio.reel(audio.ctx.currentTime+.02,snap?.7:1.8,snap?.8:.5);}
+}
+function tenStep(Q,i,T,dt,t){
+  const live=T.alive&&!T.dying&&T.s>.6;
+  if(live&&t>=Q.until){
+    if(Q.state===0){
+      Q.state=1;Q.ra=rnd(.2,.85);const side=Math.random()<.5?-1:1;
+      Q.ang=side*rnd(.2,1.4);Q.at=Q.ang+rnd(-.5,.5);Q.lt=rnd(.1,.36);Q.ct=rnd(-2.5,2.5);Q.cur=Q.ct*.3;Q.cv=0;
+      Q.w=rnd(.012,.026);Q.k=rnd(.5,1.6);Q.until=t+rnd(3,7);
+    }else if(Q.state===1){
+      if(Math.random()<.4){Q.at=Q.ang+rnd(-.6,.6);Q.ct=rnd(-3,3);Q.lt=Math.min(.42,Q.lt*rnd(.8,1.3));Q.until=t+rnd(2,4);}
+      else retract(Q,Math.random()<.55);
+    }
+  }
+  if(!live&&Q.state===1)retract(Q,T.dying!==1);
+  if(Q.state===3){
+    Q.lv=Math.max(Q.lv-Q.acc*dt,-.35);Q.len+=Q.lv*dt;Q.drain=Math.min(1,Q.drain+dt/1.2);
+    if(Q.len<=0){Q.len=0;Q.lv=0;Q.state=0;Q.until=t+rnd(1,5);}
+  }else{
+    Q.lv+=(-Q.k*(Q.len-Q.lt)-1.7*Math.sqrt(Q.k)*Q.lv)*dt;Q.len=Math.max(0,Q.len+Q.lv*dt);
+    if(Q.state===2&&Q.len<.004){Q.len=0;Q.lv=0;Q.state=0;Q.until=t+rnd(1,5);}
+  }
+  if(!T.alive){Q.len=0;Q.lv=0;Q.state=0;}
+  Q.mat=((Q.mat+Q.lv*dt)%MATW+MATW)%MATW;Q.wig=(Q.wig+dt*3)%62.83185;
+  Q.ang+=(Q.at-Q.ang)*dt/2.2;
+  Q.cv+=(-3*(Q.cur-Q.ct)-.9*Q.cv)*dt+(Math.random()-.5)*2.5*Math.sqrt(dt);Q.cur+=Q.cv*dt;
+  const H=Math.max(T.H,.02),hh=Q.ra*H,o=i*4;
+  qaArr[o]=T.x0+T.lean*hh+T.cur*hh*Q.ra+T.wob*hh*Math.sin(7*Q.ra-T.wph);qaArr[o+1]=hh;
+  qaArr[o+2]=Math.sin(Q.ang);qaArr[o+3]=Math.cos(Q.ang);
+  qbArr[o]=Q.len;qbArr[o+1]=Q.cur;qbArr[o+2]=Q.mat;qbArr[o+3]=Q.w;
+  qcArr[o]=Q.wig;qcArr[o+1]=Q.state===3?Q.drain:0;
+}
+
+/* 縁から伸びる細い筋（ジェット／サージ。横田さんの言う「触手」）。物質が斜めに噴き上がり、
+   引っ込まずに放物線を描いて縁の別の所へ落ちる（プロミネンスの物質が落ちるように）。
+   速さは前と同じ実時間の時計で、上りに約0.8〜2秒、同じだけかけて落ちる（見た目の速さを保つため、
+   重さは太陽の重力ではなく、この時間から決めている）。噴き出しは頂点を越えるまで続き、そのあと根元が離れて
+   長い体のまま弧の上を進み、落ちた先へ流れ込む。どの物質も同じ弧をたどるので、筋は「弧の一部」として描ける。
+   整った噴水にならないよう、描くときに波・曲がり・揺らぎ・太さのむらでくねらせる。落ちた所はぼうっと明るくなる */
+const jets=[0,1].map((i)=>({on:false,next:1+i*1.5,x0:0,vx:0,vy:0,g:1,D:.5,tl:2,jt:0,w:.006,landed:false,amp:.02,ph:0,lm:.03,lf:1,lp:0,ks:40,Sv:0}));
+const jaArr=new Float32Array(8),jbArr=new Float32Array(8),jcArr=new Float32Array(8),jdArr=new Float32Array(8);
+// 放物線の弧の長さ（縦の速さが z のところまで）。シェーダーと同じ式
+const arcS=(z,c)=>.5*(z*Math.hypot(c,z)+c*c*Math.asinh(z/c));
+// 落ちた物質が当たった所（4つまで。x, 経過秒, 強さ）
+const IMP=[0,1,2,3].map(()=>({x:0,age:99,s:0}));let impI=0;
+const imArr=new Float32Array(16);
+function impact(x,s){const I=IMP[impI];impI=(impI+1)%4;I.x=x;I.age=0;I.s=s;}
+function impStep(dt){
+  IMP.forEach((I,k)=>{I.age+=dt;const o=k*4;imArr[o]=I.x;imArr[o+2]=I.age<4?I.s*Math.exp(-I.age/.9)*Math.min(1,I.age/.08):0;});
+}
+function jetStep(dt,t){
+  jets.forEach((j,i)=>{
+    const o=i*4;
+    if(!j.on&&t>=j.next){
+      j.on=true;j.jt=0;j.landed=false;
+      // 噴き出す所：縁に沿って見えている範囲の中（横長の画面では狭く、縦長では広い）
+      const un=Math.min(cv.height*1.333,cv.width*.768),half=cv.height*.5/un/cam.z;
+      const span=Math.min(.62,.85*half),edge=Math.min(.95*half,1.2);
+      j.x0=cam.x+rnd(-span,span);
+      const H=rnd(.16,.5),tr=rnd(.8,1.6)*(.85+.5*H);   // 頂点の高さと、そこまで上る時間（高いものほど少しゆっくり）
+      // 噴き出す向き：真上は避けて少し傾ける（弧が見えるように）。落ちる所は噴き出した所から 4×高さ×tan(傾き) 先。
+      // 落ちる所まで画面に入るよう、入らない向きなら反対へ向け、それでも入らなければ傾きを小さくする
+      let ta=rnd(.22,.55),dir=Math.random()<.5?1:-1;
+      const rP=cam.x+edge-j.x0,rM=j.x0-(cam.x-edge);
+      const R=4*H*ta;
+      if(R>(dir>0?rP:rM))dir=R<=(dir>0?rM:rP)?-dir:(rP>rM?1:-1);
+      const room=dir>0?rP:rM;
+      if(4*H*ta>room)ta=Math.max(.22,room/(4*H));
+      j.g=2*H/(tr*tr);j.vy=2*H/tr;j.vx=dir*j.vy*ta;j.tl=2*tr;j.w=rnd(.008,.016);
+      // 噴き出しは頂点を越えるまで続く（長い体のまま弧を越え、根元が離れてから全体が落ちていく）
+      j.D=rnd(1,1.6)*tr;
+      // うねり：振れ幅、波数（波長0.29〜0.45）、位相、体全体の曲がり（向き・速さ・位相）
+      j.amp=rnd(.011,.018);j.ks=rnd(14,22);j.ph=rnd(0,6.283);
+      j.lm=(Math.random()<.5?-1:1)*rnd(.02,.05);j.lf=rnd(.9,1.8);j.lp=rnd(0,6.283);
+      j.Sv=arcS(j.vy,Math.abs(j.vx))/j.g;
+    }
+    if(!j.on){jbArr[o+2]=0;return;}
+    j.jt+=dt;
+    const aMax=Math.min(j.jt,j.tl),aMin=Math.max(0,j.jt-j.D);
+    if(!j.landed&&j.jt>=j.tl){j.landed=true;impact(j.x0+j.vx*j.tl,.3+1.4*j.vy*j.vy/(2*j.g));}
+    if(aMin>=j.tl){j.on=false;j.next=t+rnd(1,3.5);jbArr[o+2]=0;return;}
+    const fin=Math.min(1,j.jt/.08)*(1-.35*Math.min(1,j.jt/j.tl));
+    jaArr[o]=j.x0;jaArr[o+1]=j.vx;jaArr[o+2]=j.vy;jaArr[o+3]=j.g;
+    jbArr[o]=aMin;jbArr[o+1]=aMax;jbArr[o+2]=1.5*fin;jbArr[o+3]=j.w;
+    jcArr[o]=j.jt;jcArr[o+1]=j.amp*(1+.7*Math.min(1,j.jt/j.tl));jcArr[o+2]=j.ph;
+    jcArr[o+3]=j.lm*(Math.sin(j.lf*j.jt+j.lp)+.5*Math.sin(2.3*j.lf*j.jt+1.3*j.lp));
+    jdArr[o]=j.Sv;jdArr[o+1]=Math.abs(j.vx);jdArr[o+2]=j.vy*j.vy/(2*j.g);jdArr[o+3]=j.ks;
+  });
+}
+
+function fireFlare(s,now,big){
+  Object.assign(prevFlare,flare);
+  flare.x=big&&bigX!==null?bigX:rnd(-.2,.18);flare.s=reduce?s*.5:s;flare.age=0;
+  if(big){bigX=null;lastBig.x=flare.x;lastBig.s=flare.s;lastBig.age=0;}
+  TW.forEach((T)=>twKick(T,T.x0>flare.x?1:-1,s));
+  if(audioLive()&&!big)audio.boom(audio.ctx.currentTime+.03,.18+.5*s);
+}
+/* カメラ：観測映像を見ている人が、少しずつ視野を動かしている感じ。
+   数十秒〜2分ほどの周期でゆっくり漂い、竜巻や大きなフレアの方へ少しだけ寄っていく */
+const cam={x:0,y:0,z:1.05,vx:0,vy:0,vz:0};
+const VIEW_ROT=Math.PI/2;   // 太陽の右の縁を見る向き。縁から外向きが画面の右になる
+function camStep(dt,t){
+  const M=TW[0];
+  let ix=0,iy=0,zb=1;
+  if(M.alive&&M.s>.2){const w=Math.min(1,Math.max(M.s,0));ix=.4*M.x0*w;iy=.12*Math.min(M.H,.9)*w;}
+  if(lastBig.age<14){const k=Math.exp(-lastBig.age/7);ix=ix*(1-k)+.6*lastBig.x*k;zb=1+.1*k;}
+  const tx=ix+.07*Math.sin(t*.066+1)+.03*Math.sin(t*.151+4);
+  const ty=iy+.03*Math.sin(t*.089+2)+.012*Math.sin(t*.21);
+  const tz=(1.05+.07*Math.sin(t*.053+.5))*zb;
+  const w=.45,c=2*w*.9;
+  cam.vx+=(-w*w*(cam.x-tx)-c*cam.vx)*dt;cam.x+=cam.vx*dt;
+  cam.vy+=(-w*w*(cam.y-ty)-c*cam.vy)*dt;cam.y+=cam.vy*dt;
+  cam.vz+=(-w*w*(cam.z-tz)-c*cam.vz)*dt;cam.z+=cam.vz*dt;
+  gl.uniform4f(U.uCam,cam.x,cam.y,VIEW_ROT+.022*Math.sin(t*.043+1.3)+.01*Math.sin(t*.117),cam.z);
+}
+const arcOf=(F)=>F.s*sstep(1.2,4.5,F.age)*Math.exp(-Math.max(0,F.age-4.5)/7);
+function step(dt,dtT,now){
+  const t=st.t;
+  DIP.forEach((d,i)=>{
+    dArr[i*4]=d.ax+.02*Math.sin(t*d.f1+i*2);
+    dArr[i*4+1]=d.ay;
+    const ph=d.phi+.09*Math.sin(t*d.f2+i);
+    dArr[i*4+2]=Math.cos(ph);dArr[i*4+3]=Math.sin(ph);
+    shArr[i]=d.sh+.12*Math.sin(t*d.f1*.5+i*3);
+  });
+  gl.uniform3fv(U.uSh,shArr);
+  // フレア：輝点の閃光と衝撃 → 低いループが光る → 171Åのポストフレアループは冷えてから
+  // 数秒（実時間で十数分）遅れて現れ、ゆっくり高くなる → 大きなフレアのあとは、そのループに雨が降る
+  flare.age+=dt;prevFlare.age+=dt;lastBig.age+=dt;
+  bArr[0]=flare.age;bArr[1]=flare.s;bArr[2]=flare.x;bArr[4]=prevFlare.age;bArr[5]=prevFlare.s;bArr[6]=prevFlare.x;
+  gl.uniform4fv(U.uB,bArr);
+  if(now>=bigAt){bigAt=Infinity;fireFlare(1.3,now,true);nextFlare=t+rnd(6,10);}
+  else if(t>=nextFlare&&bigAt===Infinity){fireFlare(rnd(.3,.75),now,false);nextFlare=t+rnd(4,11);}
+  if(t>=nextBig&&bigAt===Infinity){
+    nextBig=t+rnd(70,120);bigX=null;
+    bigAt=audioLive()?now+audio.sting(audio.ctx.currentTime+.05):now+1;
+    nextFlare=Math.max(nextFlare,t+3);
+  }
+  const a=flare.age,s=flare.s;
+  const flash=s*(a<.15?a/.15:Math.exp(-(a-.15)/1.1));
+  gl.uniform4f(U.uFl,flare.x,flash,.5*s*Math.min(1,a/.4)*Math.exp(-a/3.5),.07+.03*a);
+  const aS=arcOf(flare),aB=arcOf(lastBig),AB=aB>aS?lastBig:flare;
+  const rainB=lastBig.s*sstep(7,11,lastBig.age)*Math.exp(-Math.max(0,lastBig.age-11)/9);
+  gl.uniform4f(U.uAr,Math.max(aS,aB)*.8,.035+.04*AB.s+.008*Math.min(AB.age,25),rainB,AB.x);
+  // 撮像素子の飽和と自動露出：大きなフレアで飽和している間は、1コマおきに露出を短くしたコマが混ざる
+  const sat=Math.min(1,Math.max(0,(lastBig.s*Math.exp(-lastBig.age/3)-.35)/.6))*Math.min(1,lastBig.age/.12);
+  const longF=(rframe&1)===0;
+  gl.uniform4f(U.uK,lastBig.x,-.035,reduce?sat*.5:(longF?sat:0),0);
+  gl.uniform1f(U.uNz,(!reduce&&sat>0&&!longF)?1.7:1);
+  // 眩しさ：フレアの閃光・撮像素子の飽和・噴出から。立ち上がりは一瞬、引きは1秒あまり。
+  // 穏やかな時間には0になり、光のあふれの計算そのものを止める（軽さのため）。
+  // 自動露出の1コマおきの切り替えとは連動させない（広い面積が速く明滅しないように）
+  const M0=TW[0];
+  const gT=Math.min(2.2,1.3*flash*flash+1.2*sat+1.2*M0.er*(M0.alive?Math.max(M0.s,0):0));
+  glare+=(gT-glare)*Math.min(1,dt/(gT>glare?.06:1.1));
+  gl.uniform1f(U.uGl,glare*(reduce?.5:1));
+  jetStep(dtT,st.tt);impStep(dtT);   // 縁の細い筋は実時間で
+  TW.forEach((T,i)=>twStep(T,i,dt,t,now));
+  TEN.forEach((Q,i)=>tenStep(Q,i,TW[0],dt,t));
+  camStep(dt,t);
+  const M=TW[0];
+  gl.uniform4f(U.uCv,M.x0+M.lean*M.H*.8,M.H*.85,M.alive?Math.max(M.s,0)*(.3+.3*M.er):0,0);
+  gl.uniform4fv(U.uQa,qaArr);gl.uniform4fv(U.uQb,qbArr);gl.uniform4fv(U.uQc,qcArr);
+  gl.uniform4fv(U.uTa,taArr);gl.uniform4fv(U.uTb,tbArr);gl.uniform4fv(U.uTc,tcArr);
+  gl.uniform4fv(U.uD,dArr);gl.uniform4fv(U.uJa,jaArr);gl.uniform4fv(U.uJb,jbArr);gl.uniform4fv(U.uJc,jcArr);gl.uniform4fv(U.uJd,jdArr);gl.uniform4fv(U.uIm,imArr);
+}
+
+let scale=1,frames=0,acc=0,holdUntil=0,fade=0,fadeDir=1,last=0,lastK=-1;
+// 映像の乱れ：ときどき画質が落ちる（1〜3秒）。まれにコマが止まってから飛ぶ
+let lastScene=-1,glitchAt=rnd(40,100),glitchDur=rnd(1.2,3),nextFreeze=rnd(60,150),freezeUntil=0;
+function resize(){
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const w=cv.clientWidth*dpr,h=cv.clientHeight*dpr;
+  const cap=Math.sqrt(Math.min(1,(lite?240000:450000)/(w*h)));   // 描く画素数の上限。軽量モードは約半分
+  const W=Math.max(2,Math.round(w*cap*scale)),H=Math.max(2,Math.round(h*cap*scale));
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;gl.viewport(0,0,W,H);if(PP)PP.size(W,H);return true;}
+  return false;
+}
+// 時刻はAIA 171Åのコマの時刻（12秒おき。秒の端数 .349 は元の映像の表示に合わせた）
+const pad=(n,l)=>String(n).padStart(l,'0');
+const stamp=(ms)=>{const d=new Date(ms);
+  return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1,2)+'-'+pad(d.getUTCDate(),2)+'T'+pad(d.getUTCHours(),2)+':'+pad(d.getUTCMinutes(),2)+':'+pad(d.getUTCSeconds(),2)+'.'+pad(d.getUTCMilliseconds(),3);};
+function reseed(){
+  st.seed=Math.random();st.t=0;nextFlare=3;nextBig=rnd(50,80);
+  TW.forEach((T,i)=>{T.alive=false;T.dying=0;T.s=0;T.H=0;T.Hv=0;T.next=i?16:1;});bigX=null;lastBig.s=0;lastBig.age=99;
+  TEN.forEach((Q,i)=>{Q.len=0;Q.lv=0;Q.lt=0;Q.state=0;Q.until=st.t+rnd(4,9)+i*1.5;});IMP.forEach((I)=>{I.age=99;});
+  jets.forEach((j,i)=>{j.on=false;j.next=st.tt+1+i*1.5;});
+  glitchAt=st.tt+rnd(40,100);nextFreeze=st.tt+rnd(60,150);
+}
+
+function frame(nowMs){
+  requestAnimationFrame(frame);
+  const dtR=last?Math.min((nowMs-last)/1000,.1):0;last=nowMs;
+  if(document.hidden)return;
+  const now=nowMs/1000;
+  acc+=dtR;frames++;
+  if(frames>=45){const avg=acc/frames;frames=0;acc=0;
+    if(avg>.026&&scale>.32){scale*=.84;holdUntil=nowMs+12000;}
+    else if(avg<.0172&&scale<1&&nowMs>holdUntil){scale=Math.min(1,scale*1.07);}
+  }
+  const resized=resize();
+  const dt=dtR*SPEED,dw=dt*SLOW;
+  st.t+=dw;st.tt+=dt;st.obs+=dw*CADENCE*1000;
+  nowR=now;aiaK=Math.floor((st.obs-9349)/12000);rframe=Math.floor(nowMs/50);
+  if(st.t>CYCLE&&fadeDir>0)fadeDir=-1;
+  fade=Math.max(0,Math.min(1,fade+fadeDir*dtR/3));
+  if(fadeDir<0&&fade<=0){reseed();fadeDir=1;}
+  gl.useProgram(prog);
+  step(dw,dt,now);
+  let g=0;
+  if(st.tt>=glitchAt){const u=(st.tt-glitchAt)/glitchDur;if(u>=1){glitchAt=st.tt+rnd(50,130);glitchDur=rnd(1.2,3);}else g=Math.sin(Math.PI*u);}
+  if(!reduce&&st.tt>=nextFreeze){nextFreeze=st.tt+rnd(60,150);freezeUntil=nowMs+rnd(250,700);}
+  // シーンを描くのは毎秒20コマ（触手の速さに合わせて実時間で数える）。間は前の絵がそのまま映っている
+  if((rframe!==lastScene&&nowMs>=freezeUntil)||resized){
+    lastScene=rframe;
+    gl.uniform2f(U.uRes,cv.width,cv.height);gl.uniform1f(U.uT,st.t+40);
+    gl.uniform2f(U.uSeed,st.seed,st.seed*7.13%1);gl.uniform2i(U.uSi,Math.floor(st.seed*251),Math.floor(st.seed*7919)%256);
+    gl.uniform1i(U.uFr,rframe%60000);gl.uniform1f(U.uLite,lite?1:0);gl.uniform1f(U.uFade,fade*fade*(3-2*fade));
+    if(PP&&PP.ready(cv.width,cv.height)){
+      PP.begin();gl.drawArrays(gl.TRIANGLES,0,3);
+      PP.finish(glare*(reduce?.45:.9),.1+.8*g*(reduce?.5:1),reduce?0:.7*g*g,reduce?.15:.3,.9,-.6);
+    }else{
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.drawArrays(gl.TRIANGLES,0,3);
+    }
+    if(aiaK!==lastK){lastK=aiaK;if(st.clock)clockEl.textContent=stamp(aiaK*12000+9349);}
+  }
+  if(audioLive()){
+    if(now-lastShepAt>.25){lastShepAt=now;audio.shepard();}
+    if(now>=nextTollAt)nextTollAt=now+audio.toll(audio.ctx.currentTime+.05)+rnd(20,50);
+  }
+}
+
+/* ---------- 操作 ---------- */
+let idleTimer=0;
+function wake(){bar.classList.remove('idle');clearTimeout(idleTimer);idleTimer=setTimeout(()=>{bar.classList.add('idle');},4500);}
+let lock=null;
+function keepAwake(){if(lock||!navigator.wakeLock)return;
+  try{navigator.wakeLock.request('screen').then((l)=>{lock=l;l.addEventListener('release',()=>{lock=null;});}).catch(()=>{});}catch(e){}}
+cv.addEventListener('pointerdown',()=>{if(bar.classList.contains('idle'))wake();else bar.classList.add('idle');});
+function firstActivation(e){
+  if(e.target&&e.target.closest&&e.target.closest('#bar'))return;
+  if(wantSound&&!everStarted&&AC_OK&&!(audio&&audio.on))startSound();
+  keepAwake();
+}
+window.addEventListener('pointerup',firstActivation,true);
+window.addEventListener('keydown',(e)=>{wake();firstActivation(e);},true);
+bar.addEventListener('pointerdown',wake);bar.addEventListener('focusin',wake);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(audio&&audio.on)audio.ctx.suspend().catch(()=>{});}
+  else{last=0;if(audio&&audio.on)audio.ctx.resume().catch(()=>{});keepAwake();}
+});
+
+const bLite=document.getElementById('bLite'),bFull=document.getElementById('bFull');
+const fsIn=document.getElementById('fsIn'),fsOut=document.getElementById('fsOut');
+const showClock=()=>{clockEl.hidden=false;lastK=-1;};
+// SVGの要素には hidden プロパティが無いので、属性で切り替える
+const syncLite=()=>{bLite.setAttribute('aria-pressed',String(lite));bLite.setAttribute('aria-label',lite?'通常モードに戻す':'軽量モードにする');};
+bLite.addEventListener('click',()=>{
+  lite=!lite;
+  try{localStorage.setItem('yamanai-wa-lite',lite?'1':'0');}catch(e){}
+  syncLite();
+  scale=1;frames=0;acc=0;holdUntil=0;   // 解像度の自動調整をやり直す
+  resize();if(PP)PP.size(cv.width,cv.height);lastScene=-1;
+  // 音の構成も切り替える（鳴っていれば作り直して鳴らし直す）
+  if(audio){const was=audio.on,old=audio;audio=null;try{old.ctx.close();}catch(e){}if(was)startSound();}
+});
+const root=document.documentElement;
+if(!document.fullscreenEnabled||!root.requestFullscreen)bFull.hidden=true;
+const syncFs=()=>{const on=!!document.fullscreenElement;fsIn.toggleAttribute('hidden',on);fsOut.toggleAttribute('hidden',!on);
+  bFull.setAttribute('aria-pressed',String(on));bFull.setAttribute('aria-label',on?'全画面を終了':'全画面にする');};
+document.addEventListener('fullscreenchange',syncFs);
+bFull.addEventListener('click',()=>{
+  if(document.fullscreenElement){document.exitFullscreen();}
+  else{const r=root.requestFullscreen();if(r&&r.catch)r.catch(()=>{});}
+  if(wantSound&&!everStarted)startSound();
+});
+
+function start(data){
+  if(data&&typeof data.t==='number'){st.t=data.t;st.seed=data.seed;st.obs=data.obs;fade=1;nextFlare=st.t+3;nextBig=st.t+rnd(50,80);TW.forEach((T,i)=>{T.next=st.t+(i?16:1);});TEN.forEach((Q,i)=>{Q.until=st.t+rnd(4,9)+i*1.5;});jets.forEach((j,i)=>{j.on=false;j.next=st.tt+1+i;});}
+  showClock();syncLite();syncFs();wake();requestAnimationFrame(frame);
+}
+if(hot&&hot.snapshot)hot.snapshot(()=>({t:st.t,seed:st.seed,obs:st.obs}));
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
+})();
+</script>
+</body>
+</html>
