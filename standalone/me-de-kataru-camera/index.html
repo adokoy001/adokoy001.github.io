@@ -25,11 +25,16 @@ body{background:#000;color:#cfc6bd;overflow:hidden;font:15px/1.6 -apple-system,"
 #camB{appearance:none;min-height:40px;padding:0 16px;border-radius:20px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.45);color:#d8cfc6;font:inherit;font-size:13px;cursor:pointer}
 #camB:focus-visible{outline:2px solid #d8cfc6;outline-offset:2px}
 #camN{margin:6px 2px 0;font-size:11px;line-height:1.4;color:rgba(216,207,198,.7);max-width:16em}
+#fsB{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:3;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:22px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.35);color:#d8cfc6;opacity:.5;cursor:pointer;transition:opacity .6s}
+#fsB svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#fsB .fsOff{display:none}
+#fsB:focus-visible{outline:2px solid #d8cfc6;outline-offset:2px}
+body.fs #camUI{opacity:0;pointer-events:none}body.fs #fsB{opacity:.16}body.fs #fsB .fsOn{display:none}body.fs #fsB .fsOff{display:inline}
 #err{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));top:42%;margin:0;text-align:center;font-size:14px}
 </style>
 <canvas id="c" aria-label="眼の接写。角膜に、こちら側が映っている"></canvas>
 <div id="camUI"><button id="camB" type="button">こちらを映す</button><p id="camN">映像はこの端末の中だけで使い、どこにも送りません</p></div>
 <input id="camF" type="file" accept="image/*" capture="user" hidden>
+<button id="fsB" type="button" aria-label="全画面" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="fsOn" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsOff" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
 <p id="err" hidden></p>
 <script>
 {
@@ -836,19 +841,68 @@ function start(){
   // the camera feed (or a photo), shrunk to a small texture on unit 7
   const CAMV = {on:false, w:0, sk:0, ax:1, ay:0.75, k:14, vid:null, last:-1, stream:null, mode:'live',
     tex:gl.createTexture(), cv:document.createElement('canvas'), mc:document.createElement('canvas'), nUp:0,
-    mean:[0.1, 0.1, 0.11], meanT:[0.1, 0.1, 0.11], lumF:0.1, lumS:0.1, tint:[1, 1, 1], pl:0.18};
+    mean:[0.1, 0.1, 0.11], meanT:[0.1, 0.1, 0.11], lumF:0.1, lumS:0.1, tint:[1, 1, 1], pl:0.18,
+    // what she is watching on this side: a strong light, or something that moved. Angles are in the frame of the screen
+    Y:null, prev:null, mHits:0, tx:0, ty:0, tT:-9, lightT:0, sqUntil:0, calmUntil:0, fovX:62, fovY:48,
+    // the phone's own turning (deg/s, about the screen's horizontal and vertical axes)
+    rx:0, ry:0, still:true};
   CAMV.ctx = CAMV.cv.getContext('2d');
-  CAMV.mc.width = CAMV.mc.height = 8; CAMV.mx = CAMV.mc.getContext('2d', {willReadFrequently:true});
+  CAMV.mc.width = 32; CAMV.mc.height = 24; CAMV.mx = CAMV.mc.getContext('2d', {willReadFrequently:true});
   function camMean(){
     try {
-      CAMV.mx.drawImage(CAMV.cv, 0, 0, 8, 8);
-      const px = CAMV.mx.getImageData(0, 0, 8, 8).data, a = [0, 0, 0];
-      // the middle of the frame (the face) counts more than the corners
-      let ws = 0;
-      for (let i = 0; i < 64; i++) { const x = (i & 7) - 3.5, y = (i >> 3) - 3.5, wt = Math.exp(-(x*x + y*y)/18); ws += wt;
-        for (let c = 0; c < 3; c++) { const v = px[i*4 + c]/255; a[c] += v*v*wt; } }
-      CAMV.meanT = a.map(v => v/ws);
+      const cw = CAMV.cv.width, ch = CAMV.cv.height, aw = 32, ah = Math.max(8, Math.round(32*ch/cw)), n = aw*ah;
+      if (CAMV.mc.height !== ah) { CAMV.mc.width = aw; CAMV.mc.height = ah; CAMV.prev = null; }
+      CAMV.mx.drawImage(CAMV.cv, 0, 0, aw, ah);
+      const px = CAMV.mx.getImageData(0, 0, aw, ah).data;
+      if (!CAMV.Y || CAMV.Y.length !== n) CAMV.Y = new Float32Array(n);
+      const Y = CAMV.Y;
+      let ws = 0, a0 = 0, a1 = 0, a2 = 0, ym = 0, ymax = 0;
+      for (let i = 0; i < n; i++) {
+        const r = px[i*4]/255, g = px[i*4 + 1]/255, bl = px[i*4 + 2]/255, y = 0.3*r + 0.59*g + 0.11*bl;
+        Y[i] = y; ym += y; if (y > ymax) ymax = y;
+        // the middle of the frame (the face) counts more than the corners
+        const x = ((i % aw) + 0.5)/aw - 0.5, yy = (((i/aw) | 0) + 0.5)/ah - 0.5, wt = Math.exp(-(x*x + yy*yy)/0.18);
+        ws += wt; a0 += r*r*wt; a1 += g*g*wt; a2 += bl*bl*wt;
+      }
+      ym /= n; CAMV.meanT = [a0/ws, a1/ws, a2/ws];
+      // the strongest light: a patch much brighter than everything else
+      let L = null;
+      if (ymax > 0.88 && ymax > 1.7*ym + 0.1) {
+        const th = Math.max(0.84, ymax - 0.08); let sx = 0, sy = 0, c = 0;
+        for (let i = 0; i < n; i++) if (Y[i] >= th) { sx += i % aw; sy += (i/aw) | 0; c++; }
+        L = {u:(sx/c + 0.5)/aw, v:(sy/c + 0.5)/ah, a:c/n};
+      }
+      // what moved since the last look. Not while the phone itself is turning: then everything moves
+      let M = null, glob = false;
+      const P = CAMV.prev;
+      if (P && P.length === n && CAMV.still) {
+        let sd = 0; for (let i = 0; i < n; i++) sd += Math.abs(Y[i] - P[i]);
+        const thr = Math.max(0.07, 2.5*sd/n);
+        let sx = 0, sy = 0, sw = 0, c = 0;
+        for (let i = 0; i < n; i++) { const d = Math.abs(Y[i] - P[i]) - thr; if (d > 0) { sx += (i % aw)*d; sy += ((i/aw) | 0)*d; sw += d; c++; } }
+        if (c > 0.45*n) glob = true; else if (c >= 3) M = {u:(sx/sw + 0.5)/aw, v:(sy/sw + 0.5)/ah, a:c/n};
+      }
+      if (!P || P.length !== n) CAMV.prev = new Float32Array(n);
+      CAMV.prev.set(Y);
+      if (CAMV.mode === 'live') camDecide(L, M, glob);
     } catch (e) {}
+  }
+  function camDecide(L, M, glob){
+    const now = nowT;
+    // the whole picture jumped (a light switched on or off): she starts
+    if (glob && now > CAMV.calmUntil && !ACT.type && S.closeK < 0.05) { startAct('surprise', {x:0, y:2, hold:1.8}); CAMV.calmUntil = now + 12; }
+    CAMV.mHits = M ? CAMV.mHits + 1 : 0;
+    const t = L || (CAMV.mHits >= 2 ? M : null);
+    if (!t) { CAMV.lightT = 0; return; }
+    // the camera's picture is not mirrored: what is on the viewer's right is on its left
+    const gx = -(t.u - 0.5)*CAMV.fovX*1.1, gy = (0.5 - t.v)*CAMV.fovY*1.1 + 5;
+    if (now - CAMV.tT > 1.2) { CAMV.tx = gx; CAMV.ty = gy; } else { CAMV.tx += (gx - CAMV.tx)*0.6; CAMV.ty += (gy - CAMV.ty)*0.6; }
+    CAMV.tT = now;
+    // a big strong light, looked at for a moment, makes her squint and look away
+    if (L) {
+      if (!CAMV.lightT) CAMV.lightT = now;
+      if (L.a > 0.02 && now - CAMV.lightT > 0.9 && now > CAMV.sqUntil && !ACT.type) { startAct('squint', {x:clamp(-gx*0.5, -14, 14), y:-12}); CAMV.sqUntil = now + 10; }
+    } else CAMV.lightT = 0;
   }
   gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, CAMV.tex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
@@ -860,10 +914,13 @@ function start(){
     CAMV.ctx.drawImage(src, 0, 0, cw, ch);
     // the round reflection takes a circle a little wider than the short side of the frame
     CAMV.ax = 1.1*mn/w; CAMV.ay = 1.1*mn/h;
+    // a front camera sees about 75 degrees across the diagonal
+    const td = Math.tan(37.5*DEG), dg = Math.hypot(w, h);
+    CAMV.fovX = 2*Math.atan(td*w/dg)/DEG; CAMV.fovY = 2*Math.atan(td*h/dg)/DEG;
     gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, CAMV.tex);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, CAMV.cv);
-    if (CAMV.nUp++ % 6 === 0) camMean();
+    if (CAMV.nUp++ % 3 === 0) camMean();
   }
   function camTick(dt){
     const v = CAMV.vid;
@@ -877,12 +934,43 @@ function start(){
     CAMV.lumF = l; CAMV.lumS += (l - CAMV.lumS)*(1 - Math.exp(-dt/3));
     CAMV.tint = CAMV.mean.map(v => clamp(1 + 0.25*(v/l - 1), 0.75, 1.3));
     CAMV.pl = 1.8*Math.pow(l, 1.15);
+    if (CAMV.on && nowT - CAMV.tT < 1.2) {
+      CAMV.tx -= CAMV.ry*dt; CAMV.ty += CAMV.rx*dt;
+      if (!S.down && ACT.type !== 'squint' && ACT.type !== 'surprise') {
+        S.ptr = {x:clamp(CAMV.tx, -30, 30), y:clamp(CAMV.ty, -20, 18)}; S.ptrT = nowT - 1.4;
+        // while she watches, her head holds still and she does not turn to stare
+        HD.next = Math.max(HD.next, nowT + 3); HD.ty = HD.yaw; HD.tp = HD.pitch;
+        ST.nextStare = Math.max(ST.nextStare, nowT + 6);
+      }
+    }
   }
+  // the phone's gyro: how fast it is turning, in the screen's own axes, and a hard shake
+  function onMotion(e){
+    const r = e.rotationRate; if (!r) return;
+    const a = r.alpha || 0, be = r.beta || 0, ga = r.gamma || 0;
+    const ang = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+    let rx = be, ry = ga;
+    if (ang === 90) { rx = -ga; ry = be; } else if (ang === 270 || ang === -90) { rx = ga; ry = -be; } else if (ang === 180) { rx = -be; ry = -ga; }
+    CAMV.rx += (rx - CAMV.rx)*0.35; CAMV.ry += (ry - CAMV.ry)*0.35;
+    const sp = Math.hypot(rx, ry, a);
+    CAMV.still = sp < 25;
+    if (!CAMV.still) CAMV.prev = null;
+    const ac = e.acceleration, am = ac ? Math.hypot(ac.x || 0, ac.y || 0, ac.z || 0) : 0;
+    if ((sp > 280 || am > 14) && nowT > CAMV.calmUntil && !ACT.type && S.closeK < 0.05) { startAct('surprise', {x:0, y:2, hold:1.8}); CAMV.calmUntil = nowT + 12; }
+  }
+  let motionOn = false;
+  const listenMotion = () => { if (!motionOn && window.DeviceMotionEvent) { motionOn = true; addEventListener('devicemotion', onMotion); } };
+  // iPhone asks first; elsewhere the sensor is just there
+  if (!(window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function')) listenMotion();
   {
     const ui = $('#camUI'), btn = $('#camB'), fin = $('#camF');
     const usePhoto = () => { CAMV.mode = 'photo'; btn.textContent = '写真で試す'; ui.classList.remove('dim'); };
     btn.addEventListener('click', e => {
       e.stopPropagation();
+      try { startSound(); } catch (_) {}
+      if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function' && !motionOn) {
+        try { DeviceMotionEvent.requestPermission().then(s => { if (s === 'granted') listenMotion(); }, () => {}); } catch (_) {}
+      }
       if (CAMV.mode === 'photo' || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { fin.click(); return; }
       if (CAMV.on) return;
       btn.textContent = '許可を待っています';
@@ -902,6 +990,26 @@ function start(){
     });
     btn.addEventListener('pointerdown', e => e.stopPropagation());
     btn.addEventListener('pointerup', e => e.stopPropagation());
+    // full screen. Where the page cannot have it (an iPhone), the icon only hides the words
+    const fsB = $('#fsB'), root = document.documentElement;
+    let pseudo = false;
+    const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+    const fsSync = () => { const on = !!fsEl() || pseudo; document.body.classList.toggle('fs', on); fsB.setAttribute('aria-pressed', on ? 'true' : 'false'); fsB.setAttribute('aria-label', on ? '全画面を終える' : '全画面'); };
+    fsB.addEventListener('click', e => {
+      e.stopPropagation();
+      try { startSound(); } catch (_) {}
+      if (fsEl()) { const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const p = ex.call(document); if (p && p.catch) p.catch(() => {}); } catch (_) {} return; }
+      if (pseudo) { pseudo = false; fsSync(); return; }
+      const req = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (!req) { pseudo = true; fsSync(); return; }
+      let p = null;
+      try { p = req.call(root); } catch (_) { pseudo = true; fsSync(); return; }
+      if (p && p.then) p.then(fsSync, () => { pseudo = true; fsSync(); });
+      else setTimeout(() => { if (!fsEl()) pseudo = true; fsSync(); }, 400);
+    });
+    fsB.addEventListener('pointerdown', e => e.stopPropagation());
+    fsB.addEventListener('pointerup', e => e.stopPropagation());
+    document.addEventListener('fullscreenchange', fsSync); document.addEventListener('webkitfullscreenchange', fsSync);
     fin.addEventListener('change', () => {
       const f = fin.files && fin.files[0]; if (!f) return;
       const done = (src, w, h) => { camUpload(src, w, h); CAMV.on = true; btn.textContent = '写真を映しています'; ui.classList.add('dim'); };
