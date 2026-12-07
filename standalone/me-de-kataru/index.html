@@ -26,6 +26,9 @@ body{background:#000;color:#cfc6bd;overflow:hidden;font:15px/1.6 -apple-system,"
 <p id="err" hidden></p>
 <script>
 {
+const JP = /[?&]jp=[01]/.test(location.search) ? /[?&]jp=1/.test(location.search) : Math.random() < 0.3;
+// strand colours, dark then light: fair hair, or black
+const HC = JP ? [0.012, 0.01, 0.009, 0.1, 0.088, 0.08] : [0.16, 0.105, 0.065, 0.80, 0.66, 0.44];
 const VS = `#version 300 es
 layout(location=0) in vec2 aPos;
 out vec2 vNdc;
@@ -133,7 +136,7 @@ vec4 skin(vec2 uv){
   vec3 n = normalize(vec3(-(hx - h0)/e - (bx - b)*0.4, -(hy - h0)/e - (by - b)*0.4, 1.0));
   float m = 1.0 + 0.10*(fbm(vec3(p*0.3, 3.0)) - 0.5) + 0.04*(fbm(vec3(p*2.0, 4.0)) - 0.5);
   m *= 1.0 - 0.06*smoothstep(0.93, 0.96, vn(vec3(p*2.2, 8.0)));
-  m *= 1.0 - 0.20*smoothstep(0.74, 0.88, vn(vec3(p*4.2, 21.0)))*(1.0 - smoothstep(-12.0, -5.5, p.y))*(0.6 + 0.4*vn(vec3(p*0.7, 5.0)));
+  m *= 1.0 - ${JP ? '0.06' : '0.20'}*smoothstep(0.74, 0.88, vn(vec3(p*4.2, 21.0)))*(1.0 - smoothstep(-12.0, -5.5, p.y))*(0.6 + 0.4*vn(vec3(p*0.7, 5.0)));
   m *= 1.0 - 0.82*b;
   float red = clamp(0.25 + 0.6*(fbm(vec3(p*0.2, 5.0)) - 0.3) + 0.3*smoothstep(8.0, 16.0, p.x)*(1.0 - smoothstep(4.0, 14.0, abs(p.y))), 0.0, 1.0);
   return vec4(clamp(m*0.5, 0.0, 1.0), red, n.xy*0.5 + 0.5);
@@ -202,7 +205,7 @@ float foldK(float t){ return uC.z*0.9*(1.0 - 0.85*uBlink)*smoothstep(0.0, 0.16, 
 float faceH(vec2 p){
   float h = 8.6 - 0.0032*(p.x*p.x + 0.55*p.y*p.y);
   h += 5.0*smoothstep(11.0, 28.0, p.x)*(1.0 - smoothstep(8.0, 26.0, abs(p.y + 3.0)));
-  h += 3.2*smoothstep(12.0, 22.0, p.y);
+  h += 3.2*smoothstep(9.0, 19.0, p.y);
   h += 2.0*(1.0 - smoothstep(-20.0, -8.0, p.y));
   return h;
 }
@@ -379,7 +382,7 @@ vec3 shadeEye(vec3 ro, vec3 rd, vec2 lp, float du, float dl, vec3 Lc){
     float sl = 1.2*uL.y/max(uL.z, 0.2);
     lidSh = mix(0.12, 1.0, smoothstep(-0.1, 0.35 + 1.1*sl, du));
 #ifndef LITE
-    lashSh = 1.0 - clamp(1.0*texelFetch(uLashT, ivec2(gl_FragCoord.xy), 0).b, 0.0, 0.5);
+    lashSh = 1.0 - clamp(${JP ? '1.3' : '1.0'}*texelFetch(uLashT, ivec2(gl_FragCoord.xy), 0).b, 0.0, ${JP ? '0.75' : '0.5'});
 #endif
     loSh = mix(0.5, 1.0, smoothstep(0.0, 0.9, dl));
     cornSh = mix(0.3, 1.0, smoothstep(0.0, 5.0, min(lp.x - uLid.x, uLid.z - lp.x)));
@@ -466,7 +469,7 @@ vec3 shadeEye(vec3 ro, vec3 rd, vec2 lp, float du, float dl, vec3 Lc){
     if (uFx2.y > 0.5) {
       vec2 mk = texelFetch(uLashT, ivec2(gl_FragCoord.xy), 0).rg;
       vec3 lidC = uSkinC*vec3(1.0, 0.72, 0.68)*(uLc*0.10 + uAmb*2.2 + uFlash*0.8);
-      refl = mix(refl*(1.0 - 0.55*mk.r), lidC*(1.0 - 0.6*mk.r), mk.g);
+      refl = mix(refl*(1.0 - ${JP ? '0.9' : '0.55'}*mk.r), lidC*(1.0 - 0.6*mk.r), mk.g);
     }
     c = inside*(1.0 - F) + F*refl*specOcc;
   } else if (he.x > 0.0) {
@@ -766,20 +769,20 @@ const cv = $('#c'), errEl = $('#err'), perfEl = {textContent:''};
 const fail = msg => { errEl.textContent = msg; errEl.hidden = false; perfEl.textContent = '停止中'; };
 const DEG = Math.PI/180;
 const FX = {refr:1, catch:1, fres:1, caus:1, wet:1, lidsh:1, micro:1, follow:1, blink:1};
-let bright = 0.55, flash = 0, flashV = 0, irisKind = 'blue', skinRev = 0, lite = matchMedia('(pointer: coarse)').matches, tod = 10, todAuto = true, dayK = 1;
+let bright = 0.55, flash = 0, flashV = 0, irisKind = JP ? 'brown' : 'blue', skinRev = 0, lite = matchMedia('(pointer: coarse)').matches, tod = 10, todAuto = true, dayK = 1;
 const ADJ = [
-  ['虹彩', [['irisB','明るさ',0.4,2,1],['irisR','凹凸',0,2.5,1],['limb','輪部の濃さ',0,2,1],['arcus','老人環',0,1,0]]],
+  ['虹彩', [['irisB','明るさ',0.4,2,JP ? 0.8 : 1],['irisR','凹凸',0,2.5,1],['limb','輪部の濃さ',0,2,1],['arcus','老人環',0,1,0]]],
   ['瞳孔と水晶体', [['pupil','瞳孔の大きさ',-2.5,2.5,0],['cat','白内障の濁り',0,1,0]]],
   ['白目', [['red','充血',0,1,0.25],['yel','黄ばみ',0,1,0]]],
   ['涙', [['tear','涙の量',0,1,0.4]]],
   ['まぶた', [['open','開き具合',0.45,1.3,1],['crease','二重の深さ',0,2.5,1.25]]],
-  ['まつ毛', [['lashN','量',0,1,1],['lashL','長さ',0.4,2.2,1.75],['lashC','カール',0,2,1.45],['lashW','太さ',0.5,2.2,0.95]]],
-  ['肌', [['skinTone','色の濃さ',0,1,0.04],['skinRed','赤み',0,1,0.68],['skinTex','肌理',0,1,0.3]]],
+  ['まつ毛', [['lashN','量',0,1,JP ? 0.9 : 1],['lashL','長さ',0.4,2.2,JP ? 1.4 : 1.75],['lashC','カール',0,2,JP ? 1.1 : 1.45],['lashW','太さ',0.5,2.2,JP ? 1.05 : 0.95]]],
+  ['肌', [['skinTone','色の濃さ',0,1,0.04],['skinRed','赤み',0,1,JP ? 0.5 : 0.68],['skinTex','肌理',0,1,0.3]]],
   ['動き', [['blink','瞬きの頻度',0.2,4,1],['tremor','視線の震え',0,4,1]]]
 ];
 const P = {}, PDEF = {};
 for (const g of ADJ) for (const a of g[1]) { P[a[0]] = a[4]; PDEF[a[0]] = a[4]; }
-const SKC = [[0.72, 0.53, 0.45], [0.42, 0.265, 0.205], [0.15, 0.085, 0.06]];
+const SKC = [JP ? [0.67, 0.5, 0.385] : [0.72, 0.53, 0.45], [0.42, 0.265, 0.205], [0.15, 0.085, 0.06]];
 const skinCol = () => { const t = P.skinTone*2, i = t < 1 ? 0 : 1, f = t - i; return SKC[i].map((v, j) => v + (SKC[i + 1][j] - v)*f); };
 const IRIS = {
   brown:[[0.17,0.08,0.03],[0.075,0.038,0.018],[0.045,0.025,0.014]],
@@ -871,20 +874,22 @@ function start(){
   }
   const SU = 7, SL = 5;
   // eyebrows: fine fair hairs lying on the skin. The head of the brow (by the nose, +x) grows upward, the tail sweeps out to the temple
-  const faceZ = (x, y) => 8.6 - 0.0032*(x*x + 0.55*y*y) + 5*sst(11, 28, x)*(1 - sst(8, 26, Math.abs(y + 3))) + 3.2*sst(12, 22, y) + 2*(1 - sst(-20, -8, y));
-  const BRW = [], SBR = 4;
+  const faceZ = (x, y) => 8.6 - 0.0032*(x*x + 0.55*y*y) + 5*sst(11, 28, x)*(1 - sst(8, 26, Math.abs(y + 3))) + 3.2*sst(9, 19, y) + 2*(1 - sst(-20, -8, y));
+  const BRW = [], SBR = 4, NBR = JP ? 640 : 420;
   { let s = 77; const R = () => (s = s*16807 % 2147483647)/2147483647;
-    for (let i = 0; i < 420; i++) {
-      const x = -24 + 39*R(), yb = 19 - 0.016*(x + 4)*(x + 4), th = 2.2 + 2.2*sst(-22, 10, x), v = R() + R() - 1, y = yb + v*th*0.5;
+    for (let i = 0; i < NBR; i++) {
+      const x = -24 + 39*R(), yb = 12.6 - 0.012*(x + 3)*(x + 3), th = 2.2 + 2.2*sst(-22, 10, x), v = R() + R() - 1, y = yb + v*th*0.5;
       if (R() > (0.25 + 0.75*sst(-25, -17, x))*(1 - 0.7*sst(12, 16, x))) continue;
       const ang = 1.75 + 1.25*(1 - sst(-8, 10, x)) + 0.35*v + (R() - 0.5)*0.35, bend = (R() - 0.3)*0.5;
       BRW.push({x, y, z:faceZ(x, y) + 1.3, dx:Math.cos(ang), dy:Math.sin(ang), cx:-Math.sin(ang)*bend, cy:Math.cos(ang)*bend,
-        len:(x > 8 ? 2.6 : 3.8) + R()*2.2, w:0.03 + 0.018*R(), tone:0.12 + 0.18*R()});
+        len:(x > 8 ? 2.6 : 3.8) + R()*2.2, w:(JP ? 0.036 : 0.03) + 0.018*R(), tone:0.12 + 0.18*R()});
     }
   }
   // loose hair, blowing across the face from somewhere above. Out of focus: it is nearer the lens than the eye
   const HAIR = [], SHR = 28, HW = {t:0, lean:0, side:0, k:1, gust:0, cover:0};
-  for (let i = 0; i < 2; i++) { const k = i === 0 ? 1 : 2; for (let j = 0; j < k; j++) HAIR.push({c:i, j, p:0, on:Math.random() < 0.55, next:3 + Math.random()*16, x:0, y:0, z:0, len:0, ang0:0, ph:Math.random()*6.28, w:0.055 + 0.03*Math.random(), tone:0.62 + 0.3*Math.random()}); }
+  // (the loose long hairs blowing across the face are switched off: NLH = 0)
+  const NLH = 0;
+  for (let i = 0; i < NLH; i++) { const k = i === 0 ? 1 : 2; for (let j = 0; j < k; j++) HAIR.push({c:i, j, p:0, on:Math.random() < 0.55, next:3 + Math.random()*16, x:0, y:0, z:0, len:0, ang0:0, ph:Math.random()*6.28, w:0.055 + 0.03*Math.random(), tone:0.62 + 0.3*Math.random()}); }
   const seedHair = H => {
     const lead = HAIR.find(o => o.c === H.c && o !== H && o.p > 0.01);
     if (lead) { H.x = lead.x + (Math.random() - 0.5)*0.9; H.y = lead.y + (Math.random() - 0.5)*0.9; H.z = lead.z + (Math.random() - 0.5)*0.6; H.len = lead.len*(0.9 + 0.2*Math.random()); H.ang0 = lead.ang0 + (Math.random() - 0.5)*0.08; H.ph = lead.ph + (Math.random() - 0.5)*0.8; return; }
@@ -901,23 +906,24 @@ function start(){
   // that the wind and its own buffeting set swinging; each hair in it also flickers a little on its own
   const LOCKS = [], BANG = [], SBG = 20;
   { let s = 4242; const R = () => (s = s*16807 % 2147483647)/2147483647;
-    for (let l = 0; l < 12; l++) {
-      const xt = -12.5 + l*2.25 + (R() - 0.5)*1.2, yt = -4.5 + R()*5.5, flex = 0.75 + 0.5*R();
-      LOCKS.push({ux:0, uy:0, uz:0, vx:0, vy:0, vz:0, W:6.2832*(2.6 + 1.6*R()), flex});
-      const n = 11 + Math.floor(R()*7), tilt = (R() - 0.5)*3.2, bowL = (R() - 0.5)*3, zl = 14.4 + R()*2.4;
+    for (let l = 0; l < 17; l++) {
+      const side = l >= 12, xt = side ? -16 - (l - 12)*2.3 + (R() - 0.5)*1.0 : -12.5 + l*2.25 + (R() - 0.5)*1.2;
+      const yt = side ? -30 - R()*12 : -4.5 + R()*5.5 - 9*sst(-5, -13, xt), flex = side ? 1.1 + 0.5*R() : 0.75 + 0.5*R();
+      LOCKS.push({ux:0, uy:0, uz:0, vx:0, vy:0, vz:0, W:6.2832*(side ? 1.5 + 0.8*R() : 2.6 + 1.6*R()), flex});
+      const n = 11 + Math.floor(R()*7) + (side ? 4 : 0), tilt = side ? -0.5 - 2*R() : (R() - 0.5)*3.2, bowL = side ? -0.5 - 2*R() : (R() - 0.5)*3, zl = side ? 11.2 + 1.6*R() : 14.4 + R()*2.4;
       Object.assign(LOCKS[l], {xt, yt, tilt, bow:bowL, zl});
       for (let k = 0; k < n; k++) {
         const o = (R() - 0.5)*2, stray = R() < 0.1;
         BANG.push({l, rx:xt + o*2.6 + (R() - 0.5)*2.5, tx:xt + tilt + o*(0.35 + 0.4*R()) + (R() - 0.5)*0.4, ty:yt + Math.abs(o)*1.8 + (R() - 0.5)*0.9,
-          tz:zl + (R() - 0.5)*1.6, bow:bowL + (R() - 0.5)*1.4 + (stray ? (R() - 0.5)*7 : 0), wv:0.1 + 0.3*R(), wk:0.35 + 0.35*R(), wp:R()*6.28,
+          tz:zl + (R() - 0.5)*1.6, bow:bowL + (R() - 0.5)*1.4 + (stray ? (R() - 0.5)*7 : 0), wv:side ? 0.3 + 0.5*R() : 0.1 + 0.3*R(), wk:side ? 0.15 + 0.15*R() : 0.35 + 0.35*R(), wp:R()*6.28,
           w:0.065 + 0.04*R(), tone:R() < 0.2 ? 0.35 + 0.2*R() : 0.62 + 0.33*R(), fw:18 + R()*22, fp:R()*6.28, fa:(stray ? 0.14 : 0.04) + 0.09*R()});
       }
     }
   }
   // where along a hair (0 = hairline, 1 = tip) it crosses the top of the view: only the part on screen is cut into segments
-  function sTop(ty, yTop){ const A = 6 + ty, C = 42 - yTop; if (C <= 0) return 0; const d = 2304 - 4*A*C; return clamp(d > 0 ? (48 - Math.sqrt(d))/(2*A) : 0.9, 0, 0.9); }
+  function sTop(ty, yTop){ const A = 6 + ty, C = 42 - yTop; if (C <= 0) return 0; if (Math.abs(A) < 1e-3) return clamp(C/48, 0, 0.9); const d = 2304 - 4*A*C; return clamp(d > 0 ? (48 - Math.sqrt(d))/(2*A) : 0.9, 0, 0.9); }
   let bangV = 0;
-  const VB = new Float32Array((UL.length*SU + LL.length*SL + 420*SBR + HAIR.length*SHR + (BANG.length + LOCKS.length)*(SBG + 1))*6*6);
+  const VB = new Float32Array((UL.length*SU + LL.length*SL + NBR*SBR + HAIR.length*SHR + (BANG.length + LOCKS.length)*(SBG + 1))*6*6);
   const PX = new Float32Array(33), PY = new Float32Array(33), WD = new Float32Array(33), TN = new Float32Array(33);
   const LX = new Float32Array(33), LY = new Float32Array(33), RX = new Float32Array(33), RY = new Float32Array(33), TT = new Float32Array(33), HH = new Float32Array(33), AA = new Float32Array(33);
   const BL = new Float32Array(33), FA = new Float32Array(33).fill(1);
@@ -1141,7 +1147,7 @@ function start(){
       }
       vi = strip(vi, SL, 0.6);
     }
-    if (mk === 0 && cam.y + halfH > 13) for (const B of BRW) {
+    if (mk === 0 && cam.y + halfH > 8) for (const B of BRW) {
       for (let i = 0; i <= SBR; i++) {
         const s = i/SBR, a = B.len*s;
         proj(B.x + B.dx*a + B.cx*a*a*0.08, B.y + B.dy*a + B.cy*a*a*0.08, B.z + 0.1 + 0.28*s);
@@ -1551,7 +1557,7 @@ function start(){
     const nv = buildLashes(hU, kU, eU, hL);
     gl.useProgram(LP);
     const ls = Math.min(1.3, SCN.lashK*SCN.exp) + 0.5*flashV;
-    gl.uniform3f(LU.uDark, 0.16*ls, 0.105*ls, 0.065*ls); gl.uniform3f(LU.uLite, 0.80*ls, 0.66*ls, 0.44*ls);
+    gl.uniform3f(LU.uDark, HC[0]*ls, HC[1]*ls, HC[2]*ls); gl.uniform3f(LU.uLite, HC[3]*ls, HC[4]*ls, HC[5]*ls);
     gl.bindVertexArray(lashVao); gl.bindBuffer(gl.ARRAY_BUFFER, lb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, VB, 0, nv*6);
     gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     // the fringe shades the skin beneath it a little: the same hair, dark and faint, shifted away from the light
@@ -1560,7 +1566,7 @@ function start(){
       gl.uniform2f(LU.uOff, -Lw[0]*0.5/halfW, -(0.9 + 0.4*Math.max(Lw[1], 0))/halfH);
       gl.drawArrays(gl.TRIANGLES, bangV, nv - bangV);
     }
-    gl.uniform3f(LU.uDark, 0.16*ls, 0.105*ls, 0.065*ls); gl.uniform3f(LU.uLite, 0.80*ls, 0.66*ls, 0.44*ls); gl.uniform1f(LU.uA, 1); gl.uniform2f(LU.uOff, 0, 0);
+    gl.uniform3f(LU.uDark, HC[0]*ls, HC[1]*ls, HC[2]*ls); gl.uniform3f(LU.uLite, HC[3]*ls, HC[4]*ls, HC[5]*ls); gl.uniform1f(LU.uA, 1); gl.uniform2f(LU.uOff, 0, 0);
     gl.drawArrays(gl.TRIANGLES, 0, nv);
     gl.disable(gl.BLEND);
   }
