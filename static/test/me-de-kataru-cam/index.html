@@ -27,7 +27,7 @@ body{background:#000;color:#cfc6bd;overflow:hidden;font:15px/1.6 -apple-system,"
 #camN{margin:6px 2px 0;font-size:11px;line-height:1.4;color:rgba(216,207,198,.7);max-width:16em}
 #err{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));top:42%;margin:0;text-align:center;font-size:14px}
 </style>
-<canvas id="c" aria-label="眼の接写。角膜に、この眼が見回している白い地面と空と、こちら側が映っている"></canvas>
+<canvas id="c" aria-label="眼の接写。角膜に、こちら側が映っている"></canvas>
 <div id="camUI"><button id="camB" type="button">こちらを映す</button><p id="camN">映像はこの端末の中だけで使い、どこにも送りません</p></div>
 <input id="camF" type="file" accept="image/*" capture="user" hidden>
 <p id="err" hidden></p>
@@ -243,7 +243,7 @@ uniform float uExp, uGrain, uEnvK, uSunR, uCor;
 uniform vec3 uSunD, uSunE;
 uniform vec4 uSky, uPil, uMoon;
 uniform mat3 uHead;
-uniform sampler2D uCamT; uniform vec4 uCamA; uniform float uCamW;
+uniform sampler2D uCamT; uniform vec4 uCamA; uniform float uCamW; uniform vec3 uCamM;
 #ifndef SKIN
 float h13(vec3 p){ p = fract(p*0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y)*p.z); }
 // stars: points scattered over the sphere of directions, blurred without losing their light
@@ -368,20 +368,18 @@ vec3 env(vec3 r, float w, vec3 pw){
 #ifdef SKIN
   return vec3(0.55*pow(max(dot(r, uWinD), 0.0), 30.0/(1.0 + w*25.0)));
 #else
-  // r is in the frame of the head; the world turns as the head turns
-  vec3 c = env2(uHead*r, w);
-  // the camera itself, a dark shape right in front of the eye
-  c *= 1.0 - 0.55*smoothstep(0.955 - w, 0.978 + w, r.z);
-  // what the phone's front camera sees is what stands in front of her: the viewer, lit by the screen, and the room behind.
-  // It is dim beside her daylight and only shows when her world goes dark, or when she stares
-  if (uCamW > 0.001 && r.z > 0.2) {
-    vec2 q = r.xy/(r.z*uCamA.xy);
-    // barrel: the middle swells and the edges crowd together, as in a strongly curved mirror
-    q *= uCamA.w + 0.5*dot(q, q);
-    // a soft round edge, and only in the sharp reflections (the cornea, the tear film), not the blurred white of the eye
-    float m = (1.0 - smoothstep(0.55, 1.0, length(q)))*(1.0 - smoothstep(0.03, 0.09, w));
-    if (m > 0.0) c += uCamW*m*uCamA.z*pow(texture(uCamT, vec2(0.5) - 0.5*clamp(q, -1.0, 1.0)).rgb, vec3(2.2));
-  }
+  // her world is gone. What stands in front of her is what the phone's front camera sees, and it fills the whole cornea:
+  // straight ahead at the middle, about 86 degrees off at the edge of the picture (most of the cornea)
+  float th = acos(clamp(r.z, -1.0, 1.0)), t = th/1.5;
+  // barrel: the middle swells and the edges crowd together, as in a strongly curved mirror
+  float s = t*(uCamA.w + (1.0 - uCamA.w)*t*t);
+  vec2 dd = r.xy/max(length(r.xy), 1e-5);
+  vec3 cam = pow(texture(uCamT, vec2(0.5) - 0.5*dd*min(s, 1.0)*uCamA.xy).rgb, vec3(2.2));
+  // what burns out in the camera (a lamp, a window) was much brighter than white: give it back as a hard catchlight
+  cam *= 1.0 + 3.0*smoothstep(0.86, 1.0, max(cam.r, max(cam.g, cam.b)));
+  // blurred reflections (the white of the eye, the skin) only see the overall colour
+  float k = uCamW*(1.0 - smoothstep(0.02, 0.06, w))*(1.0 - smoothstep(0.8, 1.05, s));
+  vec3 c = mix(uCamM, cam, k)*uCamA.z;
   if (uFlash > 0.001) {
     vec3 fd = normalize(uCam - pw);
     float k = 1.0 - dot(r, fd);
@@ -834,11 +832,11 @@ function start(){
   let EPL = null, UEL = null;
   const UW = locs(WP, ['uT','uT1','uCam2','uHalf','uCen','uExt','uLid','uLo','uLc','uAmb','uSpecC','uWinD','uWinR','uWinU','uBump','uFlash','uTime','uMh','uDp','uDq','uDs','uS','uS2','uExp']);
   const BU = locs(BP, ['uMode', 'uIA', 'uIB', 'uIC']);
-  const UNAMES = ['uExp','uGrain','uEnvK','uSunR','uCor','uSunD','uSunE','uSky','uPil','uMoon','uHead','uHalf','uCam','uPx','uTime','uBlink','uPupil','uWinI','uFlash','uEye','uLid','uUp','uLo','uUp0','uL','uLc','uAmb','uWinD','uWinR','uWinU','uLod','uFx','uFx2','uIrisT','uScleraT','uSkinT','uCen','uExt','uDetT','uLodD','uA','uB','uC','uSkinC','uSkyT','uSkyH','uSun','uSunC','uStar','uLashT','uMh','uCamT','uCamA','uCamW'];
+  const UNAMES = ['uExp','uGrain','uEnvK','uSunR','uCor','uSunD','uSunE','uSky','uPil','uMoon','uHead','uHalf','uCam','uPx','uTime','uBlink','uPupil','uWinI','uFlash','uEye','uLid','uUp','uLo','uUp0','uL','uLc','uAmb','uWinD','uWinR','uWinU','uLod','uFx','uFx2','uIrisT','uScleraT','uSkinT','uCen','uExt','uDetT','uLodD','uA','uB','uC','uSkinC','uSkyT','uSkyH','uSun','uSunC','uStar','uLashT','uMh','uCamT','uCamA','uCamW','uCamM'];
   // the camera feed (or a photo), shrunk to a small texture on unit 7
-  const CAMV = {on:false, w:0, sk:0, tx:0.62, ty:0.46, k:12, vid:null, last:-1, stream:null, mode:'live',
+  const CAMV = {on:false, w:0, sk:0, ax:1, ay:0.75, k:14, vid:null, last:-1, stream:null, mode:'live',
     tex:gl.createTexture(), cv:document.createElement('canvas'), mc:document.createElement('canvas'), nUp:0,
-    mean:[0, 0, 0], meanT:[0, 0, 0], fill:[0, 0, 0], pl:0};
+    mean:[0.1, 0.1, 0.11], meanT:[0.1, 0.1, 0.11], lumF:0.1, lumS:0.1, tint:[1, 1, 1], pl:0.18};
   CAMV.ctx = CAMV.cv.getContext('2d');
   CAMV.mc.width = CAMV.mc.height = 8; CAMV.mx = CAMV.mc.getContext('2d', {willReadFrequently:true});
   function camMean(){
@@ -857,11 +855,11 @@ function start(){
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   function camUpload(src, w, h){
-    // a front camera sees about 75 degrees across the diagonal
-    const L = 192, sc = L/Math.max(w, h), cw = Math.max(2, Math.round(w*sc)), ch = Math.max(2, Math.round(h*sc)), td = Math.tan(37.5*DEG), dg = Math.hypot(w, h);
+      const L = 192, sc = L/Math.max(w, h), cw = Math.max(2, Math.round(w*sc)), ch = Math.max(2, Math.round(h*sc)), mn = Math.min(w, h);
     if (CAMV.cv.width !== cw || CAMV.cv.height !== ch) { CAMV.cv.width = cw; CAMV.cv.height = ch; }
     CAMV.ctx.drawImage(src, 0, 0, cw, ch);
-    CAMV.tx = td*w/dg; CAMV.ty = td*h/dg;
+    // the round reflection takes a circle a little wider than the short side of the frame
+    CAMV.ax = 1.1*mn/w; CAMV.ay = 1.1*mn/h;
     gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, CAMV.tex);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, CAMV.cv);
@@ -870,12 +868,15 @@ function start(){
   function camTick(dt){
     const v = CAMV.vid;
     if (v && v.readyState >= 2 && v.videoWidth && v.currentTime !== CAMV.last) { CAMV.last = v.currentTime; camUpload(v, v.videoWidth, v.videoHeight); }
-    CAMV.sk += ((ACT.type === 'stare' ? 1 : 0) - CAMV.sk)*(1 - Math.exp(-dt/0.6));
-    CAMV.w += ((CAMV.on ? 1 + 0.9*CAMV.sk : 0) - CAMV.w)*(1 - Math.exp(-dt/1.5));
-    // what is on this side lights her a little, in its own colour, and her pupil answers to it
-    const ka = 1 - Math.exp(-dt/0.35), on = Math.min(CAMV.w, 1);
-    for (let c = 0; c < 3; c++) { CAMV.mean[c] += (CAMV.meanT[c] - CAMV.mean[c])*ka; CAMV.fill[c] = 0.3*CAMV.mean[c]*on; }
-    CAMV.pl = 0.6*(0.2126*CAMV.mean[0] + 0.7152*CAMV.mean[1] + 0.0722*CAMV.mean[2])*on;
+    CAMV.w += ((CAMV.on ? 1 : 0) - CAMV.w)*(1 - Math.exp(-dt/1.2));
+    // the light on this side is all the light she has. Its brightness lights her and works her pupil;
+    // its colour only tints her a little
+    const ka = 1 - Math.exp(-dt/0.35);
+    for (let c = 0; c < 3; c++) CAMV.mean[c] += (CAMV.meanT[c] - CAMV.mean[c])*ka;
+    const l = Math.max(0.2126*CAMV.mean[0] + 0.7152*CAMV.mean[1] + 0.0722*CAMV.mean[2], 0.004);
+    CAMV.lumF = l; CAMV.lumS += (l - CAMV.lumS)*(1 - Math.exp(-dt/3));
+    CAMV.tint = CAMV.mean.map(v => clamp(1 + 0.25*(v/l - 1), 0.75, 1.3));
+    CAMV.pl = 1.8*Math.pow(l, 1.15);
   }
   {
     const ui = $('#camUI'), btn = $('#camB'), fin = $('#camF');
@@ -1146,7 +1147,7 @@ function start(){
     return {x:S.base.x + S.drift.x + g[0] + 0.8*b, y:S.base.y + S.drift.y + g[1] - 1.6*b, ly:S.lidY - 1.6*b, b};
   }
   function stepPupil(now, dt){
-    const lum = SCN.lum + flashV*2.2 + CAMV.pl;
+    const lum = CAMV.pl + flashV*2.2;
     const tgt = clamp(7.6 - 2.6*Math.log2(1 + 3*lum) + P.pupil + ACT.pu, 1.4, 8.6);
     S.pHist.push([now, tgt]);
     while (S.pHist.length > 1 && S.pHist[1][0] <= now - 0.22) S.pHist.shift();
@@ -1479,7 +1480,7 @@ function start(){
       d.tp += (tpT - d.tp)*Math.min(1, dt*10);
     }
   }
-  let Lw = norm([-0.48, 0.5, 0.72]), winR, winU;
+  let Lw = norm([-0.15, 0.25, 1]), winR, winU;
   function setLw(d){ Lw = norm(d); winR = norm(cross(Lw, Math.abs(Lw[1]) > 0.98 ? [1, 0, 0] : [0, 1, 0])); winU = norm(cross(winR, Lw)); }
   setLw(Lw);
   const eyeM = new Float32Array(9);
@@ -1511,7 +1512,7 @@ function start(){
       gl.uniform3fv(U.uSunD, SCN.sunD); gl.uniform3fv(U.uSunE, SCN.sunE); gl.uniform1f(U.uSunR, SCN.sunR);
       gl.uniform4fv(U.uSky, SCN.sky); gl.uniform4fv(U.uPil, SCN.pil); gl.uniform4fv(U.uMoon, SCN.moon); gl.uniform1f(U.uCor, SCN.cor);
       gl.uniformMatrix3fv(U.uHead, false, SCN.head);
-      gl.uniform1f(U.uCamW, CAMV.w); gl.uniform4f(U.uCamA, CAMV.tx, CAMV.ty, CAMV.k, 0.78);
+      gl.uniform1f(U.uCamW, CAMV.w); gl.uniform4f(U.uCamA, CAMV.ax, CAMV.ay, CAMV.k, 0.68); gl.uniform3fv(U.uCamM, CAMV.mean);
       gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, CAMV.tex); gl.uniform1i(U.uCamT, 7);
       gl.uniform3fv(U.uWinD, Lw); gl.uniform3fv(U.uWinR, winR); gl.uniform3fv(U.uWinU, winU);
       gl.uniform3f(U.uLod, lod(86.8*NI/1024/pm), lod(42.7*NI/1024/pm), lod(14.2*NS/1024/pm));
@@ -1750,7 +1751,7 @@ function start(){
   }
   const ECL0 = (1.5 - START)*DAY - 5.5, ECLP = 5*DAY;                 // 最初の日食は2日目の正午。そのあと5日ごと
   let qT = 0; try { qT = +(new URLSearchParams(location.search).get('t') || 0) || 0; } catch (_) {}
-  const ST = {T:qT, glare:0, wasDim:false, nextStare:60 + Math.random()*60, done:{}, ecl:null, nextEcl:ECL0, taps:[], logE:Math.log(1.2), cx:0, cy:0,
+  const ST = {T:qT, glare:0, wasDim:false, nextStare:18 + Math.random()*12, done:{}, ecl:null, nextEcl:Infinity, taps:[], logE:Math.log(1.2), cx:0, cy:0,
     H0:25*Math.exp(Math.random()*Math.log(8))};
   while (ST.nextEcl < qT - 2) ST.nextEcl += ECLP;
   // 首：ゆっくり回る。次に見る方を決めると、まず眼がそちらへ行き、首があとから追いつく
@@ -1833,7 +1834,6 @@ function start(){
     const M = stepHead(now, dt), sh = mtv(M, s);
     // 太陽が背後にあるあいだ、眼は自分の頭の影の中。光は白い地面と空から来る
     const head = sst(-0.3, 0.2, sh[2])*(1 - 0.75*sst(0.55, 0.85, sh[1])), direct = sunI*head;
-    if (direct > 0.02) setLwSoft(sh);
     SCN.LcV = sc.map(v => v*direct*3.0);
     SCN.ambV = [0.86, 0.9, 1.0].map(v => v*(0.02 + 0.85*day));
     SCN.specC = sc.map(v => v*direct*30);
@@ -1854,16 +1854,20 @@ function start(){
     ST.T += dt*rate;
     const T = ST.T;
     scene(T, now, dt);
+    // カメラ版：光はこちら側（画面と、その後ろの部屋）からだけ来る。明るさはカメラに映るものの明るさ
+    {
+      const m = CAMV.lumF, tn = CAMV.tint;
+      SCN.LcV = tn.map(v => v*4*m); SCN.ambV = tn.map(v => v*1.5*m); SCN.specC = tn.map(v => v*14*m); SCN.dayK = 1;
+    }
     // 露出：暗いところではカメラが感度を上げ、そのぶんざらつく
     const Lf = lumOf(SCN.LcV)*0.55 + lumOf(SCN.ambV)*4;
-    const tE = Math.log(clamp(1.3/(Lf + 0.02), 0.2, 3.6));
+    const tE = Math.log(clamp(1.05*Math.pow(0.15/Math.max(CAMV.lumS, 0.01), 0.3), 0.3, 3.6));
     ST.logE += (tE - ST.logE)*(1 - Math.exp(-dt/(tE > ST.logE ? 1.6 : 0.45)));
     SCN.exp = Math.exp(ST.logE);
     SCN.grain = (2.5 + 6*clamp((SCN.exp - 1.2)/2.4, 0, 1))/255;
     SCN.lum = 0.5*Lf/(1 + 0.25*Lf);
-    if (CAMV.w > 0.01) SCN.ambV = SCN.ambV.map((v, i) => v + CAMV.fill[i]);
     SCN.lashK = 1.6*(0.25*lumOf(SCN.LcV) + 2.5*lumOf(SCN.ambV));
-    const dirL = lumOf(SCN.LcV);
+    const dirL = 1.4*CAMV.lumF;
     ST.glare += (clamp((dirL - 0.5)/1.6, 0, 1) - ST.glare)*(1 - Math.exp(-dt/0.4));
     {
       const rel = SEA_AZ*DEG - HD.yaw, sn = Math.sin(rel), cs = Math.cos(rel);
@@ -1900,7 +1904,7 @@ function start(){
     if (dirL < 0.25) ST.wasDim = true;
     if (dirL > 0.6 && ST.wasDim && S.closeK < 0.3 && ACT.type !== 'surprise') { ST.wasDim = false; startAct('squint', {x:SC.poi.x*0.4, y:-12}); }
     // ごくたまに、こちらを見る（首が止まっているときだけ）
-    if (!ACT.type && S.closeK === 0 && now > ST.nextStare && T > 30 && !S.down && Math.abs(HD.vy) < 0.3*DEG && !HD.lock) { startAct('stare'); ST.nextStare = now + 80 + Math.random()*100; }
+    if (!ACT.type && S.closeK === 0 && now > ST.nextStare && T > 14 && !S.down && Math.abs(HD.vy) < 0.3*DEG && !HD.lock) { startAct('stare'); ST.nextStare = now + 30 + Math.random()*40; }
   }
   // カメラを持つ人は、瞳がまん中に来るように、少し遅れて構図を直す
   // はじめは眉まで入る引きの構図。目を開けてから、ゆっくり眼へ寄っていく。指で拡大縮小したら、そこからは手に任せる
