@@ -262,11 +262,11 @@ window.__otoFail=function(m){ if(window.__otoReady||window.__otoFailed) return; 
   if(n) n.textContent='ファイルを読みこめませんでした。少し待ってから、読みこみ直してください。（'+m+'）' };
 window.addEventListener('error',function(e){ var t=e&&e.target; if(t&&t!==window&&t.tagName!=='SCRIPT') return; window.__otoFail(t&&t.tagName==='SCRIPT'?(t.getAttribute('src')||'script'):(e&&e.message)||'error') },true);
 </script>
-<script src="otostudio.js?v=fc3f948073"></script>
-<script src="otolite.js?v=fc3f948073"></script>
-<script src="chart.js?v=fc3f948073"></script>
-<script src="vox-worker.js?v=fc3f948073"></script>
-<script src="song-ame.js?v=fc3f948073"></script><script src="song-zero.js?v=fc3f948073"></script><script src="song-neji.js?v=fc3f948073"></script><script src="song-neon.js?v=fc3f948073"></script><script src="song-yoake.js?v=fc3f948073"></script><script src="song-plankton.js?v=fc3f948073"></script><script src="song-room303.js?v=fc3f948073"></script><script src="song-rave.js?v=fc3f948073"></script><script src="song-drops.js?v=fc3f948073"></script><script src="song-touge.js?v=fc3f948073"></script><script src="song-throttle.js?v=fc3f948073"></script><script src="song-minamo.js?v=fc3f948073"></script><script src="song-aqua.js?v=fc3f948073"></script><script src="song-amadare.js?v=fc3f948073"></script><script src="song-metro.js?v=fc3f948073"></script><script src="song-shinkai.js?v=fc3f948073"></script><script src="song-garasu.js?v=fc3f948073"></script><script src="song-aster.js?v=fc3f948073"></script><script src="song-pixel.js?v=fc3f948073"></script><script src="song-stage.js?v=fc3f948073"></script><script src="song-engawa.js?v=fc3f948073"></script><script src="song-matsuri.js?v=fc3f948073"></script><script src="song-pool.js?v=fc3f948073"></script><script src="song-soda.js?v=fc3f948073"></script><script src="song-kasa.js?v=fc3f948073"></script><script src="song-buriki.js?v=fc3f948073"></script>
+<script src="otostudio.js?v=1d8b5836b1"></script>
+<script src="otolite.js?v=1d8b5836b1"></script>
+<script src="chart.js?v=1d8b5836b1"></script>
+<script src="vox-worker.js?v=1d8b5836b1"></script>
+<script src="song-ame.js?v=1d8b5836b1"></script><script src="song-zero.js?v=1d8b5836b1"></script><script src="song-neji.js?v=1d8b5836b1"></script><script src="song-neon.js?v=1d8b5836b1"></script><script src="song-yoake.js?v=1d8b5836b1"></script><script src="song-plankton.js?v=1d8b5836b1"></script><script src="song-room303.js?v=1d8b5836b1"></script><script src="song-rave.js?v=1d8b5836b1"></script><script src="song-drops.js?v=1d8b5836b1"></script><script src="song-touge.js?v=1d8b5836b1"></script><script src="song-throttle.js?v=1d8b5836b1"></script><script src="song-minamo.js?v=1d8b5836b1"></script><script src="song-aqua.js?v=1d8b5836b1"></script><script src="song-amadare.js?v=1d8b5836b1"></script><script src="song-metro.js?v=1d8b5836b1"></script><script src="song-shinkai.js?v=1d8b5836b1"></script><script src="song-garasu.js?v=1d8b5836b1"></script><script src="song-aster.js?v=1d8b5836b1"></script><script src="song-pixel.js?v=1d8b5836b1"></script><script src="song-stage.js?v=1d8b5836b1"></script><script src="song-engawa.js?v=1d8b5836b1"></script><script src="song-matsuri.js?v=1d8b5836b1"></script><script src="song-pool.js?v=1d8b5836b1"></script><script src="song-soda.js?v=1d8b5836b1"></script><script src="song-kasa.js?v=1d8b5836b1"></script><script src="song-buriki.js?v=1d8b5836b1"></script><script src="song-tokei.js?v=1d8b5836b1"></script><script src="song-canon.js?v=1d8b5836b1"></script>
 <script>
 (function(){
 'use strict';
@@ -498,7 +498,7 @@ const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.sli
 const mix=(a,b,k)=>{ const x=hex(a),y=hex(b); return 'rgb('+x.map((v,i)=>Math.round(v+(y[i]-v)*k)).join(',')+')' };
 const rgba=(h,a)=>{ const x=hex(h); return 'rgba('+x[0]+','+x[1]+','+x[2]+','+Math.max(0,Math.min(1,a))+')' };
 // 曲の絵：曲ごとの空の色と、ジャンルごとの模様から描く（画像ファイルは使わない）
-const MOTIF={'うた':0,'テクノ':1,'ハードコア':2,'ユーロビート':3,'ブレイク':4,'アートコア':5,'チップ':6,'和風':7,'グルーヴ':8};
+const MOTIF={'うた':0,'テクノ':1,'ハードコア':2,'ユーロビート':3,'ブレイク':4,'アートコア':5,'チップ':6,'和風':7,'グルーヴ':8,'アレンジ':9};
 function jacket(S,px){ const c=document.createElement('canvas'); c.width=c.height=px; const x=c.getContext('2d'), K=S.sky; let h=7; for(const ch of S.id) h=(h*31+ch.charCodeAt(0))>>>0; const rnd=()=>{ h=(h*1664525+1013904223)>>>0; return h/4294967296 };
   const gr=x.createLinearGradient(0,0,px*0.35,px); gr.addColorStop(0,K.b[0]); gr.addColorStop(0.55,K.b[1]); gr.addColorStop(1,K.a[2]); x.fillStyle=gr; x.fillRect(0,0,px,px);
   const sx=px*(0.28+rnd()*0.44), sy=px*(0.3+rnd()*0.22), sg=x.createRadialGradient(sx,sy,0,sx,sy,px*0.62); sg.addColorStop(0,rgba(K.glow,0.95)); sg.addColorStop(0.16,rgba(K.glow,0.6)); sg.addColorStop(1,rgba(K.glow,0)); x.fillStyle=sg; x.fillRect(0,0,px,px);
@@ -511,6 +511,8 @@ function jacket(S,px){ const c=document.createElement('canvas'); c.width=c.heigh
   else if(m===5){ for(let i=0;i<9;i++){ const ax=rnd()*100*u, ay=rnd()*78*u, s=(8+rnd()*18)*u; x.globalAlpha=0.14+0.3*rnd(); x.beginPath(); x.moveTo(ax,ay); x.lineTo(ax+s,ay+s*0.3); x.lineTo(ax+s*0.3,ay+s); x.closePath(); x.fill() } }
   else if(m===6){ for(let i=0;i<10;i++) for(let j=0;j<8;j++){ if(rnd()<0.45) continue; x.globalAlpha=0.14+0.4*rnd(); x.fillRect(i*10*u,j*10*u,9*u,9*u) } }
   else if(m===7){ for(let r=0;r<5;r++) for(let i=-1;i<6;i++){ const cx2=(i*22+(r%2?11:0))*u, cy2=(86-r*13)*u; for(let k=1;k<=3;k++){ x.globalAlpha=0.5-k*0.1; x.beginPath(); x.arc(cx2,cy2,k*3.6*u,Math.PI,0); x.stroke() } } }
+  else if(m===9){ const ph=rnd()*6.2832, y0=(22+rnd()*18)*u; for(let i=0;i<5;i++){ x.globalAlpha=0.5; x.beginPath(); for(let k=0;k<=25;k++){ const lx=k*4*u, ly=y0+i*6.5*u+Math.sin(k*0.32+ph)*4*u; if(k) x.lineTo(lx,ly); else x.moveTo(lx,ly) } x.stroke() }
+    for(let i=0;i<6;i++){ const k=2+i*4+Math.floor(rnd()*2), ln=Math.floor(rnd()*5); x.globalAlpha=0.75; x.beginPath(); x.ellipse(k*4*u,y0+ln*6.5*u+Math.sin(k*0.32+ph)*4*u,3.4*u,2.5*u,-0.35,0,6.2832); x.fill() } }
   else{ for(let i=0;i<11;i++){ x.globalAlpha=0.1+0.3*rnd(); x.beginPath(); x.arc(rnd()*100*u,rnd()*80*u,(4+rnd()*12)*u,0,6.2832); x.fill() } }
   x.globalAlpha=1;
   for(let l=0;l<4;l++){ const n=1+Math.floor(rnd()*2); for(let i=0;i<n;i++){ const cx2=(20+l*20)*u, y=(8+rnd()*62)*u; x.fillStyle=rgba(l===0||l===3?K.rain:K.glow,0.95); x.beginPath(); x.rect(cx2-6.5*u,y,13*u,4.4*u); x.fill(); x.fillStyle=rgba(l===0||l===3?K.rain:K.glow,0.3); x.fillRect(cx2-0.5*u,y-9*u,1*u,9*u) } }

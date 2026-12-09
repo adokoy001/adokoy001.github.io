@@ -1,58 +1,97 @@
-/* 音ゲー「オトフル」の曲。ジャズ（スウィングする8分音符。ピアノ・歩く低音・ライドシンバルの三人。ヘ調のブルース）。このゲームのために書いたもの */
+/* 音ゲー「オトフル」の曲。ジャズ（スウィングする8分音符。ピアノ・歩く低音・ライドシンバルの三人。ヘ調のブルース。テーマ、アドリブ、ベースのソロ、止めを入れたテーマ）。このゲームのために書いたもの。src/songs/kasa.py から作る */
 (window.OTOFURU_SONGS=window.OTOFURU_SONGS||[]).push({
-  id: 'kasa', title: '傘とウッドベース', kind: 'ジャズ', cat: 'グルーヴ', bpm: 138, meter: 4,
-  melody: ['pno'], drums: 'drums', lyrics: null, extra: ['comp'], extraGrid: 1,
-  preview: [64, 32],
-  light: [[0,.1],[14,.2],[16,.45],[62,.5],[64,.85],[110,.9],[112,.6],[158,.6],[160,.4],[176,.2]],
-  sky: {a:['#0a0806','#1c140c','#2e2012','#0a0806'], b:['#3a2a1a','#b8853a','#ffe9b8','#2a1f14'], glow:'#ffd08a', rain:'#c8c0b0', fall:0.9},
+  id: "kasa", title: "傘とウッドベース", kind: "ジャズ", cat: "グルーヴ", bpm: 138, meter: 4,
+  melody: ["pno", "bs"], drums: "drums", lyrics: null, extra: ["comp"], extraGrid: 1,
+  preview: [16, 32],
+  light: [[0, 0.1], [14, 0.25], [16, 0.5], [62, 0.55], [64, 0.75], [94, 0.8], [96, 0.4], [104, 0.7], [112, 0.6], [126, 0.9], [158, 1], [160, 0.8], [176, 0.2]],
+  sky: {"a": ["#0a0806", "#1c140c", "#2e2012", "#0a0806"], "b": ["#3a2a1a", "#b8853a", "#ffe9b8", "#2a1f14"], "glow": "#ffd08a", "rain": "#c8c0b0", "fall": 0.9},
   text: `title 傘とウッドベース
 tempo 138
 swing 0.33
 reverb 1.8
 delay 0.75
 
-// ---- 左手の和音（1拍めと、2拍めの裏）
-def vF = Eb4+A4+D5:1.5 Eb4+A4+D5:0.5 -:2
-def vBb = Ab3+D4+G4:1.5 Ab3+D4+G4:0.5 -:2
-def vD = C4+F#4+B4:1.5 C4+F#4+B4:0.5 -:2
-def vG = F4+Bb4+D5:1.5 F4+Bb4+D5:0.5 -:2
-def vC = E4+Bb4+D5:1.5 E4+Bb4+D5:0.5 -:2
-def vFD = Eb4+A4+D5:1.5 -:0.5 C4+F#4+B4:1.5 -:0.5
-def vGC = F4+Bb4+D5:1.5 -:0.5 E4+Bb4+D5:1.5 -:0.5
-def vcyc = $vF | $vBb | $vF | $vF | $vBb | $vBb | $vF | $vD | $vG | $vC | $vFD | $vGC |
-// ---- 歩く低音（4分）
-def wcyc = F2 A2 C3 D3 | Bb2 D3 F3 D3 | F2 G2 A2 C3 | F3 Eb3 D3 C3 | Bb2 C3 D3 F3 | Bb2 Ab2 G2 Gb2 | F2 A2 C3 A2 | D3 C3 A2 F#2 | G2 Bb2 D3 F3 | C3 Bb2 G2 E2 | F2 A2 D3 F#2 | G2 Bb2 C3 E2 |
-// ---- ドラム（8分。裏は後ろへずれる）
-def j1 = z - z+h z z - z+h z
-def j2 = z - z+h z z s?? z+h z
-def jF = z - z+h z s s?? s s
-def jcyc = $j1 | $j2 | $j1 | $j2 | $j1 | $j2 | $j1 | $j2 | $j1 | $j2 | $j1 | $jF |
-// ---- テーマ（12小節）
-def mH = F5:0.5 Ab5:0.5 A5:1 C6:0.5 D6:0.5 C6:1 | F5:0.5 Ab5:0.5 Bb5:1 D6:0.5 F6:0.5 D6:1 | F5:0.5 Ab5:0.5 A5:1 C6:0.5 D6:0.5 C6:1 | A5:0.5 C6:0.5 Eb6:1 D6:0.5 C6:0.5 A5:1 | Bb5:0.5 D6:0.5 F6:1 Ab6:0.5 G6:0.5 F6:1 | D6:0.5 F6:0.5 Ab6:1 F6:0.5 D6:0.5 Bb5:1 | F5:0.5 Ab5:0.5 A5:1 C6:0.5 D6:0.5 C6:1 | C6:0.5 A5:0.5 F#5:1 A5:1 D6:1 | Bb5:0.5 D6:0.5 F6:1 D6:0.5 Bb5:0.5 G5:1 | G5:0.5 Bb5:0.5 C6:1 E6:0.5 D6:0.5 C6:1 | A5:1 C6:1 A5:0.5 F#5:0.5 D5:1 | G5:0.5 Bb5:0.5 D6:1 C6:0.5 Bb5:0.5 G5:1 |
+// intro 4｜H 12｜S 12｜H2 12｜end 4
+@pno piano vol=0.8 rev=0.25
+// intro
+D6:1.5 Bb5:0.5 G5:2 | E6:1.5 C6:0.5 Bb5:2 | -:2 A5:0.5 C6:0.5 Eb6:0.5 D6:0.5 | Bb5:1 G5:0.5 Bb5:0.5 C6:0.5 E6:0.5 G6:1 |
+// H
+-:1 C6:0.5 D6:0.5 F6:1 D6:0.5 C6:0.5 | D6:1.5 Bb5:0.5 Ab5:1 F5:1 | -:1 C6:0.5 D6:0.5 F6:1 Ab6:0.5 A6:0.5 | G6:1 Eb6:0.5 C6:0.5 Eb6:0.5 D6:0.5 C6:0.5 A5:0.5 |
+Bb5:1.5 D6:0.5 F6:1 Ab6:1 | G#6:0.5 F6:0.5 D6:0.5 B5:0.5 D6:1.5 -:0.5 | C6:0.5 D6:0.5 F6:0.5 A6:1 F6:0.5 D6:0.5 C6:0.5 | Eb6:1 C6:0.5 A5:0.5 F#5:0.5 A5:0.5 C6:0.5 Eb6:0.5 |
+D6:1.5 Bb5:0.5 G5:1 Bb5:0.5 D6:0.5 | E6:0.5 G6:0.5 Bb6:1.5 G6:0.5 E6:0.5 C6:0.5 | F6:1 C6:0.5 A5:0.5 F#5:1 A5:0.5 C6:0.5 | Bb5:0.5 D6:0.5 F6:1 E6:0.5 C6:0.5 -:1 |
+// S
+-:0.5 A5:0.5 C6:0.5 Eb6:0.5 D6:0.5 C6:0.5 A5:0.5 F5:0.5 | D5:0.5 F5:0.5 Ab5:0.5 Bb5:0.5 D6:1 C6:0.5 Bb5:0.5 | A5:1 -:0.5 C6:0.5 F6:0.5 Eb6:0.5 D6:0.5 C6:0.5 | Bb5:0.5 G5:0.5 Eb5:0.5 G5:0.5 A5:0.5 C6:0.5 Eb6:0.5 G6:0.5 |
+F6:2 -:0.5 D6:0.5 F6:0.5 Ab6:0.5 | G#6:1 F6:0.5 D6:0.5 B5:1 -:1 | -:0.5 C6:0.5 Eb6:0.5 F6:0.5 G6:0.5 A6:0.5 C7:1 | A6:0.5 G6:0.5 Eb6:0.5 C6:0.5 D6:0.5 C6:0.5 A5:0.5 F#5:0.5 |
+-:4 | -:4 | -:1 F6:0.5 A6:0.5 C7:1 A6:0.5 F#6:0.5 | G6:0.5 F6:0.5 D6:0.5 Bb5:0.5 C6:0.5 E6:0.5 G6:1 |
+// H2
+-:1 C6:0.5 D6:0.5 F6:1 D6:0.5 C6:0.5 | D6:1.5 Bb5:0.5 Ab5:0.5 F5:0.5 D5:1 | -:1 C6:0.5 D6:0.5 F6:0.5 Ab6:0.5 A6:1 | C7:1 A6:0.5 G6:0.5 Eb6:1 C6:0.5 A5:0.5 |
+Bb5:1.5 D6:0.5 F6:1 Ab6:1 | G#6:0.5 F6:0.5 D6:0.5 B5:0.5 D6:1.5 -:0.5 | C6:0.5 D6:0.5 F6:0.5 A6:1 F6:0.5 D6:0.5 C6:0.5 | Eb6:1 C6:0.5 A5:0.5 F#5:0.5 A5:0.5 C6:0.5 Eb6:0.5 |
+D6:1.5 Bb5:0.5 G5:1 Bb5:0.5 D6:0.5 | E6:0.5 G6:0.5 Bb6:1.5 G6:0.5 E6:0.5 C6:0.5 | F6:1 C6:0.5 A5:0.5 F#5:1 A5:0.5 C6:0.5 | Bb5:0.5 D6:0.5 F6:1 E6:0.5 G6:0.5 Bb6:1 |
+// end
+A6:1 G6:0.5 F6:0.5 D6:1 Bb5:1 | C6:0.5 E6:0.5 G6:0.5 Bb6:0.5 A6:0.5 G6:0.5 E6:0.5 C6:0.5 | F6:0.5 A6:0.5 C7:1 Bb6:0.5 Ab6:0.5 F6:1 | F6!:4 |
 
-// 前奏4｜テーマ 12｜アドリブ 12｜テーマ 12｜おわり 4
-@pno piano len=0.5 vol=0.8 rev=0.25
-D6:1 Bb5:1 G5:2 | E6:1 C6:1 G5:2 | D6:1 Bb5:1 G5:1 Bb5:1 | C6:1 E6:1 G6:2 |
-$mH
-C6 A5 F5 A5 C6 D6 Eb6 E6 | F6:1 D6 Bb5 Ab5:1 F5:1 | A5:1/3 C6:1/3 F6:1/3 A6:1 G6 F6 D6:1 | Eb6 D6 C6 A5 F5:1 -:1 |
-Bb5 D6 F6 Ab6 Bb6:1 Ab6:1 | F6 D6 Bb5 Ab5 F5 Ab5 Bb5:1 | A5 C6 F6 A6 C6 F6 A6:1 | F#6 Eb6 D6 C6 A5 F#5 D5:1 |
-G5 Bb5 D6 F6 A6:1 G6:1 | E6 G6 Bb6:1 G6 E6 C6:1 | F6:1 C6:1 D6:1 F#6:1 | G6 F6 D6 Bb5 C6 E6 G6:1 |
-$mH
-F5:0.5 Ab5:0.5 A5:1 C6:0.5 D6:0.5 C6:1 | F6:1 D6:1 C6:1 A5:1 | G5:0.5 Bb5:0.5 D6:1 E6:1 C6:1 | F6!:4 |
+@bs bass vol=0.75
+-:16 |
+-:48 |
+// S
+-:4 | -:4 | -:4 | -:4 |
+-:4 | -:4 | -:4 | -:4 |
+G2:0.5 Bb2:0.5 D3:1 F3:0.5 D3:0.5 Bb2:1 | C3:0.5 E3:0.5 G3:0.5 Bb3:0.5 A3:1 G3:0.5 E3:0.5 | -:4 | -:4 |
+-:48 |
+-:16 |
 
 @comp piano vol=0.36 rev=0.25 pan=-0.2
-$vG | $vC | $vG | $vC |
-$vcyc $vcyc $vcyc
-$vF | $vF | $vGC | Eb4+A4+D5:4 |
+// intro
+G3+Bb3+F4:1.5 G3+Bb3+F4:0.5 -:2 | -:1 Bb3+C4+E4:0.5 -:1 Bb3+C4+E4:1 -:0.5 | A3+Eb4+F4:1.5 A3+Eb4+F4:0.5 -:1 C4+D4+Gb4:1 | Bb3+F4+G4:0.5 -:1 Bb3+F4+G4:1 -:0.5 C4+E4+Bb4:1 |
+// H
+A3+Eb4+F4:1.5 A3+Eb4+F4:0.5 -:2 | -:1.5 Bb3+D4+Ab4:0.5 -:1.5 Bb3+D4+Ab4:0.5 | A3+Eb4+F4:1.5 A3+Eb4+F4:0.5 -:1 A3+Eb4+F4:1 | Bb3+C4+Eb4:0.5 -:1 Bb3+C4+Eb4:1 -:0.5 A3+Eb4+F4:1 |
+Bb3+D4+Ab4:1.5 Bb3+D4+Ab4:0.5 -:2 | -:0.5 B3+D4+Ab4:1 -:0.5 B3+D4+Ab4:0.5 -:0.5 B3+D4+Ab4:1 | -:1 A3+Eb4+F4:0.5 -:1 A3+Eb4+F4:1 -:0.5 | A3+C4+G4:0.5 -:1 A3+C4+G4:1 -:0.5 C4+D4+Gb4:1 |
+Bb3+F4+G4:1.5 Bb3+F4+G4:0.5 -:1 Bb3+F4+G4:1 | -:1.5 C4+E4+Bb4:0.5 -:1.5 C4+E4+Bb4:0.5 | A3+Eb4+F4:0.5 -:1 A3+Eb4+F4:1 -:0.5 C4+D4+Gb4:1 | -:0.5 Bb3+F4+G4:1 -:0.5 C4+E4+Bb4:0.5 -:0.5 C4+E4+Bb4:1 |
+// S
+-:0.5 A3+Eb4+F4:1 -:0.5 A3+Eb4+F4:0.5 -:0.5 A3+Eb4+F4:1 | Bb3+D4+Ab4:1.5 Bb3+D4+Ab4:0.5 -:2 | -:1 A3+Eb4+F4:0.5 -:1 A3+Eb4+F4:1 -:0.5 | Bb3+C4+Eb4:0.5 -:1 Bb3+C4+Eb4:1 -:0.5 A3+Eb4+F4:1 |
+-:1.5 Bb3+D4+Ab4:0.5 -:1.5 Bb3+D4+Ab4:0.5 | B3+D4+Ab4:1.5 B3+D4+Ab4:0.5 -:1 B3+D4+Ab4:1 | -:0.5 A3+Eb4+F4:1 -:0.5 A3+Eb4+F4:0.5 -:0.5 A3+Eb4+F4:1 | A3+C4+G4:0.5 -:1 A3+C4+G4:1 -:0.5 C4+D4+Gb4:1 |
+Bb3+F4+G4!:1 -:3 | C4+E4+Bb4!:1 -:3 | A3+Eb4+F4:0.5 -:1 A3+Eb4+F4:1 -:0.5 C4+D4+Gb4:1 | Bb3+F4+G4:1.5 Bb3+F4+G4:0.5 -:1 C4+E4+Bb4:1 |
+// H2
+A3+Eb4+F4!:1 -:3 | Bb3+D4+Ab4!:1 -:3 | A3+Eb4+F4!:1 -:3 | Bb3+C4+Eb4:0.5 -:1 Bb3+C4+Eb4:1 -:0.5 A3+Eb4+F4:1 |
+Bb3+D4+Ab4:1.5 Bb3+D4+Ab4:0.5 -:2 | -:0.5 B3+D4+Ab4:1 -:0.5 B3+D4+Ab4:0.5 -:0.5 B3+D4+Ab4:1 | -:1 A3+Eb4+F4:0.5 -:1 A3+Eb4+F4:1 -:0.5 | A3+C4+G4:0.5 -:1 A3+C4+G4:1 -:0.5 C4+D4+Gb4:1 |
+Bb3+F4+G4:1.5 Bb3+F4+G4:0.5 -:1 Bb3+F4+G4:1 | -:1.5 C4+E4+Bb4:0.5 -:1.5 C4+E4+Bb4:0.5 | A3+Eb4+F4:0.5 -:1 A3+Eb4+F4:1 -:0.5 C4+D4+Gb4:1 | -:0.5 Bb3+F4+G4:1 -:0.5 C4+E4+Bb4:0.5 -:0.5 C4+E4+Bb4:1 |
+// end
+Bb3+F4+G4:1.5 Bb3+F4+G4:0.5 -:1 Bb3+F4+G4:1 | -:0.5 C4+E4+Bb4:1 -:0.5 C4+E4+Bb4:0.5 -:0.5 C4+E4+Bb4:1 | A3+Eb4+F4:2 Bb3+D4+Ab4:2 | A3+D4+F4!:4 |
 
 @bass bass vol=0.6
-G2 Bb2 D3 F3 | C3 Bb2 G2 E2 | G2 A2 Bb2 D3 | C3 D3 E3 C3 |
-$wcyc $wcyc $wcyc
-F2 A2 C3 D3 | F3 Eb3 D3 C3 | G2 Bb2 C3 E2 | F2:4 |
+// intro
+G2:1 Bb2:1 D3:1 B2:1 | C4:1 Bb3:1 G3:1 E3:1 | F2:1 A2:1 D3:1 Gb3:1 | G2:1 Bb2:1 C3:1 E3:1 |
+// H
+F2:1 A2:1 C3:1 A2:1 | Bb3:1 Ab3:1 F3:1 Gb2:1 | F2:1 C3:1 F3:1 Db2:1 | C3:1 Eb3:1 F2:1 A2:1 |
+Bb2:1 F3:1 Ab3:1 Bb2:1 | B2:1 D3:1 F3:1 Gb2:1 | F3:1 C3:1 A2:1 Ab2:1 | A2:1 C3:1 D3:1 Gb3:1 |
+G2:1 Bb2:1 D3:1 B2:1 | C4:1 Bb3:1 G3:1 E3:1 | F2:1 A2:1 D3:1 Gb3:1 | G2:1 Bb2:1 C3:1 E3:1 |
+// S
+F2:1 C3:1 F3:1 A2:1 | Bb3:1 F3:1 D3:1 Gb2:1 | F2:1 A2:1 C3:1 Db2:1 | C3:1 Eb3:1 F2:1 A2:1 |
+Bb3:1 Ab3:1 F3:1 Bb2:1 | B2:1 F3:1 Ab3:1 Gb2:1 | F2:1 F2:1 A2:1 Ab2:1 | A2:1 C3:1 D3:1 Gb3:1 |
+-:4 | -:4 | F2:1 A2:1 D3:1 Gb3:1 | G2:1 Bb2:1 C3:1 E3:1 |
+// H2
+F2:1 -:3 | Bb2:1 -:3 | F2:1 -:3 | C3:1 Eb3:1 F2:1 A2:1 |
+Bb2:1 F3:1 Ab3:1 Bb2:1 | B2:1 D3:1 F3:1 Gb2:1 | F3:1 C3:1 A2:1 Ab2:1 | A2:1 C3:1 D3:1 Gb3:1 |
+G2:1 Bb2:1 D3:1 B2:1 | C4:1 Bb3:1 G3:1 E3:1 | F2:1 A2:1 D3:1 Gb3:1 | G2:1 Bb2:1 C3:1 Ab2:1 |
+// end
+G2:1 Bb2:1 D3:1 B2:1 | C4:1 Bb3:1 G3:1 E3:1 | F2:1 A2:1 Bb2:1 Gb2:1 | F2:4 |
 
 @drums drums len=0.5 vol=0.42
-$j1 | $j1 | $j1 | $jF |
-$jcyc $jcyc $jcyc
-$j1 | $j2 | $jF | z+k:4 |
+// intro
+z - z+h z z - z+h z | z - z+h z z s?? z+h z | z - z+h z z - z+h z | z - z+h z s s?? s s |
+// H
+z+y - z+h z z - z+h z | z - z+h z z s?? z+h z | z - z+h z z - z+h z | z - z+h z z - z+h s?? |
+z k z+h z z - z+h z | z - z+h z z s?? z+h z | z - z+h z z - z+h z | z - z+h z z s?? z+h k |
+z - z+h z z - z+h z | z - z+h z z s?? z+h z | z k z+h z z - z+h z | z - z+h z s - t l |
+// S
+z+y - z+h z z - z+h z | z - z+h z z - z+h s?? | z k z+h z z - z+h z | z - z+h z z s?? z+h z |
+z - z+h z z - z+h z | z - z+h z z s?? z+h k | z - z+h z z s?? z+h z | z - z+h z s s?? s s |
+- - h - - p h - | - - h - - p h - | z k z+h z z - z+h z | z - z+h z s - t l |
+// H2
+k+y - - - - - h - | k+y - - - - - h - | k+y - - - - - h - | z - z+h z s s?? s s |
+z+y - z+h z z - z+h z | z - z+h z z s?? z+h z | z k z+h z z - z+h z | z - z+h z z - z+h s?? |
+z - z+h z z - z+h z | z - z+h z z s?? z+h k | z - z+h z z s?? z+h z | z - z+h z s s?? s s |
+// end
+z+y - z+h z z - z+h z | z k z+h z z - z+h z | s s?? s t s l k - | k+y:4 |
 `
 });
