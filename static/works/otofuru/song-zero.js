@@ -1,6 +1,6 @@
 /* 音ゲー「オトフル」の曲 4。歌つきのロック。詞・旋律・伴奏とも、このゲームのために書いたもの */
 (window.OTOFURU_SONGS=window.OTOFURU_SONGS||[]).push({
-  id: 'zero', title: 'ゼロから、はしれ', kind: '歌つきロック', bpm: 168, meter: 4,
+  id: 'zero', title: 'ゼロから、はしれ', kind: '歌つきロック', cat: 'うた', bpm: 168, meter: 4,
   melody: ['uta', 'solo'], drums: 'drums', lyrics: 'uta', extra: ['gtrL','gtrR'], extraGrid: 1,
   preview: [48, 32],
   light: [[0,0],[44,.1],[50,.7],[80,.7],[84,.3],[94,.3],[98,1],[144,1]],

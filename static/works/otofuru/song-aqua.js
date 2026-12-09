@@ -1,6 +1,6 @@
 /* 音ゲー「オトフル」の曲 6。歌のないリキッド・ドラムンベース（フルートの旋律、ハープの分散和音、半分の速さの静かな所） */
 (window.OTOFURU_SONGS=window.OTOFURU_SONGS||[]).push({
-  id: 'aqua', title: 'アクアダクト', kind: 'リキッド・ドラムンベース（歌なし）', bpm: 172, meter: 4,
+  id: 'aqua', title: 'アクアダクト', kind: 'リキッド・ドラムンベース', cat: 'ブレイク', bpm: 172, meter: 4,
   melody: ['fl'], drums: 'drums', lyrics: null, extra: ['ep'],
   preview: [112, 32],
   light: [[0,0],[12,.05],[20,.4],[76,.5],[84,.15],[108,.2],[116,1],[192,1]],

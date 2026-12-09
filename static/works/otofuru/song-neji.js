@@ -1,6 +1,6 @@
 /* 音ゲー「オトフル」の曲 3。3拍子のオルゴール。旋律・伴奏とも、このゲームのために書いたもの */
 (window.OTOFURU_SONGS=window.OTOFURU_SONGS||[]).push({
-  id: 'neji', title: 'ねじまき人形', kind: 'オルゴールのワルツ（3拍子）', bpm: 132, meter: 3,
+  id: 'neji', title: 'ねじまき人形', kind: 'オルゴールのワルツ（3拍子）', cat: 'うた', bpm: 132, meter: 3,
   melody: ['mb'], drums: 'drums', lyrics: null, extra: ['harp'], extraGrid: 1,
   preview: [48, 24],
   light: [[0,.1],[44,.1],[52,.6],[92,.6],[100,.25],[144,.8]],

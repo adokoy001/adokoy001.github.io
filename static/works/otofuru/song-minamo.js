@@ -1,6 +1,6 @@
 /* 音ゲー「オトフル」の曲 5。歌のないリキッド・ドラムンベース（ピアノの旋律、エレピの和音、うねる低音、やわらかいブレイク） */
 (window.OTOFURU_SONGS=window.OTOFURU_SONGS||[]).push({
-  id: 'minamo', title: 'ミナモ・ループ', kind: 'リキッド・ドラムンベース（歌なし）', bpm: 174, meter: 4,
+  id: 'minamo', title: 'ミナモ・ループ', kind: 'リキッド・ドラムンベース', cat: 'ブレイク', bpm: 174, meter: 4,
   melody: ['pno'], drums: 'drums', lyrics: null, extra: ['ep'],
   preview: [128, 32],
   light: [[0,.05],[28,.1],[36,.55],[92,.6],[100,.2],[124,.25],[132,1],[192,1]],

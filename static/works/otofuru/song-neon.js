@@ -1,6 +1,6 @@
 /* 音ゲー「オトフル」の曲 2。歌のないテクノ。旋律・伴奏とも、このゲームのために書いたもの */
 (window.OTOFURU_SONGS=window.OTOFURU_SONGS||[]).push({
-  id: 'neon', title: 'ネオン・ドリフト', kind: 'テクノ（歌なし）', bpm: 156, meter: 4,
+  id: 'neon', title: 'ネオン・ドリフト', kind: 'テクノ', cat: 'テクノ', bpm: 156, meter: 4,
   melody: ['lead'], drums: 'drums', lyrics: null, extra: ['bass'], extraGrid: 1,
   preview: [112, 32],
   light: [[0,0],[44,.1],[52,.5],[80,.3],[108,.4],[116,1],[160,1]],

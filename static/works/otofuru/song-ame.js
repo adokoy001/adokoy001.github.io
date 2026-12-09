@@ -1,7 +1,7 @@
 /* 音ゲー「オトフル」の曲 1。TextScore の譜面（OtoStudio 1.4.2）。詞・旋律・伴奏とも、このゲームのために書いたもの。
    ノーツは、譜面の melody のトラック（歌・旋律）から作る。むずかしい では extra のトラック（伴奏）からも作る */
 (window.OTOFURU_SONGS=window.OTOFURU_SONGS||[]).push({
-  id: 'ame', title: 'あめのち、ひかり', kind: '歌つきポップ', bpm: 140, meter: 4,
+  id: 'ame', title: 'あめのち、ひかり', kind: '歌つきポップ', cat: 'うた', bpm: 140, meter: 4,
   melody: ['uta', 'lead'], drums: 'drums', lyrics: 'uta', extra: ['keys'],
   preview: [64, 32],
   light: [[0,0],[60,0],[68,.55],[94,.55],[102,.22],[124,.22],[134,1],[176,1]],
