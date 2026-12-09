@@ -262,11 +262,11 @@ window.__otoFail=function(m){ if(window.__otoReady||window.__otoFailed) return; 
   if(n) n.textContent='ファイルを読みこめませんでした。少し待ってから、読みこみ直してください。（'+m+'）' };
 window.addEventListener('error',function(e){ var t=e&&e.target; if(t&&t!==window&&t.tagName!=='SCRIPT') return; window.__otoFail(t&&t.tagName==='SCRIPT'?(t.getAttribute('src')||'script'):(e&&e.message)||'error') },true);
 </script>
-<script src="otostudio.js?v=1d8b5836b1"></script>
-<script src="otolite.js?v=1d8b5836b1"></script>
-<script src="chart.js?v=1d8b5836b1"></script>
-<script src="vox-worker.js?v=1d8b5836b1"></script>
-<script src="song-ame.js?v=1d8b5836b1"></script><script src="song-zero.js?v=1d8b5836b1"></script><script src="song-neji.js?v=1d8b5836b1"></script><script src="song-neon.js?v=1d8b5836b1"></script><script src="song-yoake.js?v=1d8b5836b1"></script><script src="song-plankton.js?v=1d8b5836b1"></script><script src="song-room303.js?v=1d8b5836b1"></script><script src="song-rave.js?v=1d8b5836b1"></script><script src="song-drops.js?v=1d8b5836b1"></script><script src="song-touge.js?v=1d8b5836b1"></script><script src="song-throttle.js?v=1d8b5836b1"></script><script src="song-minamo.js?v=1d8b5836b1"></script><script src="song-aqua.js?v=1d8b5836b1"></script><script src="song-amadare.js?v=1d8b5836b1"></script><script src="song-metro.js?v=1d8b5836b1"></script><script src="song-shinkai.js?v=1d8b5836b1"></script><script src="song-garasu.js?v=1d8b5836b1"></script><script src="song-aster.js?v=1d8b5836b1"></script><script src="song-pixel.js?v=1d8b5836b1"></script><script src="song-stage.js?v=1d8b5836b1"></script><script src="song-engawa.js?v=1d8b5836b1"></script><script src="song-matsuri.js?v=1d8b5836b1"></script><script src="song-pool.js?v=1d8b5836b1"></script><script src="song-soda.js?v=1d8b5836b1"></script><script src="song-kasa.js?v=1d8b5836b1"></script><script src="song-buriki.js?v=1d8b5836b1"></script><script src="song-tokei.js?v=1d8b5836b1"></script><script src="song-canon.js?v=1d8b5836b1"></script>
+<script src="otostudio.js?v=db0aee8c9a"></script>
+<script src="otolite.js?v=db0aee8c9a"></script>
+<script src="chart.js?v=db0aee8c9a"></script>
+<script src="vox-worker.js?v=db0aee8c9a"></script>
+<script src="song-ame.js?v=db0aee8c9a"></script><script src="song-zero.js?v=db0aee8c9a"></script><script src="song-neji.js?v=db0aee8c9a"></script><script src="song-neon.js?v=db0aee8c9a"></script><script src="song-yoake.js?v=db0aee8c9a"></script><script src="song-plankton.js?v=db0aee8c9a"></script><script src="song-room303.js?v=db0aee8c9a"></script><script src="song-rave.js?v=db0aee8c9a"></script><script src="song-drops.js?v=db0aee8c9a"></script><script src="song-touge.js?v=db0aee8c9a"></script><script src="song-throttle.js?v=db0aee8c9a"></script><script src="song-minamo.js?v=db0aee8c9a"></script><script src="song-aqua.js?v=db0aee8c9a"></script><script src="song-amadare.js?v=db0aee8c9a"></script><script src="song-metro.js?v=db0aee8c9a"></script><script src="song-shinkai.js?v=db0aee8c9a"></script><script src="song-garasu.js?v=db0aee8c9a"></script><script src="song-aster.js?v=db0aee8c9a"></script><script src="song-pixel.js?v=db0aee8c9a"></script><script src="song-stage.js?v=db0aee8c9a"></script><script src="song-engawa.js?v=db0aee8c9a"></script><script src="song-matsuri.js?v=db0aee8c9a"></script><script src="song-pool.js?v=db0aee8c9a"></script><script src="song-soda.js?v=db0aee8c9a"></script><script src="song-kasa.js?v=db0aee8c9a"></script><script src="song-buriki.js?v=db0aee8c9a"></script><script src="song-tokei.js?v=db0aee8c9a"></script><script src="song-canon.js?v=db0aee8c9a"></script><script src="song-freude.js?v=db0aee8c9a"></script><script src="song-inverno.js?v=db0aee8c9a"></script><script src="song-cancan.js?v=db0aee8c9a"></script>
 <script>
 (function(){
 'use strict';
@@ -307,7 +307,8 @@ let FXN=SAVE.fx==='high'?1:SAVE.fx==='mid'?0.5:0;                               
 const DIFFS=[['easy','やさしい'],['normal','ふつう'],['hard','むずかしい']];
 function buildPhrases(S){                                                         // 歌詞：2小節でひと区切り
   const M=new Map(), span=2*S.meter;
-  if(S.lyrics) for(const e of S.parsed.events){ if(e.track.name!==S.lyrics||!e.ly) continue; const k=Math.floor(e.t/span+1e-6); if(!M.has(k)) M.set(k,[]); M.get(k).push({t:e.t*S.spb,ch:e.ly.ch+(e.ly.q?'っ':'')}) }
+  if(S.lyrics){ const E=S.parsed.events.filter(e=>e.track.name===S.lyrics&&e.ly), kOf=e=>Math.floor(e.t/span+1e-6);
+    E.forEach((e,i)=>{ const nx=E[i+1], k=S.words&&nx&&nx.ly.l&&kOf(nx)>kOf(e)?kOf(nx):kOf(e); if(!M.has(k)) M.set(k,[]); M.get(k).push({t:e.t*S.spb,ch:S.words?(S.words[i]||''):e.ly.ch+(e.ly.q?'っ':'')}) }) }
   return [...M.values()].map(a=>({a:a[0].t-0.6,b:a[a.length-1].t+1.3,ks:a}));
 }
 for(const S of SONGS){ S.spb=60/S.bpm; S.parsed=OL.bake(TS.parse(S.text)); S.sec=S.parsed.length*S.spb; S.charts={}; S.lv={}; S.phrases=buildPhrases(S); S.pulse=CH.pulses(S);
@@ -685,7 +686,8 @@ function frame(){
       g.globalAlpha=1; const n=Math.ceil(-now/S.spb/2); g.fillStyle=rgba(C.ink,0.92); g.font='700 '+Math.min(34,W*0.09)+'px '+FN; g.fillText(n>3?'READY':String(n),W/2,H*0.56) }
     else if(now<0.7&&FXN){ const k=now/0.7; g.fillStyle=rgba(C.lamp,1-k); g.font='400 '+Math.min(72,W*0.18)*(1+k*0.5)+'px '+FD; g.fillText('START',W/2,H*0.42) }
     const ph=S.phrases.find(p=>now>=p.a&&now<p.b);                                                       // 歌詞（歌ったかなが明るくなる）
-    if(ph){ const fs=Math.min(24,PW/14); g.font='700 '+fs+'px '+FB; const txt=ph.ks.map(k=>k.ch), ws=txt.map(c=>g.measureText(c).width+fs*0.16), tw=ws.reduce((a,b)=>a+b,0); let x=W/2-tw/2; const fade=Math.min(1,(now-ph.a)/0.3,(ph.b-now)/0.4);
+    if(ph){ let fs=Math.min(24,PW/14); g.font='700 '+fs+'px '+FB; const txt=ph.ks.map(k=>k.ch), wide=S.words?0:0.16; let ws=txt.map(c=>c?g.measureText(c).width+fs*wide:0), tw=ws.reduce((a,b)=>a+b,0);
+      if(tw>W*0.92){ const k=W*0.92/tw; fs*=k; g.font='700 '+fs+'px '+FB; ws=ws.map(w=>w*k); tw*=k } let x=W/2-tw/2; const fade=Math.min(1,(now-ph.a)/0.3,(ph.b-now)/0.4);
       g.textAlign='left'; g.shadowColor='rgba(0,0,0,.55)'; g.shadowBlur=8; for(let i=0;i<txt.length;i++){ const sung=now>=ph.ks[i].t; g.fillStyle=sung?rgba(C.lamp,fade):rgba(C.ink,0.5*fade); g.fillText(txt[i],x,H*0.15); x+=ws[i] } g.shadowBlur=0; g.textAlign='center' }
     if(combo>=3){ const k=Math.max(0,1-(pn-comboT)/140), fs=Math.min(60,W*0.14)*(1+0.22*k*(FXN?1:0)), col=combo>=100?C.lamp:combo>=50?K.glow:C.ink; g.fillStyle=rgba(col,0.55+0.4*k); g.font='700 '+fs+'px '+FN; g.fillText(String(combo),W/2,H*0.36); g.fillStyle=rgba(C.mute,0.9); g.font='700 11px '+FN; g.fillText('COMBO',W/2,H*0.36+Math.min(60,W*0.14)*0.64) }
     else if(missT){ const k=(pn-missT)/420; if(k<1){ g.fillStyle=rgba(C.bad,0.8*(1-k)); g.font='700 12px '+FN; g.fillText('COMBO BREAK',W/2+Math.sin(pn*0.09)*4*(1-k),H*0.36) } }

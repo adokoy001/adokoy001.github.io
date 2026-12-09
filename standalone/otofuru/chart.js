@@ -37,12 +37,12 @@ function build(S,diff){
   const free=(lane,t)=>holdEnd[lane]<t-1e-6;
   const place=(want,t,dir)=>{ if(free(want,t)) return want;
     for(let k=1;k<4;k++){ for(const s of dir>=0?[1,-1]:[-1,1]){ const l=want+s*k; if(l>=0&&l<4&&free(l,t)) return l } } return -1 };
-  let lane=1, prev=null, rep=0, pd='', pt=-9, pl=-1;
+  let lane=1, prev=null, prevT=-9, rep=0, rdir=0, pd='', pt=-9, pl=-1; const spread=!!S.spread;
   for(const c of K){ const e=c.e, p=c.p; let dir=0;
     if(prev!=null){ const d=p-prev; dir=Math.sign(d);
-      if(d===0){ if(++rep>=2){ lane+=lane<2?1:-1; rep=0 } }
-      else{ rep=0; lane+=dir*(Math.abs(d)>=5?2:1); if(lane>3) lane=6-lane; if(lane<0) lane=-lane } }
-    prev=p; let want=lane;
+      if(d===0){ if(++rep>=(spread&&(e.t-prevT)*SPB<0.12?1:2)){ if(spread){ if(!rdir) rdir=lane<2?1:-1; lane+=rdir; if(lane<=0||lane>=3) rdir=-rdir } else lane+=lane<2?1:-1; rep=0 } }   // 同じ高さが続くとき：2つごとに隣へ。曲に spread があれば、端で折り返して4つのレーンを行き来し、0.12 秒より詰まった連打は1つごとに隣へ移す（同じ音の連打が多い曲のため）
+      else{ rep=0; rdir=0; lane+=dir*(Math.abs(d)>=5?2:1); if(lane>3) lane=6-lane; if(lane<0) lane=-lane } }
+    prev=p; prevT=e.t; let want=lane;
     if(!isNum(e)){ const d=HIT.find(x=>e.notes.indexOf(x)>=0), dbl=pd===d&&e.t-pt<=0.5+1e-6, on=strength(nominal(e))===3;   // ドラム：キックは左の2つ、スネアは右の2つ。拍の頭は内側、ほかは外側。詰まった連打は、2つのレーンを行き来する
       const pair=d==='k'?[1,0]:d==='l'?[0,1]:d==='t'?[3,2]:[2,3]; want=dbl?(pl===pair[0]?pair[1]:pair[0]):(d==='k'||d==='s'||d==='c')&&!on?pair[1]:pair[0]; pd=d; pt=e.t }
     const l=place(want,e.t,dir); if(l<0) continue; lane=l; pl=l;
