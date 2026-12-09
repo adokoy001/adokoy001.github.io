@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="4つのレーンに音のしずくが降ってくる音ゲー。水面の線で叩くと、その音が鳴る。曲も歌声も、ページの中で計算して鳴らしている。">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+<title>オトフル</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=JetBrains+Mono:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+/* 配置：1画面のゲーム。奥にキャンバス（曲ごとの空。4レーンに音のしずくが降り、水面で受ける）、手前に札（入口・曲えらび・一時停止・結果）。
+   曲えらびのあいだは、選んだ曲のサビが流れ、奥でその曲のノーツが降る。見た目は1つに決める（夜。暗い地） */
+:root{
+  color-scheme:dark;
+  --night:#070d24; --deep:#101c44; --panel:#111d47; --line:#2c3f7c; --ink:#eaf2ff; --mute:#93a6cc;
+  --rain:#74d4ff; --lamp:#ffd27a; --bad:#ff8f9f; --song:#ffd27a;
+  --f-disp:"Dela Gothic One","Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  --f-num:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--night);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#stage{position:relative;height:100%;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#pauseBtn{position:absolute;top:10px;right:max(12px,env(safe-area-inset-right,0px));z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(7,13,36,.6);color:var(--ink);font:700 14px var(--f-num);cursor:pointer}
+.sheet{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;overflow-y:auto;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:linear-gradient(180deg,rgba(7,13,36,.86),rgba(10,16,40,.92))}
+.sheet.see{background:linear-gradient(180deg,rgba(6,10,28,.6),rgba(6,10,28,.8) 30%,rgba(6,10,28,.86))}
+.card{width:100%;max-width:400px;display:flex;flex-direction:column;gap:14px;margin:auto}
+.mark{font:700 11px var(--f-num);letter-spacing:.22em;color:var(--rain)}
+h1{font-family:var(--f-disp);font-weight:400;font-size:clamp(44px,15vw,64px);line-height:1.05;margin:0;letter-spacing:.04em;color:var(--ink);text-shadow:0 0 28px rgba(116,212,255,.35)}
+h1 b{font-weight:400;color:var(--lamp)}
+h2{font-family:var(--f-disp);font-weight:400;font-size:26px;margin:0;letter-spacing:.04em}
+.lab{font-size:11px;letter-spacing:.14em;color:var(--mute);font-weight:700}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+.songs{display:flex;flex-direction:column;gap:8px}
+.sg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;text-align:left;padding:9px 12px 8px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(17,29,71,.82);min-width:0}
+.sg .t{font-family:var(--f-disp);font-size:18px;line-height:1.35;letter-spacing:.03em;overflow-wrap:anywhere}
+.sg .k{grid-column:1;font-size:12px;color:var(--mute)}
+.sg .k i{font:500 11.5px var(--f-num);font-style:normal;margin-left:.8em;font-variant-numeric:tabular-nums}
+.sg .r{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font:700 12px var(--f-num);color:var(--mute);font-variant-numeric:tabular-nums}
+.sg[aria-pressed=true]{border-color:var(--song);box-shadow:inset 0 0 0 1px var(--song),0 0 22px -6px var(--song);background:rgba(17,29,71,.94)}
+.sg[aria-pressed=true] .t{color:var(--song)}
+.eq{display:flex;gap:2px;align-items:flex-end;height:14px;visibility:hidden}
+.sg[aria-pressed=true] .eq{visibility:visible}
+.eq i{width:3px;height:100%;background:var(--song);border-radius:1px;transform-origin:bottom;transform:scaleY(.25)}
+.eq.on i{animation:eq var(--beat,.43s) ease-in-out infinite alternate}
+.eq.on i:nth-child(2){animation-delay:calc(var(--beat,.43s) * -.5)}
+.eq.on i:nth-child(3){animation-delay:calc(var(--beat,.43s) * -.25)}
+@keyframes eq{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
+.diffs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.diff{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-width:0;padding:8px 10px 6px;border-radius:10px;border:1px solid var(--line);background:rgba(17,29,71,.82);text-align:left}
+.diff .n{font-weight:700;font-size:14.5px}
+.diff .c,.diff .b{font:500 11px var(--f-num);color:var(--mute);font-variant-numeric:tabular-nums}
+.diff[aria-pressed=true]{border-color:var(--lamp);box-shadow:inset 0 0 0 1px var(--lamp)}
+.diff[aria-pressed=true] .n{color:var(--lamp)}
+details{border:1px solid var(--line);border-radius:10px;background:rgba(17,29,71,.7);padding:0 12px}
+summary{cursor:pointer;font-size:13px;font-weight:700;padding:9px 0;color:var(--mute)}
+.opts{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 12px;align-items:center;font-size:13.5px;padding-bottom:6px}
+.opts output{font:500 12px var(--f-num);color:var(--lamp);min-width:4.2em;text-align:right;font-variant-numeric:tabular-nums}
+select{font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px;grid-column:2/4}
+input[type=range]{width:100%;accent-color:var(--lamp)}
+.hint{margin:0;font-size:12.5px;color:var(--mute)}
+details .hint{padding-bottom:10px}
+.go{min-height:54px;border-radius:27px;border:0;background:var(--lamp);color:#2a1a00;font-weight:700;font-size:17px;letter-spacing:.08em}
+.go:disabled{background:var(--panel);color:var(--mute);border:1px solid var(--line);cursor:default;font-size:14px;letter-spacing:.02em}
+.plain{min-height:46px;border-radius:23px;border:1px solid var(--line);background:transparent;font-weight:700}
+.rowb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rank{font-family:var(--f-disp);font-size:96px;line-height:1;color:var(--lamp);text-shadow:0 0 36px rgba(255,210,122,.5)}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:end}
+.res .big{font:700 30px var(--f-num);font-variant-numeric:tabular-nums}
+.tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0}
+.tally div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--panel)}
+.tally dt{font-size:10.5px;letter-spacing:.1em;color:var(--mute);font-weight:700}
+.tally dd{margin:0;font:700 18px var(--f-num);font-variant-numeric:tabular-nums}
+.fc{color:var(--lamp);font-weight:700;letter-spacing:.12em;font-size:13px}
+@media (max-height:640px){.card{gap:9px}h1{font-size:40px}.rank{font-size:64px}.sg{padding-block:6px 5px}.sg .t{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.eq.on i{animation:none;transform:scaleY(.7)}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" aria-label="4つのレーンに音のしずくが降ってくる画面。水面の線に重なるときにレーンを叩く"></canvas>
+  <button id="pauseBtn" type="button" aria-label="一時停止" hidden>II</button>
+
+  <div class="sheet" id="sStart">
+    <div class="card">
+      <div class="mark">OTOFURU ／ 4 LANES</div>
+      <h1>オト<b>フル</b></h1>
+      <p class="hint">音のしずくが、4つのレーンに降ってきます。水面の線に重なるときに、そのレーンを叩くと、その音が鳴ります。長いしずくは、終わりまで押したまま。</p>
+      <button class="go" id="enter" type="button">タップして はじめる</button>
+      <p class="hint">音が出ます。曲も歌声も、このページの中で計算して鳴らしています（録音も、音声ファイルも使っていません）。旋律は、叩いたときだけ鳴ります。外すと、その音は鳴りません。</p>
+    </div>
+  </div>
+
+  <div class="sheet see" id="sSelect" hidden>
+    <div class="card">
+      <div class="mark" id="selMark">SELECT</div>
+      <div class="songs" id="songs"></div>
+      <span class="lab">むずかしさ</span>
+      <div class="diffs" id="diffs"></div>
+      <details id="optBox">
+        <summary>速さ・判定のずれ・音の出し方</summary>
+        <div class="opts">
+          <label for="speed">降る速さ</label>
+          <select id="speed"><option value="1.5">ゆっくり</option><option value="1.15" selected>ふつう</option><option value="0.85">はやい</option></select>
+          <label for="off">判定のずれ</label>
+          <input type="range" id="off" min="-150" max="250" step="5" value="0">
+          <output id="offO">0 ms</output>
+          <label for="link">音の出し方</label>
+          <select id="link"><option value="tap" selected>叩いた瞬間に鳴らす</option><option value="gate">曲の時刻のまま鳴らす</option></select>
+          <label for="rev">残響</label>
+          <select id="rev"><option value="on" selected>あり</option><option value="off">なし（軽くなる）</option></select>
+        </div>
+        <p class="hint">音が遅れて聞こえるとき（Bluetooth のイヤホンなど）は、判定のずれを ＋ にしてください。遊んだあとの結果の画面でも、合わせられます。「叩いた瞬間に鳴らす」は、叩いたそのときに音を作ります（歌声だけは、曲の時刻のまま）。「曲の時刻のまま鳴らす」は、旋律を曲に合わせて流し、叩いているあいだだけ聞こえるようにします。音が遅れる端末では、こちらのほうが、ずれて聞こえません。音が途切れるときは、残響を「なし」にすると、音を作る手間が半分ほどになります。レーンは、画面のどの高さを叩いても届きます（キーボードは D F J K）。</p>
+      </details>
+      <button class="go" id="go" type="button">あそぶ</button>
+      <p class="hint" id="prep" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="sheet" id="sPause" hidden>
+    <div class="card">
+      <h2>一時停止</h2>
+      <button class="go" id="resume" type="button">つづける</button>
+      <div class="rowb"><button class="plain" id="retryP" type="button">はじめから</button><button class="plain" id="quitP" type="button">曲をえらぶ</button></div>
+      <p class="hint">つづけると、2秒ほど前から鳴り直します。</p>
+    </div>
+  </div>
+
+  <div class="sheet" id="sResult" hidden>
+    <div class="card">
+      <div class="mark" id="rHead">RESULT</div>
+      <h2 id="rSong"></h2>
+      <div class="res"><div class="rank" id="rRank">A</div><div><div class="big" id="rScore">0</div><div class="hint" id="rAcc"></div><div class="fc" id="rFC" hidden>FULL COMBO</div></div></div>
+      <dl class="tally">
+        <div><dt>PERFECT</dt><dd id="rP">0</dd></div><div><dt>GREAT</dt><dd id="rG">0</dd></div><div><dt>GOOD</dt><dd id="rO">0</dd></div><div><dt>MISS</dt><dd id="rM">0</dd></div>
+      </dl>
+      <p class="hint" id="rLate"></p>
+      <button class="plain" id="rFix" type="button" hidden></button>
+      <div class="rowb"><button class="go" id="retryR" type="button">もう一度</button><button class="plain" id="backR" type="button">曲をえらぶ</button></div>
+    </div>
+  </div>
+</div>
+<script src="otostudio.js"></script>
+<script src="otolite.js"></script>
+<script src="vox-worker.js"></script>
+<script src="song-ame.js"></script>
+<script src="song-neon.js"></script>
+<script src="song-neji.js"></script>
+<script src="song-zero.js"></script>
+<script src="song-minamo.js"></script>
+<script src="song-aqua.js"></script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id), SONGS=window.OTOFURU_SONGS||[], TS=window.TextScore;
+const cv=$('cv'), g=cv.getContext('2d');
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C={ink:css('--ink'),mute:css('--mute'),rain:css('--rain'),lamp:css('--lamp'),bad:css('--bad')};
+const FB=css('--f-body'), FD=css('--f-disp'), FN=css('--f-num');
+const REDUCE=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE=window.matchMedia&&window.matchMedia('(pointer:fine)').matches;
+const AUTO=location.hash==='#auto';
+const mmss=t=>Math.floor(t/60)+':'+String(Math.round(t%60)).padStart(2,'0');
+
+/* ---------- 設定と記録（この端末だけ。読めなくても遊べる） ---------- */
+const KEY='otofuru.v1'; let SAVE={best:{},speed:'1.15',off:0,diff:'normal',song:'ame',link:'tap',rev:'on'};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&typeof s==='object') SAVE=Object.assign(SAVE,s)}catch(e){}
+for(const k of ['easy','normal','hard']) if(SAVE.best[k]){ SAVE.best['ame.'+k]=SAVE.best[k]; delete SAVE.best[k] }   // 1曲だけだったころの記録
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(SAVE))}catch(e){}};
+
+/* ---------- 譜面 → ノーツ ---------- */
+const DIFFS=[['easy','やさしい'],['normal','ふつう'],['hard','むずかしい']];
+function buildChart(S,diff){
+  const P=S.parsed, SPB=S.spb;
+  const mel=P.events.filter(e=>S.melody.includes(e.track.name)&&typeof e.notes[0]==='number').sort((a,b)=>a.t-b.t);
+  const holdMin=diff==='easy'?2:1.5, N=[], holdEnd=[-9,-9,-9,-9];
+  const free=(lane,t)=>holdEnd[lane]<t-1e-6;
+  const place=(want,t,dir)=>{ if(free(want,t)) return want;                       // 長押し中のレーンは避ける
+    for(let k=1;k<4;k++){ for(const s of dir>=0?[1,-1]:[-1,1]){ const l=want+s*k; if(l>=0&&l<4&&free(l,t)) return l } } return -1 };
+  let lane=1, prev=null, rep=0, lastT=-9;
+  for(const e of mel){
+    if(e.t-lastT<1e-6) continue;                                                  // 同じ時刻に2つあれば、先のものだけ
+    if(diff==='easy'&&Math.abs(e.t-Math.round(e.t))>1e-6) continue;               // やさしい：拍の頭だけ
+    const p=Math.max.apply(null,e.notes); let dir=0;
+    if(prev!=null){ const d=p-prev; dir=Math.sign(d);
+      if(d===0){ if(++rep>=2){ lane+=lane<2?1:-1; rep=0 } }
+      else{ rep=0; lane+=dir*(Math.abs(d)>=5?2:1); if(lane>3) lane=6-lane; if(lane<0) lane=-lane } }
+    prev=p; const l=place(lane,e.t,dir); if(l<0) continue; lane=l; lastT=e.t;
+    const n={b:e.t,t:e.t*SPB,lane:l,end:0,grp:[e.track.idx]};
+    if(e.d>=holdMin){ n.end=(e.t+e.d-0.25)*SPB; holdEnd[l]=e.t+e.d-0.25+0.26 }
+    N.push(n);
+  }
+  if(diff==='hard'&&S.extra&&S.extra.length){                                    // むずかしい：伴奏のトラック（和音・低音・ギター）の音も、ノーツにする
+    const xt=P.tracks.filter(t=>S.extra.includes(t.name)), grp=xt.map(t=>t.idx), grid=S.extraGrid||0.5;
+    const xe=P.events.filter(e=>e.track===xt[0]&&typeof e.notes[0]==='number'&&Math.abs(e.t/grid-Math.round(e.t/grid))<1e-6&&e.t<P.length-0.5).sort((a,b)=>a.t-b.t);
+    const at=new Map(N.map(n=>[n.b.toFixed(3),n])), holds=N.filter(n=>n.end), busy=(l,b)=>holds.some(h=>h.lane===l&&b>h.b-0.3&&b<h.end/SPB+0.3);
+    const near=b=>{ let bl=-1,bd=9; for(const n of N){ const d=Math.abs(n.b-b); if(d<bd){bd=d;bl=n.lane} } return bd<0.6?bl:-1 };
+    const X=[], CAND=[[0,3,1,2],[2,1,3,0],[3,0,2,1],[1,2,0,3]]; let k=0, pl=-1, pb=-9;
+    for(const e of xe){ const m=at.get(e.t.toFixed(3));
+      if(m){ if(Math.abs(e.t/S.meter-Math.round(e.t/S.meter))>1e-6) continue; const l=3-m.lane; if(!busy(l,e.t)) X.push({b:e.t,t:e.t*SPB,lane:l,end:0,grp}); continue }   // 小節の頭で旋律と重なる所は、同時押し
+      const cand=CAND[k++%4], avoid=e.t-pb<0.6?pl:-1, nb=near(e.t); let l=cand.find(c=>!busy(c,e.t)&&c!==avoid&&c!==nb); if(l==null) l=cand.find(c=>!busy(c,e.t)&&c!==avoid); if(l==null) continue;
+      X.push({b:e.t,t:e.t*SPB,lane:l,end:0,grp}); pl=l; pb=e.t }
+    N.push.apply(N,X);
+  }
+  N.sort((a,b)=>a.t-b.t||a.lane-b.lane);
+  // ノーツごとに、鳴らす音を決める：そのトラックの、このノーツから次のノーツの手前までの音符（やさしい で飛ばした音符も、前のノーツが連れて鳴らす）
+  const by=new Map(); for(const n of N){ const k=n.grp.join(','); if(!by.has(k)) by.set(k,[]); by.get(k).push(n) }
+  for(const L of by.values()){ const T=L[0].grp.map(i=>P.tracks.find(t=>t.idx===i)), EV=T.map(t=>P.events.filter(e=>e.track===t&&typeof e.notes[0]==='number'));
+    L.forEach((n,i)=>{ const nb=i+1<L.length?L[i+1].b:Infinity; let end=n.b; n.snd=[];
+      T.forEach((t,j)=>{ for(const e of EV[j]){ if(e.t<n.b-1e-6||e.t>=nb-1e-6) continue; end=Math.max(end,e.t+e.d);
+        if(!/^voice/.test(t.inst)) n.snd.push({idx:t.idx,notes:e.notes,dur:e.d*SPB,vel:e.vel||1,dt:(e.t-n.b)*SPB}) } });
+      n.gEnd=end*SPB }) }
+  return N;
+}
+function buildPhrases(S){                                                         // 歌詞：2小節でひと区切り
+  const M=new Map(), span=2*S.meter;
+  if(S.lyrics) for(const e of S.parsed.events){ if(e.track.name!==S.lyrics||!e.ly) continue; const k=Math.floor(e.t/span+1e-6); if(!M.has(k)) M.set(k,[]); M.get(k).push({t:e.t*S.spb,ch:e.ly.ch+(e.ly.q?'っ':'')}) }
+  return [...M.values()].map(a=>({a:a[0].t-0.6,b:a[a.length-1].t+1.3,ks:a}));
+}
+for(const S of SONGS){ S.spb=60/S.bpm; S.parsed=TS.parse(S.text); S.sec=S.parsed.length*S.spb; S.charts={}; for(const [k] of DIFFS) S.charts[k]=buildChart(S,k); S.phrases=buildPhrases(S) }
+let cur=SONGS.find(s=>s.id===SAVE.song)||SONGS[0];
+
+/* ---------- 音：専用の軽いエンジン OtoLite で、その場で鳴らす ----------
+   伴奏は、小節ごとに先に波形にしたもの（同じ中身の小節は1回だけ作る）を流す。まだできていない小節は、音符を1つずつ作る。歌声は、裏（Worker）で作った1本の波形を流す。
+   旋律（むずかしい では伴奏の一部も）は、叩いたときだけ鳴る。鳴らし方は2つ：
+   tap ＝ 叩いた瞬間に、その音符を作って鳴らす（曲の中のそのトラックは鳴らさない）。長いしずくを途中で離すと、音も止まる。歌声だけは下の gate
+   gate ＝ 曲に合わせて流しておき、そのトラックの音量を、叩いたときに開け、音符の終わりで閉じる */
+let ac=null, eng=null, P=null, t0=0;
+const gates=new Map();
+function latency(){ const l=ac?(ac.outputLatency||ac.baseLatency||0):0; return (isFinite(l)?Math.min(l,0.5):0)+SAVE.off/1000 }
+const songNow=()=>ac?ac.currentTime-t0-latency():-9;
+const isVox=t=>/^voice/.test(t.inst);
+function linked(S){ const names=new Set(S.melody); if(diff==='hard') for(const n of S.extra||[]) names.add(n); return S.parsed.tracks.filter(t=>names.has(t.name)) }
+function stopSong(fade){ if(P){ try{ P.stop(fade||0) }catch(e){} P=null } gates.clear() }
+function startAt(sec){                                                           // sec 秒の所から鳴らす（負なら、そのぶん待ってから頭から）
+  stopSong(); const S=cur, L=linked(S), tap=SAVE.link!=='gate', closed=L.filter(t=>!tap||isVox(t)).map(t=>t.idx);
+  P=eng.play(S.parsed,{from:sec,skip:tap?L.filter(t=>!isVox(t)).map(t=>t.idx):[],closed}); t0=P.t0;
+  for(const i of closed) gates.set(i,P.gate(i)); voxAttach(S,P) }
+const GRACE=0.06;                                                                // 次の音符の頭を、少しだけ先まで通す（ぴったりより少し遅く叩いても、頭が切れない）
+function sound(n){                                                               // ノーツを受けた：その音を鳴らす
+  if(!ac||!P) return; const now=ac.currentTime;
+  for(const i of n.grp){ const G=gates.get(i); if(!G) continue; const end=t0+n.gEnd+GRACE;
+    try{ G.g.cancelScheduledValues(now); G.g.setTargetAtTime(G.vol,now,0.004); G.g.setTargetAtTime(0,Math.max(end,now+0.05),0.012) }catch(e){} }
+  if(SAVE.link!=='gate'){ n.hv=[]; for(const s of n.snd){ try{ const h=P.note(s.idx,s.notes,now+0.004+Math.max(0,s.dt),s.dur,s.vel); if(h&&s.dt<0.001) n.hv.push(h) }catch(e){ window.__otoErr=(window.__otoErr||0)+1; window.__otoErrMsg=String(e&&e.message||e) } } } }
+function hush(n){ if(!ac) return; const now=ac.currentTime;                      // 長いしずくを途中で離した：音を止める
+  for(const i of n.grp){ const G=gates.get(i); if(!G) continue; try{ G.g.cancelScheduledValues(now); G.g.setTargetAtTime(0,now,0.015) }catch(e){} }
+  for(const h of n.hv||[]) h.cut(now) }
+
+/* 歌声：曲ごとに、裏で1回だけ作る（Worker が使えなければ、この場で作る）。できたら、鳴っている曲に足す */
+const VOXB={}; let voxW=null, voxSeq=0, voxNoWorker=false; const voxWait=new Map();
+function voxJob(S){ if(!ac||!S.parsed.tracks.some(isVox)) return; if(VOXB[S.id]) return; const o=VOXB[S.id]={state:'wait',lines:null};
+  const done=lines=>{ o.lines=lines.map(l=>{ const b=ac.createBuffer(1,l.pcm.length,l.sr); b.copyToChannel(l.pcm,0); return {idx:l.idx,buf:b} }); o.state='ready'; if(P&&cur===S) voxAttach(S,P); if(pv&&pv.song===S) voxAttach(S,pv.p); prepShow() };
+  const local=()=>setTimeout(()=>{ try{ done(window.OtoFuruVox(TS,window.OtoVoice,S.text)) }catch(e){ o.state='fail'; prepShow() } },60);
+  if(voxNoWorker){ local(); return }
+  try{ if(!voxW){ voxW=new Worker('vox-worker.js'); voxW.onmessage=e=>{ const w=voxWait.get(e.data.id); if(!w) return; voxWait.delete(e.data.id); if(e.data.lines) w.done(e.data.lines); else w.local() };
+      voxW.onerror=()=>{ voxNoWorker=true; voxW=null; const all=[...voxWait.values()]; voxWait.clear(); for(const w of all) w.local() } }
+    const id=++voxSeq; voxWait.set(id,{done,local}); voxW.postMessage({id,text:S.text}) }catch(e){ voxNoWorker=true; voxW=null; local() } }
+function voxAttach(S,sess){ const o=VOXB[S.id]; if(!o||o.state!=='ready'||!sess||sess.dead||sess._vox) return; sess._vox=true; for(const l of o.lines) sess.setVox(l.idx,l.buf) }
+// 伴奏の書き置き：選んだ曲のぶんを作りはじめる。前に選んだ曲のぶんは1つだけ残して、あとは捨てる
+let warmKeep=[];
+function warm(S){ if(!eng) return; eng.warm(S.parsed,S.parsed.tracks.filter(t=>!isVox(t)&&!S.melody.includes(t.name)).map(t=>t.idx)).then(prepShow);
+  warmKeep=[S].concat(warmKeep.filter(x=>x!==S)); while(warmKeep.length>2) eng.drop(warmKeep.pop().parsed) }
+function prepShow(){ const e=$('prep'); if(!e||mode!=='select') return; const w=eng&&eng.warmState(cur.parsed), v=VOXB[cur.id], a=[];
+  if(w&&w.done<w.total) a.push('伴奏を用意しています '+w.done+'/'+w.total); if(v&&v.state==='wait') a.push('歌声を用意しています'); if(v&&v.state==='fail') a.push('歌声を作れませんでした（伴奏だけで遊べます）');
+  e.textContent=a.join('　')+(a.length?'（待たずに遊べます）':''); if(w&&w.done<w.total) setTimeout(prepShow,300) }
+
+/* 曲えらびのあいだ、選んだ曲のサビを流す */
+let pv=null;
+function pvStop(){ if(!pv) return; const p=pv; pv=null; clearTimeout(p.timer); try{ p.p.stop(0.25) }catch(e){} eqSync() }
+function pvPlay(){ if(!ac||mode!=='select'||document.hidden) return; const S=cur; if(pv&&pv.song===S) return; pvStop();
+  const a=S.preview[0], len=S.preview[1]*S.spb; let p; try{ p=eng.play(S.parsed,{from:a*S.spb,volume:0.8,fadeIn:0.5}) }catch(e){ return }
+  const me=pv={p,song:S,t0:p.t0,idx:S.charts[diff].findIndex(n=>n.b>=a),end:(a+S.preview[1])*S.spb}; voxAttach(S,p);
+  me.timer=setTimeout(()=>{ if(pv!==me) return; try{ p.stop(1) }catch(e){} pv=null; eqSync(); setTimeout(()=>{ if(!pv) pvPlay() },1100) },Math.max(1,len-1)*1000); eqSync() }
+function eqSync(){ for(const e of document.querySelectorAll('.eq')) e.classList.toggle('on',!!pv&&e.dataset.id===pv.song.id) }
+
+/* ---------- 遊びの状態 ---------- */
+const WIN={perfect:.055,great:.105,good:.16}, PTS={perfect:1000,great:700,good:400,miss:0};
+let mode='start', diff=SAVE.diff, notes=[], head=0, FALL=1.15, lead=2.4, pausedAt=0;
+let score=0, combo=0, maxCombo=0, cnt=null, total=0, devSum=0, devN=0;
+const down=[0,0,0,0], flash=[0,0,0,0], fx=[]; let popJ=null, wake=null;
+function reset(){ notes=cur.charts[diff].map(n=>({t:n.t,lane:n.lane,end:n.end,grp:n.grp,snd:n.snd,gEnd:n.gEnd,st:0,held:false}));  // st: 0 まだ／1 叩いた／2 おわり
+  head=0; score=0; combo=0; maxCombo=0; cnt={perfect:0,great:0,good:0,miss:0}; total=notes.length+notes.filter(n=>n.end).length; devSum=0; devN=0; fx.length=0; popJ=null; down.fill(0) }
+function judge(kind,lane,dt){ cnt[kind]++; score+=PTS[kind];
+  if(kind==='miss') combo=0; else{ combo++; if(combo>maxCombo) maxCombo=combo; if(dt!=null){ devSum+=dt; devN++ } fx.push({lane,t:performance.now(),k:kind}) }
+  popJ={k:kind,t:performance.now()} }
+function press(lane){ if(mode!=='play') return; flash[lane]=performance.now(); const now=songNow(); let best=null, bd=9;
+  for(let i=head;i<notes.length;i++){ const n=notes[i]; if(n.t-now>WIN.good) break; if(n.lane!==lane||n.st) continue; const d=Math.abs(n.t-now); if(d<bd){bd=d;best=n} }
+  if(!best||bd>WIN.good) return; const dt=now-best.t;
+  judge(bd<=WIN.perfect?'perfect':bd<=WIN.great?'great':'good',lane,dt); sound(best);
+  if(best.end){ best.st=1; best.held=true } else best.st=2 }
+function release(lane){ if(mode!=='play') return; const now=songNow();
+  for(let i=head;i<notes.length;i++){ const n=notes[i]; if(n.t-now>WIN.good) break; if(n.lane===lane&&n.st===1&&n.held){ n.held=false; if(now<n.end-0.14){ n.st=2; n.broke=true; judge('miss',lane); hush(n) } } } }
+function step(now){
+  while(head<notes.length&&notes[head].st===2) head++;
+  for(let i=head;i<notes.length;i++){ const n=notes[i]; if(n.t-now>WIN.good) break;
+    if(AUTO){ if(n.st===0&&now>=n.t){ judge('perfect',n.lane,0); sound(n); flash[n.lane]=performance.now(); if(n.end){n.st=1;n.held=true} else n.st=2 } }
+    else if(n.st===0&&now-n.t>WIN.good){ n.st=2; n.broke=true; judge('miss',n.lane); if(n.end) cnt.miss++ }
+    if(n.st===1&&now>=n.end-(n.held?0:0.14)){ n.st=2; judge('perfect',n.lane) } }
+  if(now>cur.sec+1.6) finish();
+}
+
+/* ---------- 入力：指（何本でも）とキー ---------- */
+let W=0,H=0,DPR=1,PX=0,PW=0,LW=0,JY=0;
+const ptr=new Map();
+const laneAt=x=>Math.max(0,Math.min(3,Math.floor((x-PX)/LW)));
+cv.addEventListener('pointerdown',e=>{ if(mode!=='play') return; e.preventDefault(); const r=cv.getBoundingClientRect(), l=laneAt(e.clientX-r.left); ptr.set(e.pointerId,l); try{cv.setPointerCapture(e.pointerId)}catch(_){} down[l]++; press(l) });
+const up=e=>{ const l=ptr.get(e.pointerId); if(l==null) return; ptr.delete(e.pointerId); if(--down[l]<=0){ down[l]=0; release(l) } };
+cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up); cv.addEventListener('contextmenu',e=>e.preventDefault());
+const KEYS={KeyD:0,KeyF:1,KeyJ:2,KeyK:3}, kd={};
+window.addEventListener('keydown',e=>{ if(e.code==='Escape'||e.code==='KeyP'){ if(mode==='play') pause(); else if(mode==='pause') resume(); return }
+  if(mode==='select'&&(e.code==='ArrowDown'||e.code==='ArrowUp')&&!/^(SELECT|INPUT)$/.test(e.target.tagName)){ const i=SONGS.indexOf(cur)+(e.code==='ArrowDown'?1:-1); pick(SONGS[(i+SONGS.length)%SONGS.length]); e.preventDefault(); return }
+  const l=KEYS[e.code]; if(l==null||e.repeat||kd[e.code]||mode!=='play') return; kd[e.code]=1; down[l]++; press(l); e.preventDefault() });
+window.addEventListener('keyup',e=>{ const l=KEYS[e.code]; if(l==null||!kd[e.code]) return; kd[e.code]=0; if(--down[l]<=0){ down[l]=0; release(l) } });
+
+/* ---------- 画面の切りかえ ---------- */
+function show(m){ mode=m; $('sStart').hidden=m!=='start'; $('sSelect').hidden=m!=='select'; $('sPause').hidden=m!=='pause'; $('sResult').hidden=m!=='result'; $('pauseBtn').hidden=m!=='play' }
+function unwake(){ if(wake){ try{wake.release()}catch(e){} wake=null } }
+async function enter(){                                                           // 入口：ここで音を有効にして、曲えらびへ
+  if(!ac){ const AC=window.AudioContext||window.webkitAudioContext; try{ ac=new AC({latencyHint:'interactive'}) }catch(e){ ac=new AC() } eng=window.OtoLite.create(ac,{volume:1.1,reverb:SAVE.rev!=='off'}) }
+  if(ac.state==='suspended'){ try{await ac.resume()}catch(e){} }
+  toSelect() }
+function toSelect(){ stopSong(); unwake(); show('select'); drawSongs(); drawDiffs(); warm(cur); voxJob(cur); pvPlay(); prepShow(); if(!toSelect.all){ toSelect.all=true; for(const S of SONGS) voxJob(S) } }   // 歌声は、ほかの曲のぶんも、裏で順に作っておく
+function pick(S){ if(S===cur) return; cur=S; SAVE.song=S.id; save(); drawSongs(); drawDiffs(); pvStop(); warm(S); voxJob(S); pvPlay(); prepShow() }
+async function begin(){
+  if(!ac) return; pvStop();
+  if(ac.state==='suspended'){ try{await ac.resume()}catch(e){} }
+  FALL=+SAVE.speed; lead=Math.max(2.2,FALL+1.2); reset(); show('play'); startAt(-lead);
+  try{ if(navigator.wakeLock) wake=await navigator.wakeLock.request('screen') }catch(e){}
+}
+function pause(){ if(mode!=='play') return; pausedAt=songNow(); stopSong(); ptr.clear(); down.fill(0); for(const k in kd) kd[k]=0; show('pause') }
+function resume(){ if(mode!=='pause') return; for(const n of notes) if(n.st===1) n.st=2;          // 押していた長いしずくは、済んだことにする
+  show('play'); startAt(pausedAt-2) }
+function finish(){ stopSong(0.8); unwake();
+  const acc=total?score/(total*1000):0, rank=acc>=.95?'S':acc>=.88?'A':acc>=.75?'B':acc>=.6?'C':'D', fc=cnt.miss===0;
+  $('rHead').textContent='RESULT ／ '+DIFFS.find(d=>d[0]===diff)[1]+(AUTO?' ／ 自動':''); $('rSong').textContent=cur.title;
+  $('rRank').textContent=rank; $('rScore').textContent=score.toLocaleString('ja-JP'); $('rAcc').textContent='正確さ '+(acc*100).toFixed(1)+'%　最大コンボ '+maxCombo;
+  $('rFC').hidden=!fc; $('rP').textContent=cnt.perfect; $('rG').textContent=cnt.great; $('rO').textContent=cnt.good; $('rM').textContent=cnt.miss;
+  const mean=devN>=12?Math.round(1000*devSum/devN/5)*5:0, fix=$('rFix');
+  $('rLate').textContent=devN>=12&&!AUTO?'叩いた時刻の平均は、'+(mean===0?'ぴったりでした。':Math.abs(mean)+' ミリ秒 '+(mean>0?'遅め':'早め')+'でした。'):'';
+  if(!AUTO&&devN>=12&&Math.abs(mean)>=20){ const to=Math.max(-150,Math.min(250,SAVE.off+mean)); fix.hidden=false; fix.textContent='判定のずれを '+(to>0?'+':'')+to+' ms に合わせる'; fix.onclick=()=>{ SAVE.off=to; save(); syncOpts(); fix.hidden=true; $('rLate').textContent='判定のずれを '+(to>0?'+':'')+to+' ms にしました。' } } else fix.hidden=true;
+  if(!AUTO){ const k=cur.id+'.'+diff, b=SAVE.best[k]; if(!b||score>b.score){ SAVE.best[k]={score,rank,fc}; save() } }
+  show('result');
+}
+function drawSongs(){ const box=$('songs'); box.textContent=''; $('selMark').textContent='SELECT ／ '+SONGS.length+' SONGS';
+  document.documentElement.style.setProperty('--song',cur.sky.glow);
+  for(const S of SONGS){ const b=document.createElement('button'); b.type='button'; b.className='sg'; b.id='song-'+S.id; b.setAttribute('aria-pressed',String(S===cur));
+    const t=document.createElement('span'); t.className='t'; t.textContent=S.title;
+    const k=document.createElement('span'); k.className='k'; k.textContent=S.kind; const m=document.createElement('i'); m.textContent='♩'+S.bpm+'　'+mmss(S.sec); k.append(m);
+    const r=document.createElement('span'); r.className='r'; const eq=document.createElement('span'); eq.className='eq'; eq.dataset.id=S.id; eq.style.setProperty('--beat',(S.spb).toFixed(3)+'s'); eq.append(document.createElement('i'),document.createElement('i'),document.createElement('i'));
+    const best=SAVE.best[S.id+'.'+diff], rk=document.createElement('span'); rk.textContent=best?best.rank+(best.fc?' FC':''):'—'; r.append(eq,rk);
+    b.append(t,r,k); b.addEventListener('click',()=>pick(S)); box.append(b) }
+  eqSync() }
+function drawDiffs(){ const box=$('diffs'); box.textContent='';
+  for(const [k,name] of DIFFS){ const b=document.createElement('button'); b.type='button'; b.className='diff'; b.id='diff-'+k; b.setAttribute('aria-pressed',String(k===diff));
+    const best=SAVE.best[cur.id+'.'+k]; for(const [c,t] of [['n',name],['c',cur.charts[k].length+' こ'],['b',best?best.rank+' '+best.score.toLocaleString('ja-JP'):'記録なし']]){ const s=document.createElement('span'); s.className=c; s.textContent=t; b.append(s) }
+    b.addEventListener('click',()=>{ diff=k; SAVE.diff=k; save(); drawDiffs(); drawSongs(); if(pv) pv.idx=cur.charts[diff].findIndex(n=>n.t>=ac.currentTime-pv.t0) }); box.append(b) } }
+function syncOpts(){ $('speed').value=SAVE.speed; if(!$('speed').value){ SAVE.speed='1.15'; $('speed').value='1.15' } $('link').value=SAVE.link==='gate'?'gate':'tap'; $('rev').value=SAVE.rev==='off'?'off':'on'; $('off').value=SAVE.off; $('offO').textContent=(SAVE.off>0?'+':'')+SAVE.off+' ms' }
+$('speed').addEventListener('change',()=>{ SAVE.speed=$('speed').value; save() });
+$('link').addEventListener('change',()=>{ SAVE.link=$('link').value; save() });
+$('rev').addEventListener('change',()=>{ SAVE.rev=$('rev').value; save(); if(eng){ eng.reverb=SAVE.rev!=='off'; if(mode==='select'){ pvStop(); pvPlay() } } });
+$('off').addEventListener('input',()=>{ SAVE.off=+$('off').value; $('offO').textContent=(SAVE.off>0?'+':'')+SAVE.off+' ms'; save() });
+$('enter').addEventListener('click',enter); $('go').addEventListener('click',begin); $('pauseBtn').addEventListener('click',pause); $('resume').addEventListener('click',resume);
+$('retryP').addEventListener('click',begin); $('quitP').addEventListener('click',toSelect); $('retryR').addEventListener('click',begin); $('backR').addEventListener('click',toSelect);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(mode==='play') pause(); pvStop() } else if(mode==='select') pvPlay() });
+
+/* ---------- 絵 ---------- */
+function resize(){ const r=cv.getBoundingClientRect(); DPR=Math.min(2,window.devicePixelRatio||1); W=Math.max(200,r.width); H=Math.max(200,r.height); cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+  PW=Math.min(W,520); PX=(W-PW)/2; LW=PW/4; JY=Math.round(H*0.8) }
+window.addEventListener('resize',resize);
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const mix=(a,b,k)=>{ const x=hex(a),y=hex(b); return 'rgb('+x.map((v,i)=>Math.round(v+(y[i]-v)*k)).join(',')+')' };
+const rgba=(h,a)=>{ const x=hex(h); return 'rgba('+x[0]+','+x[1]+','+x[2]+','+Math.max(0,Math.min(1,a))+')' };
+const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+function light(S,now){ const b=now/S.spb, K=S.light; if(b<=K[0][0]) return K[0][1];           // 0 夜 → 1 明るい空。曲ごとの折れ線
+  for(let i=1;i<K.length;i++) if(b<K[i][0]) return K[i-1][1]+(K[i][1]-K[i-1][1])*smooth((b-K[i-1][0])/(K[i][0]-K[i-1][0])); return K[K.length-1][1] }
+const RAIN=Array.from({length:70},(_,i)=>({x:(i*0.6180339)%1,s:0.55+((i*0.371)%1)*0.7,p:(i*0.137)%1,l:0.03+((i*0.53)%1)*0.05}));
+function rr(x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath() }
+function drop(n,now,fall,a,S){ const top=-30, span=JY-top, yOf=t=>JY-(t-now)/fall*span, nw=LW*0.74, nh=Math.max(14,Math.min(22,LW*0.24));
+  const cx=PX+(n.lane+0.5)*LW, col=n.lane===0||n.lane===3?S.sky.rain:S.sky.glow;
+  if(n.end){ const y1=n.st===1?JY:Math.min(yOf(n.t),JY+nh), y2=yOf(n.end); if(y1>y2&&y2<H){ g.fillStyle=rgba(col,(n.st===1&&n.held?0.5:0.26)*a); rr(cx-nw*0.3,y2,nw*0.6,y1-y2,Math.min(nw*0.3,(y1-y2)/2)); g.fill(); g.strokeStyle=rgba(col,0.8*a); g.lineWidth=1.5; g.stroke() }
+    if(n.st===1) return }
+  const y=yOf(n.t); if(y<top-nh||y>H+nh) return;
+  g.fillStyle=rgba(col,0.2*a); g.fillRect(cx-1,y-nh*2.6,2,nh*2.6);                                   // 尾
+  g.shadowColor=rgba(col,0.9*a); g.shadowBlur=a<0.5?0:14; g.fillStyle=rgba(col,a); rr(cx-nw/2,y-nh/2,nw,nh,nh/2); g.fill(); g.shadowBlur=0;
+  g.fillStyle=rgba('#ffffff',0.75*a); rr(cx-nw/2+6,y-nh/2+3,nw-12,3,1.5); g.fill() }
+function frame(){
+  if(eng) eng.pump();
+  const pn=performance.now(), S=cur, K=S.sky, demo=mode==='select'&&pv&&pv.song===S;
+  let now=mode==='play'?songNow():mode==='pause'?pausedAt:mode==='result'?S.sec:demo?ac.currentTime-pv.t0:-9;
+  if(mode==='play'){ step(now); if(mode!=='play') now=S.sec }
+  const L=mode==='start'?0:mode==='select'&&!demo?light(S,S.preview[0]*S.spb+0.01)*0.6:light(S,now), beat=now/S.spb, live=mode==='play'||demo, pulse=live&&now>0&&!REDUCE?Math.pow(1-(beat-Math.floor(beat)),3):0;
+  const LC=l=>l===0||l===3?K.rain:K.glow;
+  g.setTransform(DPR,0,0,DPR,0,0);
+  // 空
+  const sky=g.createLinearGradient(0,0,0,H); sky.addColorStop(0,mix(K.a[0],K.b[0],L)); sky.addColorStop(0.62,mix(K.a[1],K.b[1],L)); sky.addColorStop(0.8,mix(K.a[2],K.b[2],L*0.95)); sky.addColorStop(1,mix(K.a[3],K.b[3],L));
+  g.fillStyle=sky; g.fillRect(0,0,W,H);
+  if(L>0.02){ const sun=g.createRadialGradient(W/2,JY,0,W/2,JY,Math.max(W,H)*0.6); sun.addColorStop(0,rgba(K.glow,0.5*L)); sun.addColorStop(1,rgba(K.glow,0)); g.fillStyle=sun; g.fillRect(0,0,W,H) }
+  // 雨（曲ごとに、色と速さがちがう）
+  if(!REDUCE){ const a=0.3*(1-L*0.8), tt=pn/1000*K.fall; g.strokeStyle=rgba(K.rain,a); g.lineWidth=1; g.beginPath();
+    for(const d of RAIN){ const y=((tt*d.s*0.9+d.p)%1)*(JY+40)-20, x=d.x*W; g.moveTo(x,y); g.lineTo(x-2,y+H*d.l*Math.min(1,0.3+K.fall*0.7)) } g.stroke() }
+  // 曲えらびのあいだ：流れている所のノーツを、奥で自動で受ける
+  if(demo){ const N=S.charts[diff]; while(pv.idx>=0&&pv.idx<N.length&&N[pv.idx].t<=now){ const n=N[pv.idx++]; fx.push({lane:n.lane,t:pn,k:'perfect'}); flash[n.lane]=pn } }
+  // レーン
+  for(let l=0;l<4;l++){ const x=PX+l*LW, hold=down[l]>0, f=Math.max(0,1-(pn-flash[l])/180);
+    if(hold||f>0){ const gr=g.createLinearGradient(0,JY,0,JY-H*0.42); gr.addColorStop(0,rgba(LC(l),0.10+0.22*Math.max(f,hold?0.5:0))); gr.addColorStop(1,rgba(LC(l),0)); g.fillStyle=gr; g.fillRect(x,JY-H*0.42,LW,H*0.42) } }
+  g.strokeStyle=rgba(C.ink,0.08+0.10*pulse); g.lineWidth=1; g.beginPath(); for(let l=0;l<=4;l++){ const x=Math.round(PX+l*LW)+0.5; g.moveTo(x,0); g.lineTo(x,JY) } g.stroke();
+  // 水面
+  g.fillStyle=rgba('#04071a',0.5-0.25*L); g.fillRect(0,JY,W,H-JY);
+  g.strokeStyle=rgba(C.ink,0.75+0.25*pulse); g.lineWidth=2+pulse*1.5; g.beginPath(); g.moveTo(PX,JY); g.lineTo(PX+PW,JY); g.stroke();
+  for(let l=0;l<4;l++){ const cx=PX+(l+0.5)*LW; g.strokeStyle=rgba(LC(l),down[l]>0?0.9:0.35); g.lineWidth=down[l]>0?3:1.5; g.beginPath(); g.ellipse(cx,JY,LW*0.36,7,0,0,6.2832); g.stroke() }
+  // しずく
+  if(mode==='play'||mode==='pause'){
+    for(let i=head;i<notes.length;i++){ const n=notes[i]; if(n.t-now>FALL*1.05) break; if(n.st===2&&!n.broke) continue; if(n.st===2&&!n.end&&now-n.t>0.3) continue; drop(n,now,FALL,n.broke?0.3:1,S) } }
+  else if(demo){ const N=S.charts[diff]; for(let i=Math.max(0,pv.idx);i<N.length;i++){ const n=N[i]; if(n.t-now>1.2) break; if(n.t>pv.end) break; drop(n,now,1.15,0.8,S) } }
+  // 波紋
+  for(let i=fx.length-1;i>=0;i--){ const f=fx[i], k=(pn-f.t)/420; if(k>=1){ fx.splice(i,1); continue } const cx=PX+(f.lane+0.5)*LW, col=demo?LC(f.lane):f.k==='perfect'?C.lamp:f.k==='great'?C.rain:C.ink;
+    for(const s of [1,0.6]){ g.strokeStyle=rgba(col,(1-k)*0.9*s); g.lineWidth=2.5*(1-k)+0.5; g.beginPath(); g.ellipse(cx,JY,LW*(0.3+k*0.9*s),6+k*16*s,0,0,6.2832); g.stroke() } }
+  // 文字
+  g.textAlign='center'; g.textBaseline='middle';
+  if(mode==='play'||mode==='pause'){
+    if(now<0){ const n=Math.ceil(-now/S.spb/2); g.fillStyle=rgba(C.ink,0.9); g.font='400 '+Math.min(64,W*0.16)+'px '+FD; g.fillText(n>3?'READY':String(n),W/2,H*0.4) }
+    const ph=S.phrases.find(p=>now>=p.a&&now<p.b);                                                       // 歌詞（歌ったかなが明るくなる）
+    if(ph){ const fs=Math.min(24,PW/14); g.font='700 '+fs+'px '+FB; const txt=ph.ks.map(k=>k.ch), ws=txt.map(c=>g.measureText(c).width+fs*0.16), tw=ws.reduce((a,b)=>a+b,0); let x=W/2-tw/2; const fade=Math.min(1,(now-ph.a)/0.3,(ph.b-now)/0.4);
+      g.textAlign='left'; g.shadowColor='rgba(0,0,0,.55)'; g.shadowBlur=8; for(let i=0;i<txt.length;i++){ const sung=now>=ph.ks[i].t; g.fillStyle=sung?rgba(C.lamp,fade):rgba(C.ink,0.5*fade); g.fillText(txt[i],x,H*0.15); x+=ws[i] } g.shadowBlur=0; g.textAlign='center' }
+    if(combo>=3){ g.fillStyle=rgba(C.ink,0.5); g.font='700 '+Math.min(54,W*0.13)+'px '+FN; g.fillText(String(combo),W/2,H*0.36); g.fillStyle=rgba(C.mute,0.9); g.font='700 11px '+FN; g.fillText('COMBO',W/2,H*0.36+Math.min(54,W*0.13)*0.62) }
+    if(popJ){ const k=(pn-popJ.t)/520; if(k<1){ const col=popJ.k==='perfect'?C.lamp:popJ.k==='great'?C.rain:popJ.k==='good'?C.ink:C.bad; g.fillStyle=rgba(col,1-k*k); g.font='700 '+Math.min(22,W*0.055)+'px '+FN; g.fillText(popJ.k.toUpperCase(),W/2,JY-H*0.14-k*10) } }
+    g.textAlign='left'; g.fillStyle=rgba(C.ink,0.95); g.font='700 18px '+FN; g.fillText(String(score).padStart(6,'0'),Math.max(14,PX+10),30);
+    if(AUTO){ g.fillStyle=rgba(C.lamp,0.9); g.font='700 11px '+FN; g.fillText('AUTO',Math.max(14,PX+10),50) }
+    g.fillStyle=rgba(C.ink,0.14); g.fillRect(0,0,W,3); g.fillStyle=K.glow; g.fillRect(0,0,W*Math.max(0,Math.min(1,now/S.sec)),3);
+    if(!AUTO&&FINE&&now<4*S.spb){ g.textAlign='center'; g.fillStyle=rgba(C.mute,0.8); g.font='700 12px '+FN; ['D','F','J','K'].forEach((c,l)=>g.fillText(c,PX+(l+0.5)*LW,JY+26)) }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- はじめる ---------- */
+window.__oto={get mode(){return mode},get now(){return songNow()},get score(){return score},get cnt(){return cnt},get total(){return total},get cur(){return cur},get pv(){return pv},songs:SONGS,get P(){return P},get eng(){return eng},vox:VOXB,gates,enter,pick:id=>pick(SONGS.find(s=>s.id===id)),begin,pause,resume,toSelect,press,release};
+resize(); syncOpts(); drawSongs(); requestAnimationFrame(frame);
+if(!TS||!window.OtoLite||!SONGS.length) $('enter').disabled=true, $('enter').textContent='曲のファイルを読めませんでした。開き直してください';
+})();
+</script>
+</body>
+</html>
