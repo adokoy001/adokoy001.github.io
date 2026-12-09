@@ -24,7 +24,7 @@ function OtoFuruVox(TS,OV,text){
 }
 root.OtoFuruVox=OtoFuruVox;
 if(typeof importScripts==='function'&&typeof document==='undefined'){
-  importScripts('otostudio.js');
+  importScripts('otostudio.js'+(self.location&&self.location.search||''));   // ページがファイル名に版の印（?v=…）をつけているときは、同じ印で読む
   root.onmessage=e=>{ const id=e.data&&e.data.id;
     try{ const r=OtoFuruVox(root.TextScore,root.OtoVoice,e.data.text); root.postMessage({id,lines:r},r.map(x=>x.pcm.buffer)) }
     catch(err){ root.postMessage({id,error:String(err&&err.message||err)}) } };

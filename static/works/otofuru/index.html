@@ -171,8 +171,8 @@ input:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
     <div class="sub rise">RAIN RHYTHM ／ 4 LANES</div>
     <h1 class="logo" aria-label="オトフル"><span style="--i:0">オ</span><span style="--i:1">ト</span><span style="--i:2">フ</span><span style="--i:3">ル</span></h1>
     <p class="hint rise" style="--i:6">音のしずくが降ってきます。水面の線で叩くと、その音が鳴ります。</p>
-    <button class="go cutb rise" style="--i:8" id="enter" type="button">はじめる</button>
-    <div class="press rise" style="--i:10" id="pressHint">TAP TO START</div>
+    <button class="go cutb rise" style="--i:8" id="enter" type="button" disabled>よみこみ中…</button>
+    <div class="press rise" style="--i:10" id="pressHint">LOADING</div>
     <p class="hint rise" style="--i:12" id="titleNote">音が出ます。曲も歌声も、このページの中で計算して鳴らしています。</p>
   </section>
 
@@ -255,15 +255,24 @@ input:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
 
   <div id="wipe" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i></div>
 </div>
-<script src="otostudio.js"></script>
-<script src="otolite.js"></script>
-<script src="chart.js"></script>
-<script src="vox-worker.js"></script>
-<script src="song-ame.js"></script><script src="song-zero.js"></script><script src="song-neji.js"></script><script src="song-neon.js"></script><script src="song-yoake.js"></script><script src="song-plankton.js"></script><script src="song-room303.js"></script><script src="song-rave.js"></script><script src="song-drops.js"></script><script src="song-touge.js"></script><script src="song-throttle.js"></script><script src="song-minamo.js"></script><script src="song-aqua.js"></script><script src="song-amadare.js"></script><script src="song-metro.js"></script><script src="song-shinkai.js"></script><script src="song-garasu.js"></script><script src="song-aster.js"></script><script src="song-pixel.js"></script><script src="song-stage.js"></script><script src="song-engawa.js"></script><script src="song-matsuri.js"></script><script src="song-pool.js"></script><script src="song-soda.js"></script><script src="song-kasa.js"></script><script src="song-buriki.js"></script>
+<script>
+/* 曲やエンジンのファイルを読みこめなかったとき（古いファイルが端末に残っていて、新しいページと食いちがったときも）、タイトルにそう出して、読みこみ直せるようにする */
+window.__otoFail=function(m){ if(window.__otoReady||window.__otoFailed) return; window.__otoFailed=true; var b=document.getElementById('enter'), n=document.getElementById('titleNote'), h=document.getElementById('pressHint');
+  if(b){ b.disabled=false; b.textContent='読みこみ直す'; b.onclick=function(e){ e.stopPropagation(); location.reload() } } if(h) h.textContent='LOAD ERROR';
+  if(n) n.textContent='ファイルを読みこめませんでした。少し待ってから、読みこみ直してください。（'+m+'）' };
+window.addEventListener('error',function(e){ var t=e&&e.target; if(t&&t!==window&&t.tagName!=='SCRIPT') return; window.__otoFail(t&&t.tagName==='SCRIPT'?(t.getAttribute('src')||'script'):(e&&e.message)||'error') },true);
+</script>
+<script src="otostudio.js?v=fc3f948073"></script>
+<script src="otolite.js?v=fc3f948073"></script>
+<script src="chart.js?v=fc3f948073"></script>
+<script src="vox-worker.js?v=fc3f948073"></script>
+<script src="song-ame.js?v=fc3f948073"></script><script src="song-zero.js?v=fc3f948073"></script><script src="song-neji.js?v=fc3f948073"></script><script src="song-neon.js?v=fc3f948073"></script><script src="song-yoake.js?v=fc3f948073"></script><script src="song-plankton.js?v=fc3f948073"></script><script src="song-room303.js?v=fc3f948073"></script><script src="song-rave.js?v=fc3f948073"></script><script src="song-drops.js?v=fc3f948073"></script><script src="song-touge.js?v=fc3f948073"></script><script src="song-throttle.js?v=fc3f948073"></script><script src="song-minamo.js?v=fc3f948073"></script><script src="song-aqua.js?v=fc3f948073"></script><script src="song-amadare.js?v=fc3f948073"></script><script src="song-metro.js?v=fc3f948073"></script><script src="song-shinkai.js?v=fc3f948073"></script><script src="song-garasu.js?v=fc3f948073"></script><script src="song-aster.js?v=fc3f948073"></script><script src="song-pixel.js?v=fc3f948073"></script><script src="song-stage.js?v=fc3f948073"></script><script src="song-engawa.js?v=fc3f948073"></script><script src="song-matsuri.js?v=fc3f948073"></script><script src="song-pool.js?v=fc3f948073"></script><script src="song-soda.js?v=fc3f948073"></script><script src="song-kasa.js?v=fc3f948073"></script><script src="song-buriki.js?v=fc3f948073"></script>
 <script>
 (function(){
 'use strict';
 const $=id=>document.getElementById(id), SONGS=window.OTOFURU_SONGS||[], TS=window.TextScore, OL=window.OtoLite, CH=window.OtoFuruChart;
+if(!TS||!OL||!OL.bake||!CH||!SONGS.length){ window.__otoFail('ファイルが足りないか、古い'); return }
+const scEl=document.querySelector('script[src^="otolite.js"]'), VQ=scEl?scEl.getAttribute('src').replace(/^[^?]*/,''):'';   // ファイル名につけた版の印（あれば、Worker にも同じものをつける）
 const cv=$('cv'), g=cv.getContext('2d');
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const C={ink:css('--ink'),mute:css('--mute'),rain:css('--rain'),lamp:css('--lamp'),bad:css('--bad')};
@@ -351,7 +360,7 @@ function voxJob(S){ if(!ac||!S.parsed.tracks.some(isVox)) return; if(VOXB[S.id])
   const done=lines=>{ o.lines=lines.map(l=>{ const b=ac.createBuffer(1,l.pcm.length,l.sr); b.copyToChannel(l.pcm,0); return {idx:l.idx,buf:b} }); o.state='ready'; if(P&&cur===S) voxAttach(S,P); if(pv&&pv.song===S) voxAttach(S,pv.p); prepShow() };
   const local=()=>setTimeout(()=>{ try{ done(window.OtoFuruVox(TS,window.OtoVoice,S.text)) }catch(e){ o.state='fail'; prepShow() } },60);
   if(voxNoWorker){ local(); return }
-  try{ if(!voxW){ voxW=new Worker('vox-worker.js'); voxW.onmessage=e=>{ const w=voxWait.get(e.data.id); if(!w) return; voxWait.delete(e.data.id); if(e.data.lines) w.done(e.data.lines); else w.local() };
+  try{ if(!voxW){ voxW=new Worker('vox-worker.js'+VQ); voxW.onmessage=e=>{ const w=voxWait.get(e.data.id); if(!w) return; voxWait.delete(e.data.id); if(e.data.lines) w.done(e.data.lines); else w.local() };
       voxW.onerror=()=>{ voxNoWorker=true; voxW=null; const all=[...voxWait.values()]; voxWait.clear(); for(const w of all) w.local() } }
     const id=++voxSeq; voxWait.set(id,{done,local}); voxW.postMessage({id,text:S.text}) }catch(e){ voxNoWorker=true; voxW=null; local() } }
 function voxAttach(S,sess){ const o=VOXB[S.id]; if(!o||o.state!=='ready'||!sess||sess.dead||sess._vox) return; sess._vox=true; for(const l of o.lines) sess.setVox(l.idx,l.buf) }
@@ -440,10 +449,13 @@ function show(m){ mode=m; $('sTitle').hidden=m!=='title'; $('sSelect').hidden=m!
 function go(fn){ if(busy) return false; const w=$('wipe'); if(!FXN){ fn(); return true } busy=true; w.className='in';
   setTimeout(()=>{ try{ fn() }finally{ w.className='out'; setTimeout(()=>{ w.className=''; busy=false },340) } },380); return true }
 function unwake(){ if(wake){ try{wake.release()}catch(e){} wake=null } }
+function wakeAudio(){ if(!ac||ac.state==='running') return Promise.resolve(); let p; try{ p=ac.resume() }catch(e){ return Promise.resolve() }   // 音を有効にする。返事が来ない端末でも、0.4 秒で先へ進む
+  return Promise.race([Promise.resolve(p).catch(()=>{}),new Promise(r=>setTimeout(r,400))]) }
+let entering=false;
 async function enter(){                                                           // 入口：ここで音を有効にして、曲えらびへ
-  if(busy) return;
+  if(busy||entering||mode!=='title') return; entering=true;
   if(!ac){ const AC=window.AudioContext||window.webkitAudioContext; try{ ac=new AC({latencyHint:'interactive'}) }catch(e){ ac=new AC() } eng=OL.create(ac,{volume:1.1*SAVE.vol,reverb:SAVE.rev!=='off'}) }
-  if(ac.state==='suspended'){ try{await ac.resume()}catch(e){} }
+  await wakeAudio(); entering=false;
   sfx('start'); go(toSelect) }
 function toSelect(){ stopSong(); unwake(); show('select'); drawChips(); drawSongs(true); drawDetail(); warm(cur); voxJob(cur); pvPlay(); prepShow(); if(!toSelect.all){ toSelect.all=true; for(const S of SONGS) voxJob(S) } }   // 歌声は、ほかの曲のぶんも、裏で順に作っておく
 function quitToSelect(){ if(busy) return; sfx('back'); go(toSelect) }
@@ -455,7 +467,7 @@ function moveSong(d){ const L=shown(); if(!L.length) return; const i=L.indexOf(c
 function setDiff(k){ if(k===diff) return; diff=k; SAVE.diff=k; save(); sfx('move'); drawDetail(); syncSel(); if(pv) pv.idx=chartOf(cur,diff).findIndex(n=>n.t>=ac.currentTime-pv.t0) }
 function moveDiff(d){ const i=DIFFS.findIndex(x=>x[0]===diff); setDiff(DIFFS[Math.max(0,Math.min(2,i+d))][0]) }
 async function begin(){
-  if(!ac||busy) return; if(ac.state==='suspended'){ try{await ac.resume()}catch(e){} }
+  if(!ac||busy) return; await wakeAudio(); if(busy) return;
   sfx('start');
   go(()=>{ pvStop(); FALL=+SAVE.speed; lead=Math.max(2.6,FALL+1.4); reset(); show('play'); startAt(-lead); try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(w=>{ wake=w }).catch(()=>{}) }catch(e){} }) }
 function pause(){ if(mode!=='play'||finT) return; pausedAt=songNow(); stopSong(); ptr.clear(); down.fill(0); for(const k in kd) kd[k]=null; show('pause'); sfx('back'); const b=$('resume'); if(FINE) try{ b.focus({preventScroll:true}) }catch(e){} }
@@ -563,7 +575,7 @@ function drawKeys(){ const K=SAVE.keys, pr=$('presets'); pr.textContent=''; let 
     b.addEventListener('click',()=>{ capture={kind:'pause',slot:s}; sfx('move'); drawKeys() }); pc.append(b) }
   if(!K.lanes.every(a=>a.length)) $('keyHint').textContent='キーが入っていないレーンがあります。そのレーンは、キーでは叩けません。'; else $('keyHint').innerHTML='変えたい枠を選んでから、キーを押します。<kbd>Esc</kbd> でやめる、<kbd>Delete</kbd> で空にする。割り当てたキーを押すと、そのレーンが光ります。' }
 
-$('enter').addEventListener('click',enter); $('go').addEventListener('click',begin); $('pauseBtn').addEventListener('click',pause); $('resume').addEventListener('click',resume);
+$('enter').addEventListener('click',e=>{ e.stopPropagation(); enter() }); $('sTitle').addEventListener('click',enter); $('go').addEventListener('click',begin); $('pauseBtn').addEventListener('click',pause); $('resume').addEventListener('click',resume);
 $('retryP').addEventListener('click',begin); $('quitP').addEventListener('click',quitToSelect); $('retryR').addEventListener('click',begin); $('backR').addEventListener('click',quitToSelect);
 $('optBtn').addEventListener('click',openOption); $('keyBtn').addEventListener('click',openKeys); $('optKeys').addEventListener('click',openKeys); $('optBack').addEventListener('click',backToSelect); $('keyBack').addEventListener('click',backToSelect);
 $('keyReset').addEventListener('click',()=>{ capture=null; SAVE.keys=defKeys(); save(); keymap(); sfx('ok'); drawKeys() });
@@ -690,11 +702,10 @@ function frame(){
 }
 
 /* ---------- はじめる ---------- */
-if(FINE) $('pressHint').textContent='PRESS ENTER ／ CLICK';
 window.__oto={get mode(){return mode},get busy(){return busy},get now(){return songNow()},get score(){return score},get cnt(){return cnt},get total(){return total},get cur(){return cur},get diff(){return diff},get pv(){return pv},songs:SONGS,get P(){return P},get eng(){return eng},vox:VOXB,gates,save:()=>SAVE,
   enter,pick:id=>pick(SONGS.find(s=>s.id===id)),setDiff,begin,pause,resume,toSelect,quitToSelect,openOption,openKeys,backToSelect,press,release,chartOf,lvOf};
 resize(); show('title'); syncSel(); requestAnimationFrame(frame);
-if(!TS||!OL||!CH||!SONGS.length){ $('enter').disabled=true; $('enter').textContent='曲のファイルを読めませんでした。開き直してください' }
+$('enter').disabled=false; $('enter').textContent='はじめる'; $('pressHint').textContent=FINE?'PRESS ENTER ／ CLICK':'TAP TO START'; window.__otoReady=true;   // 用意ができた
 })();
 </script>
 </body>
