@@ -1,62 +1,150 @@
-/* 音ゲー「オトフル」の曲。ベートーヴェン「第九」の喜びの歌（1824年）を、ユーロビートに編曲したもの。歌はシラーの原詩（ドイツ語）の1番で、旋律は原曲のまま。2回めは全音あげて、ハモりを足す。間に入るシンセの型は、主題を2倍の速さにしたもの。src/songs/freude.py から作る */
+/* 音ゲー「オトフル」の曲。ベートーヴェン「第九」の喜びの歌（1824年）を、ユーロビートに編曲したもの。歌はシラーの原詩（ドイツ語）の1番で、旋律は原曲のまま。合唱（女声の旋律、アルト、テノール、バスと、旋律の1オクターブ上をビブラートをかけて歌うソプラノ2人。はじめは女声だけで、途中から男声とソプラノが入る）。2回めは全音あげる。間に入るシンセの型は、主題を2倍の速さにしたもの。src/songs/freude.py から作る */
 (window.OTOFURU_SONGS=window.OTOFURU_SONGS||[]).push({
   id: "freude", title: "喜びの歌", kind: "ユーロビート", cat: "アレンジ", bpm: 160, meter: 4,
-  melody: ["uta", "lead"], layer: ["lay"], drums: "drums", lyrics: "uta", extra: ["fill", "pno"], extraGrid: 1,
+  melody: ["uta", "lead"], layer: ["lay", "sop", "alt", "ten", "bas"], drums: "drums", lyrics: "uta", extra: ["fill", "pno"], extraGrid: 1,
   preview: [64, 32],
   light: [[0, 0.5], [14, 0.6], [16, 0.3], [32, 0.4], [48, 0.5], [62, 0.65], [64, 1], [80, 0.7], [94, 0.85], [96, 0.6], [112, 0.7], [128, 0.65], [142, 0.65], [144, 1], [160, 1], [176, 0.9], [184, 0.3]],
   sky: {"a": ["#020618", "#061040", "#0a1a66", "#020618"], "b": ["#0a2a9a", "#3a6ae0", "#fff3b0", "#081c6a"], "glow": "#ffe066", "rain": "#ffd84a", "fall": 1.6},
   words: ["Freu", "de, ", "schö", "ner ", "Göt", "ter", "fun", "ken, ", "Toch", "ter ", "aus ", "E", "ly", "si", "um, ", "wir ", "be", "tre", "ten ", "feu", "er", "trun", "ken, ", "Himm", "li", "sche, ", "dein ", "Hei", "lig", "tum! ", "Dei", "ne ", "Zau", "ber ", "bin", "den ", "", "wie", "der, ", "was ", "die ", "", "Mo", "de ", "streng ", "ge", "teilt; ", "Al", "", "le ", "Men", "schen ", "wer", "den ", "Brü", "der, ", "wo ", "dein ", "sanf", "ter ", "Flü", "gel ", "weilt. ", "Freu", "de, ", "schö", "ner ", "Göt", "ter", "fun", "ken, ", "Toch", "ter ", "aus ", "E", "ly", "si", "um, ", "wir ", "be", "tre", "ten ", "feu", "er", "trun", "ken, ", "Himm", "li", "sche, ", "dein ", "Hei", "lig", "tum! ", "Dei", "ne ", "Zau", "ber ", "bin", "den ", "", "wie", "der, ", "was ", "die ", "", "Mo", "de ", "streng ", "ge", "teilt; ", "Al", "", "le ", "Men", "schen ", "wer", "den ", "Brü", "der, ", "wo ", "dein ", "sanf", "ter ", "Flü", "gel ", "weilt. "],
+  lyricFx: "gloria",
   text: `title 喜びの歌
 tempo 160
 reverb 2.0
 delay 0.75
+// ensemble uta=2 alt=2 ten=2 bas=2 sop=2v
 
 // riff 4｜A 4｜A2 4｜B 4｜C 4｜riff2 4｜A3 4｜A4 4｜B2 4｜C2 4｜outro 4｜end 2
-@uta voiceh vol=1.4 rev=0.3 dly=0.06 reg=mix edge=0.3
+@uta voice vol=1.1 rev=0.4 dly=0.05
 -:16 |
 // A
 F#4:1 F#4:1 G4:1 A4:1 | A4:1 G4:1 F#4:1 E4:0.5 -:0.5 | D4:1 D4:1 E4:1 F#4:1 | F#4:1.5 E4:0.5 E4:1.5 -:0.5 |
-> [ f4OI d@ S3 nV g3 tV fUN k@n tOh tV aUs eI li zi Um ]
+> [de: frOY d@ S2 n6 g9 t6 fUN k@n tOx t6 aUs e ly zi Um ]
 // A2
 F#4:1 F#4:1 G4:1 A4:1 | A4:1 G4:1 F#4:1 E4:0.5 -:0.5 | D4:1 D4:1 E4:1 F#4:1 | E4:1.5 D4:0.5 D4:1.5 -:0.5 |
-> [ vi4 b@ t4eI t@n fOI V t4UN k@n hIm lI S@ daIn haI lIk tum ]
+> [de: vir b@ tre t@n fOY 6 trUN k@n hIm lI S@ daIn haI lIC tum ]
 // B
 E4:1 E4:1 F#4:1 D4:1 | E4:1 F#4:0.5 G4:0.5 F#4:1 D4:0.5 -:0.5 | E4:1 F#4:0.5 G4:0.5 F#4:1 E4:1 | D4:1 E4:1 A3:1 F#4:1 |
 // C
 F#4:1 F#4:1 G4:1 A4:1 | A4:1 G4:1 F#4:1 E4:0.5 -:0.5 | D4:1 D4:1 E4:1 F#4:1 | E4:1.5 D4:0.5 D4:2 |
-> [ daI n@ tsaU bV bIn d@n - vi dV vAs di - moU d@ St4EN g@ taIlt A - l@ mEn S@n veI d@n b4i dV voU daIn zAnf tV fli g@l vaIlt ]
+> [de: daI n@ tsaU b6 bIn d@n - vi d6 vas di - mo d@ StrEN g@ taIlt a - l@ mEn S@n ver d@n bry d6 vo daIn zanf t6 fly g@l vaIlt ]
 -:16 |
 // A3
 G#4:1 G#4:1 A4:1 B4:1 | B4:1 A4:1 G#4:1 F#4:0.5 -:0.5 | E4:1 E4:1 F#4:1 G#4:1 | G#4:1.5 F#4:0.5 F#4:1.5 -:0.5 |
-> [ f4OI d@ S3 nV g3 tV fUN k@n tOh tV aUs eI li zi Um ]
+> [de: frOY d@ S2 n6 g9 t6 fUN k@n tOx t6 aUs e ly zi Um ]
 // A4
 G#4:1 G#4:1 A4:1 B4:1 | B4:1 A4:1 G#4:1 F#4:0.5 -:0.5 | E4:1 E4:1 F#4:1 G#4:1 | F#4:1.5 E4:0.5 E4:1.5 -:0.5 |
-> [ vi4 b@ t4eI t@n fOI V t4UN k@n hIm lI S@ daIn haI lIk tum ]
+> [de: vir b@ tre t@n fOY 6 trUN k@n hIm lI S@ daIn haI lIC tum ]
 // B2
 F#4:1 F#4:1 G#4:1 E4:1 | F#4:1 G#4:0.5 A4:0.5 G#4:1 E4:0.5 -:0.5 | F#4:1 G#4:0.5 A4:0.5 G#4:1 F#4:1 | E4:1 F#4:1 B3:1 G#4:1 |
 // C2
 G#4:1 G#4:1 A4:1 B4:1 | B4:1 A4:1 G#4:1 F#4:0.5 -:0.5 | E4:1 E4:1 F#4:1 G#4:1 | F#4:1.5 E4:0.5 E4:2 |
-> [ daI n@ tsaU bV bIn d@n - vi dV vAs di - moU d@ St4EN g@ taIlt A - l@ mEn S@n veI d@n b4i dV voU daIn zAnf tV fli g@l vaIlt ]
+> [de: daI n@ tsaU b6 bIn d@n - vi d6 vas di - mo d@ StrEN g@ taIlt a - l@ mEn S@n ver d@n bry d6 vo daIn zanf t6 fly g@l vaIlt ]
 -:16 |
 -:8 |
 
-@cho voice vol=0.6 rev=0.4 pan=0.2
+@sop voice vol=1.15 rev=0.45 dly=0.05 pan=0.12 vib=2 reg=0.3 edge=0.45
 -:16 |
 -:16 |
--:16 |
--:16 |
+// A2
+F#5:1 F#5:1 G5:1 A5:1 | A5:1 G5:1 F#5:1 E5:0.5 -:0.5 | D5:1 D5:1 E5:1 F#5:1 | E5:1.5 D5:0.5 D5:1.5 -:0.5 |
+> [de: vir b@ tre t@n fOY 6 trUN k@n hIm lI S@ daIn haI lIC tum ]
+// B
+E5:1 E5:1 F#5:1 D5:1 | E5:1 F#5:0.5 G5:0.5 F#5:1 D5:0.5 -:0.5 | E5:1 F#5:0.5 G5:0.5 F#5:1 E5:1 | D5:1 E5:1 A4:1 F#5:1 |
 // C
-A4:1 A4:1 B4:1 D5:1 | C#5:1 B4:1 A4:1 G4:0.5 -:0.5 | F#4:1 F#4:1 G4:1 B4:1 | G4:1.5 F#4:0.5 F#4:2 |
-> [ A l@ mEn S@n veI d@n b4i dV voU daIn zAnf tV fli g@l vaIlt ]
+F#5:1 F#5:1 G5:1 A5:1 | A5:1 G5:1 F#5:1 E5:0.5 -:0.5 | D5:1 D5:1 E5:1 F#5:1 | E5:1.5 D5:0.5 D5:2 |
+> [de: daI n@ tsaU b6 bIn d@n - vi d6 vas di - mo d@ StrEN g@ taIlt a - l@ mEn S@n ver d@n bry d6 vo daIn zanf t6 fly g@l vaIlt ]
 -:16 |
--:16 |
+// A3
+G#5:1 G#5:1 A5:1 B5:1 | B5:1 A5:1 G#5:1 F#5:0.5 -:0.5 | E5:1 E5:1 F#5:1 G#5:1 | G#5:1.5 F#5:0.5 F#5:1.5 -:0.5 |
+> [de: frOY d@ S2 n6 g9 t6 fUN k@n tOx t6 aUs e ly zi Um ]
 // A4
-B4:1 B4:1 C#5:1 E5:1 | D#5:1 C#5:1 B4:1 A4:0.5 -:0.5 | G#4:1 G#4:1 A4:1 C#5:1 | A4:1.5 G#4:0.5 G#4:2 |
-> [ vi4 b@ t4eI t@n fOI V t4UN k@n hIm lI S@ daIn haI lIk tum ]
--:16 |
+G#5:1 G#5:1 A5:1 B5:1 | B5:1 A5:1 G#5:1 F#5:0.5 -:0.5 | E5:1 E5:1 F#5:1 G#5:1 | F#5:1.5 E5:0.5 E5:1.5 -:0.5 |
+> [de: vir b@ tre t@n fOY 6 trUN k@n hIm lI S@ daIn haI lIC tum ]
+// B2
+F#5:1 F#5:1 G#5:1 E5:1 | F#5:1 G#5:0.5 A5:0.5 G#5:1 E5:0.5 -:0.5 | F#5:1 G#5:0.5 A5:0.5 G#5:1 F#5:1 | E5:1 F#5:1 B4:1 G#5:1 |
 // C2
-B4:1 B4:1 C#5:1 E5:1 | D#5:1 C#5:1 B4:1 A4:0.5 -:0.5 | G#4:1 G#4:1 A4:1 C#5:1 | A4:1.5 G#4:0.5 G#4:2 |
-> [ A l@ mEn S@n veI d@n b4i dV voU daIn zAnf tV fli g@l vaIlt ]
+G#5:1 G#5:1 A5:1 B5:1 | B5:1 A5:1 G#5:1 F#5:0.5 -:0.5 | E5:1 E5:1 F#5:1 G#5:1 | F#5:1.5 E5:0.5 E5:2 |
+> [de: daI n@ tsaU b6 bIn d@n - vi d6 vas di - mo d@ StrEN g@ taIlt a - l@ mEn S@n ver d@n bry d6 vo daIn zanf t6 fly g@l vaIlt ]
+-:16 |
+-:8 |
+
+@alt voice vol=0.8 rev=0.4 pan=-0.3 size=1.19
+-:16 |
+// A
+D4:1 D4:1 E4:1 F#4:1 | E4:1 E4:1 C#4:1 C#4:0.5 -:0.5 | A3:1 A3:1 C#4:1 D4:1 | D4:1.5 C#4:0.5 C#4:1.5 -:0.5 |
+> [de: frOY d@ S2 n6 g9 t6 fUN k@n tOx t6 aUs e ly zi Um ]
+// A2
+D4:1 D4:1 E4:1 F#4:1 | E4:1 E4:1 C#4:1 C#4:0.5 -:0.5 | B3:1 B3:1 B3:1 D4:1 | C#4:1.5 A3:0.5 A3:1.5 -:0.5 |
+> [de: vir b@ tre t@n fOY 6 trUN k@n hIm lI S@ daIn haI lIC tum ]
+// B
+C#4:1 C#4:1 D4:1 A3:1 | C#4:1 D4:0.5 E4:0.5 D4:1 A3:0.5 -:0.5 | C#4:1 D4:0.5 E4:0.5 C#4:1 C#4:1 | B3:1 B3:1 G3:1 C#4:1 |
+// C
+D4:1 D4:1 E4:1 F#4:1 | E4:1 E4:1 C#4:1 C#4:0.5 -:0.5 | B3:1 B3:1 B3:1 D4:1 | C#4:1.5 A3:0.5 A3:2 |
+> [de: daI n@ tsaU b6 bIn d@n - vi d6 vas di - mo d@ StrEN g@ taIlt a - l@ mEn S@n ver d@n bry d6 vo daIn zanf t6 fly g@l vaIlt ]
+-:16 |
+// A3
+E4:1 E4:1 F#4:1 G#4:1 | F#4:1 F#4:1 D#4:1 D#4:0.5 -:0.5 | B3:1 B3:1 D#4:1 E4:1 | E4:1.5 D#4:0.5 D#4:1.5 -:0.5 |
+> [de: frOY d@ S2 n6 g9 t6 fUN k@n tOx t6 aUs e ly zi Um ]
+// A4
+E4:1 E4:1 F#4:1 G#4:1 | F#4:1 F#4:1 D#4:1 D#4:0.5 -:0.5 | C#4:1 C#4:1 C#4:1 E4:1 | D#4:1.5 B3:0.5 B3:1.5 -:0.5 |
+> [de: vir b@ tre t@n fOY 6 trUN k@n hIm lI S@ daIn haI lIC tum ]
+// B2
+D#4:1 D#4:1 E4:1 B3:1 | D#4:1 E4:0.5 F#4:0.5 E4:1 B3:0.5 -:0.5 | D#4:1 E4:0.5 F#4:0.5 D#4:1 D#4:1 | C#4:1 C#4:1 A3:1 D#4:1 |
+// C2
+E4:1 E4:1 F#4:1 G#4:1 | F#4:1 F#4:1 D#4:1 D#4:0.5 -:0.5 | C#4:1 C#4:1 C#4:1 E4:1 | D#4:1.5 B3:0.5 B3:2 |
+> [de: daI n@ tsaU b6 bIn d@n - vi d6 vas di - mo d@ StrEN g@ taIlt a - l@ mEn S@n ver d@n bry d6 vo daIn zanf t6 fly g@l vaIlt ]
+-:16 |
+-:8 |
+
+@ten voiceh vol=0.8 rev=0.4 pan=0.3
+-:16 |
+-:16 |
+// A2
+A3:1 A3:1 A3:1 A3:1 | C#4:1 C#4:1 A3:1 A3:0.5 -:0.5 | F#3:1 F#3:1 G3:1 B3:1 | G3:1.5 F#3:0.5 F#3:1.5 -:0.5 |
+> [de: vir b@ tre t@n fOY 6 trUN k@n hIm lI S@ daIn haI lIC tum ]
+// B
+A3:1 A3:1 A3:1 F#3:1 | A3:1 A3:0.5 A3:0.5 A3:1 F#3:0.5 -:0.5 | A3:1 A3:0.5 A3:0.5 A3:1 A3:1 | F#3:1 G#3:1 E3:1 G3:1 |
+// C
+A3:1 A3:1 A3:1 A3:1 | A3:1 A3:1 A3:1 A3:0.5 -:0.5 | F#3:1 F#3:1 G3:1 B3:1 | G3:1.5 F#3:0.5 F#3:2 |
+> [de: daI n@ tsaU b6 bIn d@n - vi d6 vas di - mo d@ StrEN g@ taIlt a - l@ mEn S@n ver d@n bry d6 vo daIn zanf t6 fly g@l vaIlt ]
+-:16 |
+// A3
+B3:1 B3:1 B3:1 B3:1 | D#4:1 D#4:1 B3:1 B3:0.5 -:0.5 | G#3:1 G#3:1 B3:1 B3:1 | B3:1.5 B3:0.5 B3:1.5 -:0.5 |
+> [de: frOY d@ S2 n6 g9 t6 fUN k@n tOx t6 aUs e ly zi Um ]
+// A4
+B3:1 B3:1 B3:1 B3:1 | D#4:1 D#4:1 B3:1 B3:0.5 -:0.5 | G#3:1 G#3:1 A3:1 C#4:1 | A3:1.5 G#3:0.5 G#3:1.5 -:0.5 |
+> [de: vir b@ tre t@n fOY 6 trUN k@n hIm lI S@ daIn haI lIC tum ]
+// B2
+B3:1 B3:1 B3:1 G#3:1 | B3:1 B3:0.5 B3:0.5 B3:1 G#3:0.5 -:0.5 | B3:1 B3:0.5 B3:0.5 B3:1 B3:1 | G#3:1 A#3:1 F#3:1 A3:1 |
+// C2
+B3:1 B3:1 B3:1 B3:1 | B3:1 B3:1 B3:1 B3:0.5 -:0.5 | G#3:1 G#3:1 A3:1 C#4:1 | A3:1.5 G#3:0.5 G#3:2 |
+> [de: daI n@ tsaU b6 bIn d@n - vi d6 vas di - mo d@ StrEN g@ taIlt a - l@ mEn S@n ver d@n bry d6 vo daIn zanf t6 fly g@l vaIlt ]
+-:16 |
+-:8 |
+
+@bas voicem vol=0.85 rev=0.4 pan=0.05
+-:16 |
+-:16 |
+// A2
+D3:1 D3:1 D3:1 D3:1 | A2:1 A2:1 A2:1 A2:0.5 -:0.5 | B2:1 B2:1 G2:1 G2:1 | A2:1.5 D3:0.5 D3:1.5 -:0.5 |
+> [de: vir b@ tre t@n fOY 6 trUN k@n hIm lI S@ daIn haI lIC tum ]
+// B
+A2:1 A2:1 D3:1 D3:1 | A2:1 A2:0.5 A2:0.5 D3:1 D3:0.5 -:0.5 | A2:1 A2:0.5 A2:0.5 F#3:1 F#3:1 | B2:1 E3:1 A2:1 A2:1 |
+// C
+D3:1 D3:1 D3:1 D3:1 | C#3:1 C#3:1 C#3:1 C#3:0.5 -:0.5 | B2:1 B2:1 G2:1 G2:1 | A2:1.5 D3:0.5 D3:2 |
+> [de: daI n@ tsaU b6 bIn d@n - vi d6 vas di - mo d@ StrEN g@ taIlt a - l@ mEn S@n ver d@n bry d6 vo daIn zanf t6 fly g@l vaIlt ]
+-:16 |
+// A3
+E3:1 E3:1 E3:1 E3:1 | B2:1 B2:1 B2:1 B2:0.5 -:0.5 | E3:1 E3:1 B2:1 E3:1 | B2:1.5 B2:0.5 B2:1.5 -:0.5 |
+> [de: frOY d@ S2 n6 g9 t6 fUN k@n tOx t6 aUs e ly zi Um ]
+// A4
+E3:1 E3:1 E3:1 E3:1 | B2:1 B2:1 B2:1 B2:0.5 -:0.5 | C#3:1 C#3:1 A2:1 A2:1 | B2:1.5 E3:0.5 E3:1.5 -:0.5 |
+> [de: vir b@ tre t@n fOY 6 trUN k@n hIm lI S@ daIn haI lIC tum ]
+// B2
+B2:1 B2:1 E3:1 E3:1 | B2:1 B2:0.5 B2:0.5 E3:1 E3:0.5 -:0.5 | B2:1 B2:0.5 B2:0.5 G#3:1 G#3:1 | C#3:1 F#3:1 B2:1 B2:1 |
+// C2
+E3:1 E3:1 E3:1 E3:1 | D#3:1 D#3:1 D#3:1 D#3:0.5 -:0.5 | C#3:1 C#3:1 A2:1 A2:1 | B2:1.5 E3:0.5 E3:2 |
+> [de: daI n@ tsaU b6 bIn d@n - vi d6 vas di - mo d@ StrEN g@ taIlt a - l@ mEn S@n ver d@n bry d6 vo daIn zanf t6 fly g@l vaIlt ]
 -:16 |
 -:8 |
 

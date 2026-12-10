@@ -959,17 +959,23 @@ const VOICED={g:1,d:1,b:1,j:1,z:1};
    長さは RSP の値（参照の声に寄せたもの）。ローカスの式・破裂と摩擦の雑音の帯域も RSP から（(推定) 文献を目安にした見積もりを含む）。強さの釣り合いは、歌声に合わせて決め直した */
 const CN={v:['f','l',1,60],T:['f','a',0,90],D:['f','a',1,50],Z:['f','y',1,65],N:['n','v',1,70],L:['x','a',1,70],R:['x','a',1,70],W:['x','l',1,60],Y:['x','y',1,60],   // ← 英語（0.8）
   k:['s','v',0,62],g:['s','v',1,50],t:['s','a',0,55],d:['s','a',1,45],p:['s','l',0,62],b:['s','l',1,50],ch:['a','y',0,80],ts:['a','a',0,80],j:['a','y',1,62],dz:['a','a',1,65],
-  s:['f','a',0,80],z:['f','a',1,60],sh:['f','y',0,85],f:['f','l',0,65],C:['f','y',0,70],h:['h','',0,65],n:['n','a',1,48],m:['n','l',1,52],r:['4','a',1,24]};
+  s:['f','a',0,80],z:['f','a',1,60],sh:['f','y',0,85],f:['f','l',0,65],C:['f','y',0,70],h:['h','',0,65],n:['n','a',1,48],m:['n','l',1,52],r:['4','a',1,24],
+  gC:['f','y',0,80],gX:['f','v',0,85],gL:['x','a',1,70]};       // ← ドイツ語：ich の ç（舌の前）、ach の x（奥）、語末でも暗くならない l。(推定) 雑音の帯域と強さは見積もり
 const LOCS={l:[.75,130],a:[.5,900],v:[.79,600],y:[.3,1600]},TRP={l:.04,a:.05,v:.06,y:.05},VOT={l:.02,a:.025,v:.04},
   BURN={l:[600,1,.9],a:[4800,1.1,.45],v:[0,3,1]},
-  FRS={v:[2800,.35,.03,.42],T:[4200,.4,.05,0],D:[2500,.35,.012,.42],Z:[3500,2.6,.3,.35],s:[6000,1.3,.36,0],z:[6000,1.3,.22,.35],sh:[3500,2.6,.56,0],ch:[4250,1.3,.7,0],j:[4250,1.3,.5,.3],ts:[5600,1.3,.36,0],dz:[6000,1.3,.26,.35],f:[2200,.4,.05,0],C:[4300,1.1,.1,0]};
+  FRS={v:[2800,.35,.03,.42],T:[4200,.4,.05,0],D:[2500,.35,.012,.42],Z:[3500,2.6,.3,.35],s:[6000,1.3,.36,0],z:[6000,1.3,.22,.35],sh:[3500,2.6,.56,0],ch:[4250,1.3,.7,0],j:[4250,1.3,.5,.3],ts:[5600,1.3,.36,0],dz:[6000,1.3,.26,.35],f:[2200,.4,.05,0],C:[4300,1.1,.1,0],gC:[3900,1.5,.3,0],gX:[1600,1.2,.32,0]};
 /* ---- 英語の音節（0.8）----
    英語を歌うために足した材料。値は、話し声の合成 RSP の英語の表（男の声）から移した（(推定) 強さは、歌声に合わせた見積もり）。
    母音：男の声の共鳴。声ごとの値は、その声の あいうえお が男の声の何倍かを、共鳴ごとにならして掛ける（XV）。'eI>' のように > のつく行は、二重母音の終わりの形
    接近音（XAP）：l・r・w・y の口の形。Ld は、語末の暗い l */
 const EVM={I:[400,1800,2570],E:[530,1680,2500],'{':[700,1750,2450],A:[730,1100,2500],O:[600,990,2570],U:[450,1100,2350],uw:[330,950,2200],V:[620,1220,2550],'@':[500,1400,2500],'3':[470,1270,1540],
-  eI:[480,1720,2520],'eI>':[330,2020,2600],aI:[710,1260,2550],'aI>':[400,1880,2500],oU:[540,1100,2300],'oU>':[450,900,2300],aU:[730,1350,2500],'aU>':[450,950,2350],OI:[550,960,2400],'OI>':[360,1820,2450]},
-  VD={eI:1,aI:1,oU:1,aU:1,OI:1},XAP={L:[310,1050,2880],R:[310,1060,1380],W:[290,610,2150],Y:[260,2200,3000],Ld:[430,850,2750]},GLD={y:[260,2200,3000],w:[290,610,2150],L:[310,1050,2880],R:[310,1060,1380]};
+  eI:[480,1720,2520],'eI>':[330,2020,2600],aI:[710,1260,2550],'aI>':[400,1880,2500],oU:[540,1100,2300],'oU>':[450,900,2300],aU:[730,1350,2500],'aU>':[450,950,2350],OI:[550,960,2400],'OI>':[360,1820,2450],
+  /* ドイツ語の母音（歌詞の [de: … ] 。オトフル用に足したもの）。男の声の共鳴 F1・F2 は、ドイツ語を母語とする男性5人の平均（Klosinski 2016、ジョージア大学の修士論文）を目安に、
+     この表の i・a に合うように F1 を少し上げてある。(推定) F3 と、6（語尾 -er の ɐ）、二重母音の行き先は、文献の値ではなく見積もり。あ（a）と い（i）、あいまい母音（@）は、もとの表のものを使う */
+  de_I:[370,1850,2550],de_e:[350,2100,2650],de_E:[480,1850,2500],de_O:[520,1030,2450],de_o:[370,760,2450],de_u:[300,820,2250],de_U:[390,1080,2300],
+  de_y:[280,1630,2150],de_Y:[350,1440,2250],de_2:[380,1440,2200],de_9:[470,1480,2350],de_6:[600,1300,2500],
+  de_aI:[720,1280,2500],'de_aI>':[390,1900,2550],de_aU:[720,1250,2500],'de_aU>':[430,950,2350],de_OY:[520,1030,2450],'de_OY>':[380,1500,2250]},
+  VD={eI:1,aI:1,oU:1,aU:1,OI:1,de_aI:1,de_aU:1,de_OY:1},XAP={L:[310,1050,2880],R:[310,1060,1380],W:[290,610,2150],Y:[260,2200,3000],Ld:[430,850,2750],gL:[310,1050,2880]},GLD={y:[260,2200,3000],w:[290,610,2150],L:[310,1050,2880],R:[310,1060,1380]};
 function XV(vc){const B=VOICES.otoko.V,r=[0,1,2].map(j=>Math.exp(['a','i','u','e','o'].reduce((s,v)=>s+Math.log(vc.V[v][j]/B[v][j]),0)/5)),o=Object.assign({},vc.V);
   for(const k in EVM)o[k]=EVM[k].map((y,j)=>y*r[j]);return o}
 const KT={};
@@ -1037,7 +1043,7 @@ function singNotes(N,o){
   let sd=(df(o.seed,1)*2654435761)>>>0;const R=()=>{sd=(sd+0x6D2B79F5)>>>0;let t=sd;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296},r2=(a,b)=>a+R()*(b-a);
   const SN=o.nat||null,VOB={b:1,d:1,g:1,z:1,j:1,v:1,D:1,Z:1},VLS={k:1,s:1,sh:1,t:1,ch:1,ts:1,h:1,f:1,p:1,T:1},
     pcAt=(A,u)=>{if(u<=A[0][0])return A[0][1];for(let i=1;i<A.length;i++)if(u<=A[i][0]){const a=A[i-1],b=A[i];return a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]||1)}return A[A.length-1][1]};
-  const tune=df(o.tune,1),shape=df(o.shape,1),brM=df(o.breath,1),onM=df(o.onset,1),vibM=df(o.vib,1),E=df(o.expr,1),gl0=o.glide||0,T0=o.pad||0,ROOM=df(o.room,.43);   // room: 音符の手前の何秒までに、息つぎと子音を収めるか
+  const tune=df(o.tune,1),shape=df(o.shape,1),brM=df(o.breath,1),onM=df(o.onset,1),vibM=df(o.vib,1),VLG=df(o.vibLeg,0)>0,E=df(o.expr,1),gl0=o.glide||0,T0=o.pad||0,ROOM=df(o.room,.43);   // room: 音符の手前の何秒までに、息つぎと子音を収めるか
   const V=vc.VX||(vc.VX=XV(vc)),br0=vc.breath*brM,onB=.5*onM,n0=N.length;
   const PF1=df(o._pf1,.6),PF2=df(o._pf2,.2),PUF=o.oldpuff?(x,bm)=>onB*x.ob:(x,bm)=>Math.min(onB*x.ob,br0*bm*onM*(x.first?PF1:PF2));   // 0.9.2：音符の頭の息は、伸ばしているあいだの息に比例（フレーズの頭 0.6 倍、つながった頭 0.2 倍まで）
   const INH=df(o.inhale,1),BATK=Math.max(0,df(o.batk,0)),BVG=df(o._bvg,.4),BVF=o.bvow&&V[o.bvow]&&V[o.bvow].length>=3?V[o.bvow]:null;   // 0.9.1：息を吸う音の大きさ／息の雑音を通す母音
@@ -1234,7 +1240,7 @@ function singNotes(N,o){
       else if(q.last&&E>0)tg-=.4*E*(1+1.5*q.sh)*(1-q.ed)*cl((x-(tE-.1))/.1,0,1.5);                  // 語尾は、少し下がりながら消える
       lv+=(w0*w0*(tg-lp)-2*zeta*w0*lv)*dtc;lp+=lv*dtc;
       dr+=((R()-.5)-dr)*.0025;
-      const long=e.vib>0||(e.join&&!q.last?e.dur>.5:e.dur>.4),want=long?(e.vib!=null?e.vib:1)*vibM*.34*(1+.12*(q.vel-1))*cl((ta-(e.vibDelay!=null?e.vibDelay:.19))/.32,0,1)*cl((tE-x)/.12,0,1)*(e.dur>1.3?1.15:1)*q.vb:0;vd+=(want-vd)*.02;
+      const long=e.vib>0||(e.join&&!q.last?e.dur>.5:e.dur>.4),want=long?(e.vib!=null?e.vib:1)*vibM*.34*(1+.12*(q.vel-1))*(VLG&&ni>0&&N[ni-1].join?1:cl((ta-(e.vibDelay!=null?e.vibDelay:.19))/.32,0,1))*(VLG&&e.join?1:cl((tE-x)/.12,0,1))*(e.dur>1.3?1.15:1)*q.vb:0;vd+=(want-vd)*.02;   // vibLeg（オトフル用に足したもの）：つながった音符のあいだでは、ゆらしを止めずに続ける（声楽のようなビブラート）。ふつうは、音符ごとに遅れて入り、終わりで消える
       vph+=dtc*(e.vibRate||5.5)*(1+.08*jit+.03*Math.min(1,ta));jit+=((R()-.5)-jit)*.3;
       const sv=Math.sin(6.2832*vph),fs=440*Math.pow(2,(lp+dr*7*E-69)/12);f0=fs*Math.pow(2,vd*sv/12)*(1+.012*jit);inc=f0/SR;
       trm=1+.09*vd*sv+.03*jit*E;                                          // ビブラートは、強さもわずかにゆれる
@@ -1453,13 +1459,19 @@ const OtoVoice=(function(){
      頭の子音のうち、母音のすぐ前の l r w j は「わたり」に、その前の1つが拍の子音に、さらに前（s など）は pre に入る。' % : は読みとばす */
   const ESY=['tS','dZ','eI','aI','oU','aU','OI'],EVW={i:'i',I:'I',E:'E','{':'{',A:'A',O:'O',U:'U',u:'uw',V:'V','@':'@','3':'3',eI:'eI',aI:'aI',oU:'oU',aU:'aU',OI:'OI'},
     ECN={p:'p',b:'b',t:'t',d:'d',k:'k',g:'g',s:'s',z:'z',h:'h',m:'m',n:'n',S:'sh',tS:'ch',dZ:'j',f:'f',v:'v',T:'T',D:'D',Z:'Z',N:'N','4':'r',l:'L',L:'L',r:'R',w:'W',j:'Y'},
-    APG={L:'L',R:'R',W:'w',Y:'y'},DIP={eI:1,aI:1,oU:1,aU:1,OI:1};
-  function syllable(tok,warn){
-    const on=[],co=[];let v=null;
+    APG={L:'L',R:'R',W:'w',Y:'y'},DIP={eI:1,aI:1,oU:1,aU:1,OI:1,de_aI:1,de_aU:1,de_OY:1};
+  /* ドイツ語の音節（[de: … ]。オトフル用に足したもの）。記号は SAMPA にならう。長さの印 : は読みとばす（長い母音と短い母音は、記号そのものが違う）
+       母音  i（Liebe）I（bitte）e（Leben）E（Bett）a（Mann・Name）o（Mode）O（Tochter）u（gut）U（Mutter）y（Brüder）Y（Glück）2（schön）9（Götter）@（-e）6（-er）  aI（dein）aU（aus）OY（Freude）
+       子音  p b t d k g f v（w の音）s z（s の濁った音）S（sch）Z C（ich）x（ach）h m n N（ng）l r（はじく r）j（ja）。z は t+s、pf は p+f と書く
+     英語とのちがい：語末の l は暗くしない。r・R は、どちらも舌先ではじく（歌の発音） */
+  const DSY=['aI','aU','OY'],DVW={i:'i',I:'de_I',e:'de_e',E:'de_E',a:'a',o:'de_o',O:'de_O',u:'de_u',U:'de_U',y:'de_y',Y:'de_Y','2':'de_2','9':'de_9','@':'@','6':'de_6',aI:'de_aI',aU:'de_aU',OY:'de_OY'},
+    DCN={p:'p',b:'b',t:'t',d:'d',k:'k',g:'g',f:'f',v:'v',s:'s',z:'z',S:'sh',Z:'Z',C:'gC',x:'gX',h:'h',m:'m',n:'n',N:'N',l:'L',r:'r',R:'r','4':'r',j:'Y'},DCO={L:'gL'};
+  function syllable(tok,warn,de){
+    const on=[],co=[],SY=de?DSY:ESY,VT=de?DVW:EVW,CT=de?DCN:ECN;let v=null;
     for(let i=0;i<tok.length;i++){const ch=tok[i];if(ch==="'"||ch==='%'||ch===':'||ch==='ˈ'||ch==='ˌ'||ch==='.'||ch===','||ch==='!'||ch==='?')continue;
-      let p=ESY.find(x=>tok.startsWith(x,i));if(p)i++;else p=ch;
-      if(EVW[p]){if(v){warn.push({msg:'1つの音節に母音が2つあります（歌詞の [ ] の中は、音節ごとに空白で区切ります。1音節が音符1つ）',near:tok});return null}v=EVW[p]}
-      else if(ECN[p])(v?co:on).push(ECN[p]);
+      let p=SY.find(x=>tok.startsWith(x,i));if(p)i++;else p=ch;
+      if(VT[p]){if(v){warn.push({msg:'1つの音節に母音が2つあります（歌詞の [ ] の中は、音節ごとに空白で区切ります。1音節が音符1つ）',near:tok});return null}v=VT[p]}
+      else if(CT[p])(v?co:on).push(v&&de&&DCO[CT[p]]||CT[p]);
       else{warn.push({msg:'歌詞の [ ] の中に、知らない記号「'+ch+'」',near:tok});return null}}
     if(!v){warn.push({msg:'音節に母音がありません（little は lI t@l のように、@ を入れます）',near:tok});return null}
     const m={c:'',g:'',v,ch:tok.replace(/['%:]/g,'')};
@@ -1487,13 +1499,15 @@ const OtoVoice=(function(){
     String(text).split(/\[([^\]]*)\]/).forEach((part,bx)=>{
       if(!(bx%2)){japanese(part);return}
       let prev=null;
+      let de=false;                                                                    // [de: … ]：この [ ] の中は、ドイツ語の記号で読む
       part.split(/(【[^】]*】)/).forEach(seg=>{if(/^【/.test(seg)){line+=seg;return}
         for(const tok of seg.trim().split(/\s+/).filter(Boolean)){
+          if(tok==='de:'&&!prev){de=true;continue}
           if(tok==='-'||tok==='ー'||tok==='~'){const o={};
             if(prev){if(prev.coda){o.coda=prev.coda;delete prev.coda}const d=prev.dg||(prev.v&&DIP[prev.v]?prev.v:null);if(d){o.dg=d;delete prev.dg;if(prev.v)prev.nog=1}}
             else warn.push({msg:'- （前の音節を伸ばす）の前に、音節がありません',near:seg});
             line+='ー';ov.push(o);prev=o;continue}
-          const m=syllable(tok,warn);if(!m)continue;line+='あ';ov.push(m);prev=m}})});
+          const m=syllable(tok,warn,de);if(!m)continue;line+='あ';ov.push(m);prev=m}})});
     const M=OtoSing.kana(line);M.forEach((m,i)=>{if(ov[i])Object.assign(m,ov[i])});
     return M}
   const isNoteTok=x=>/^([A-Ga-g][#b]?-?\d|[Rr_])[!?]*(:[\d.]+)?[!?]*$/.test(x);
@@ -1896,6 +1910,9 @@ root.OtoVoice=OtoVoice;__OV=OtoVoice;
  *           eI（day）aI（my）oU（go）aU（now）OI（boy）
  *     子音  p b t d k g f v T（thin）D（this）s z S（she）Z（vision）tS（church）dZ（judge）h m n N（sing）l r w j（yes）4（はじき）
  *   ・音節は、頭の子音（いくつでも）＋母音1つ＋語末の子音（いくつでも）。母音のない音節は書けない（little は lI t@l）
+ *   ドイツ語の歌詞（オトフル用に足したもの）: [ ] の頭に de: と書くと、その [ ] の中はドイツ語の記号（SAMPA にならう）で読む。[de: frOY d@ S2 n6 g9 t6 fUN k@n ]
+ *     母音  i（Liebe）I（bitte）e（Leben）E（Bett）a（Mann）o（Mode）O（Tochter）u（gut）U（Mutter）y（Brüder）Y（Glück）2（schön）9（Götter）@（-e）6（-er）aI aU OY
+ *     子音  p b t d k g f v s z S Z C（ich）x（ach）h m n N l r j。z の字は ts、pf は pf と書く。r は舌先ではじく。語末の l は暗くしない
  *   ・- は、前の音節を次の音符へ伸ばす（[ laIt - ] で2音符。語末の子音と、二重母音の終わりは、伸ばした最後の音符で鳴る）
  *   ・' % : は読みとばす（強勢の印は効かない。強くしたい音符は ! で）。かなと同じ行に書ける（よぞらに [ SaI nIN ]）。【 】も使える
  *   ・[ で始まる行は、音符・休み・$名前・| が1つもなければ、歌詞の行として読む。行の頭に > をつけると、かならず歌詞の行になる

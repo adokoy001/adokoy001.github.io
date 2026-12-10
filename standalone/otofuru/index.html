@@ -6,7 +6,7 @@
 <meta name="description" content="4つのレーンに音のしずくが降ってくる音ゲー。水面の線で叩くと、その音が鳴る。曲も歌声も、ページの中で計算して鳴らしている。">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
 <title>オトフル</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=JetBrains+Mono:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=JetBrains+Mono:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700&family=Cinzel+Decorative:wght@900&display=swap">
 <style>
 /* 配置：1画面のゲーム。奥にキャンバス（曲ごとの空。4レーンに音のしずくが降り、水面で受ける）、手前に画面（タイトル・曲えらび・設定・キー設定・一時停止・結果）。
    画面の切りかえは、4本のレーンの幕が降りて、抜ける。曲えらびのあいだは、選んだ曲のサビが流れ、奥でその曲のノーツが降る。見た目は1つに決める（夜。暗い地） */
@@ -264,11 +264,11 @@ window.__otoFail=function(m){ if(window.__otoReady||window.__otoFailed) return; 
   if(n) n.textContent='ファイルを読みこめませんでした。少し待ってから、読みこみ直してください。（'+m+'）' };
 window.addEventListener('error',function(e){ var t=e&&e.target; if(t&&t!==window&&t.tagName!=='SCRIPT') return; window.__otoFail(t&&t.tagName==='SCRIPT'?(t.getAttribute('src')||'script'):(e&&e.message)||'error') },true);
 </script>
-<script src="otostudio.js?v=a0b69863ca"></script>
-<script src="otolite.js?v=a0b69863ca"></script>
-<script src="chart.js?v=a0b69863ca"></script>
-<script src="vox-worker.js?v=a0b69863ca"></script>
-<script src="song-ame.js?v=a0b69863ca"></script><script src="song-zero.js?v=a0b69863ca"></script><script src="song-neji.js?v=a0b69863ca"></script><script src="song-neon.js?v=a0b69863ca"></script><script src="song-yoake.js?v=a0b69863ca"></script><script src="song-plankton.js?v=a0b69863ca"></script><script src="song-room303.js?v=a0b69863ca"></script><script src="song-rave.js?v=a0b69863ca"></script><script src="song-drops.js?v=a0b69863ca"></script><script src="song-touge.js?v=a0b69863ca"></script><script src="song-throttle.js?v=a0b69863ca"></script><script src="song-minamo.js?v=a0b69863ca"></script><script src="song-aqua.js?v=a0b69863ca"></script><script src="song-amadare.js?v=a0b69863ca"></script><script src="song-metro.js?v=a0b69863ca"></script><script src="song-shinkai.js?v=a0b69863ca"></script><script src="song-garasu.js?v=a0b69863ca"></script><script src="song-aster.js?v=a0b69863ca"></script><script src="song-pixel.js?v=a0b69863ca"></script><script src="song-stage.js?v=a0b69863ca"></script><script src="song-engawa.js?v=a0b69863ca"></script><script src="song-matsuri.js?v=a0b69863ca"></script><script src="song-pool.js?v=a0b69863ca"></script><script src="song-soda.js?v=a0b69863ca"></script><script src="song-kasa.js?v=a0b69863ca"></script><script src="song-buriki.js?v=a0b69863ca"></script><script src="song-tokei.js?v=a0b69863ca"></script><script src="song-canon.js?v=a0b69863ca"></script><script src="song-freude.js?v=a0b69863ca"></script><script src="song-inverno.js?v=a0b69863ca"></script><script src="song-cancan.js?v=a0b69863ca"></script><script src="song-primavera.js?v=a0b69863ca"></script><script src="song-elise.js?v=a0b69863ca"></script><script src="song-gymno.js?v=a0b69863ca"></script>
+<script src="otostudio.js?v=3a3842ab47"></script>
+<script src="otolite.js?v=3a3842ab47"></script>
+<script src="chart.js?v=3a3842ab47"></script>
+<script src="vox-worker.js?v=3a3842ab47"></script>
+<script src="song-ame.js?v=3a3842ab47"></script><script src="song-zero.js?v=3a3842ab47"></script><script src="song-neji.js?v=3a3842ab47"></script><script src="song-neon.js?v=3a3842ab47"></script><script src="song-yoake.js?v=3a3842ab47"></script><script src="song-plankton.js?v=3a3842ab47"></script><script src="song-room303.js?v=3a3842ab47"></script><script src="song-rave.js?v=3a3842ab47"></script><script src="song-drops.js?v=3a3842ab47"></script><script src="song-touge.js?v=3a3842ab47"></script><script src="song-throttle.js?v=3a3842ab47"></script><script src="song-minamo.js?v=3a3842ab47"></script><script src="song-aqua.js?v=3a3842ab47"></script><script src="song-amadare.js?v=3a3842ab47"></script><script src="song-metro.js?v=3a3842ab47"></script><script src="song-shinkai.js?v=3a3842ab47"></script><script src="song-garasu.js?v=3a3842ab47"></script><script src="song-aster.js?v=3a3842ab47"></script><script src="song-pixel.js?v=3a3842ab47"></script><script src="song-stage.js?v=3a3842ab47"></script><script src="song-engawa.js?v=3a3842ab47"></script><script src="song-matsuri.js?v=3a3842ab47"></script><script src="song-pool.js?v=3a3842ab47"></script><script src="song-soda.js?v=3a3842ab47"></script><script src="song-kasa.js?v=3a3842ab47"></script><script src="song-buriki.js?v=3a3842ab47"></script><script src="song-tokei.js?v=3a3842ab47"></script><script src="song-canon.js?v=3a3842ab47"></script><script src="song-freude.js?v=3a3842ab47"></script><script src="song-inverno.js?v=3a3842ab47"></script><script src="song-cancan.js?v=3a3842ab47"></script><script src="song-primavera.js?v=3a3842ab47"></script><script src="song-elise.js?v=3a3842ab47"></script><script src="song-gymno.js?v=3a3842ab47"></script>
 <script>
 (function(){
 'use strict';
@@ -462,19 +462,19 @@ async function enter(){                                                         
   if(!ac){ const AC=window.AudioContext||window.webkitAudioContext; try{ ac=new AC({latencyHint:'interactive'}) }catch(e){ ac=new AC() } eng=OL.create(ac,{volume:1.1*SAVE.vol,reverb:SAVE.rev!=='off'}) }
   await wakeAudio(); entering=false;
   sfx('start'); go(toSelect) }
-function toSelect(){ WATCH=false; stopSong(); unwake(); show('select'); drawChips(); drawSongs(true); drawDetail(); warm(cur); voxJob(cur); pvPlay(); prepShow(); if(!toSelect.all){ toSelect.all=true; for(const S of SONGS) voxJob(S) } }   // 歌声は、ほかの曲のぶんも、裏で順に作っておく
+function toSelect(){ WATCH=false; if(cur.lyricFx) gloriaFont(); stopSong(); unwake(); show('select'); drawChips(); drawSongs(true); drawDetail(); warm(cur); voxJob(cur); pvPlay(); prepShow(); if(!toSelect.all){ toSelect.all=true; for(const S of SONGS) voxJob(S) } }   // 歌声は、ほかの曲のぶんも、裏で順に作っておく
 function quitToSelect(){ if(busy) return; sfx('back'); go(toSelect) }
 function backToSelect(){ if(busy) return; endCapture(); sfx('back'); go(()=>{ show('select'); syncSel(); drawDetail(); pvPlay(); prepShow() }) }
 function openOption(){ if(busy||!inMenu()) return; endCapture(); sfx('ok'); go(()=>{ show('option'); syncOpts() }) }
 function openKeys(){ if(busy||!inMenu()) return; sfx('ok'); go(()=>{ show('keys'); drawKeys() }) }
-function pick(S,quiet){ if(!S||S===cur) return; cur=S; SAVE.song=S.id; save(); if(!quiet) sfx('move'); syncSel(); drawDetail(); pvStop(); warm(S); voxJob(S); pvPlay(); prepShow() }
+function pick(S,quiet){ if(!S||S===cur) return; cur=S; if(S.lyricFx) gloriaFont(); SAVE.song=S.id; save(); if(!quiet) sfx('move'); syncSel(); drawDetail(); pvStop(); warm(S); voxJob(S); pvPlay(); prepShow() }
 function moveSong(d){ const L=shown(); if(!L.length) return; const i=L.indexOf(cur); pick(L[((i<0?0:i+d)+L.length)%L.length]) }
 function setDiff(k){ if(k===diff) return; diff=k; SAVE.diff=k; save(); sfx('move'); drawDetail(); syncSel(); if(pv) pv.idx=chartOf(cur,diff).findIndex(n=>n.t>=ac.currentTime-pv.t0) }
 function moveDiff(d){ const i=DIFFS.findIndex(x=>x[0]===diff); setDiff(DIFFS[Math.max(0,Math.min(2,i+d))][0]) }
 async function begin(){
   if(!ac||busy) return; await wakeAudio(); if(busy) return;
   sfx('start');
-  go(()=>{ pvStop(); FALL=+SAVE.speed; lead=Math.max(2.6,FALL+1.4); reset(); show('play'); startAt(-lead); try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(w=>{ wake=w }).catch(()=>{}) }catch(e){} }) }
+  go(()=>{ pvStop(); FALL=+SAVE.speed; lead=Math.max(2.6,FALL+1.4); glBase=glLoad=glSlow=0; glLite=false; reset(); show('play'); startAt(-lead); try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(w=>{ wake=w }).catch(()=>{}) }catch(e){} }) }
 function pause(){ if(mode!=='play'||finT) return; pausedAt=songNow(); stopSong(); ptr.clear(); down.fill(0); for(const k in kd) kd[k]=null; show('pause'); sfx('back'); const b=$('resume'); if(FINE) try{ b.focus({preventScroll:true}) }catch(e){} }
 function resume(){ if(mode!=='pause') return; for(const n of notes) if(n.st===1) n.st=2;          // 押していた長いしずくは、済んだことにする
   sfx('ok'); show('play'); startAt(pausedAt-2) }
@@ -609,6 +609,58 @@ const LCc=l=>l===0||l===3?cur.sky.rain:cur.sky.glow;
 function burst(lane,kind,soft){ if(!FXN) return; const cx=PX+(lane+0.5)*LW, col=kind==='perfect'?C.lamp:kind==='great'?LCc(lane):C.ink, n=Math.round((kind==='perfect'?14:kind==='great'?9:5)*FXN*(soft?0.5:1));
   for(let i=0;i<n;i++){ const a=-Math.PI/2+(Math.random()-0.5)*2.0, v=(150+Math.random()*340)*(kind==='perfect'?1.15:0.85); parts.push({x:cx+(Math.random()-0.5)*LW*0.5,y:JY,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:560,life:0,max:0.34+Math.random()*0.42,size:7+Math.random()*11,col}) }
   if(parts.length>240) parts.splice(0,parts.length-240) }
+/* ---------- 歌詞の特別な見せ方（曲の lyricFx が 'gloria' のとき。いまは「喜びの歌」だけ）----------
+   金色の大きな文字（長い行は2行に分ける）。歌った音節は、跳ねて傾いて光り、十字の光・天からの光の柱・光の粒を出す。文字の後ろに、ゆっくり回る後光（放射状の光と光の輪。キックで明るくなる）。拍に合わせて行ぜんたいが弾む。
+   区切りの入りは下から大きくなって入り、出は上へ昇って消える。サビでは、区切りごとに花火。演出の量（設定）に合わせて減り、「動きを減らす」の端末では動かさない */
+const GLF='"Cinzel Decorative","Cinzel","Times New Roman","Hiragino Mincho ProN","Yu Mincho",serif', GLC=['#fff6c8','#ffd75a','#ffffff','#ffc9e6','#bfe6ff'], glFl=[];
+let glPh=null, glN=0, glSp=0, glFont=false, glBase=0, glLoad=0, glSlow=0, glLite=false;
+function gloriaFont(){ if(glFont) return; glFont=true; try{ if(document.fonts&&document.fonts.load) document.fonts.load('900 32px "Cinzel Decorative"').catch(()=>{}) }catch(e){} }
+/* 重い端末への備え：歌詞のない間のコマの長さ（glBase）と、歌詞の出ている間のコマの長さ（glLoad）を比べ、歌詞の間だけ遅い状態が1.5秒つづいたら、
+   その回は光の筋と文字の光をやめる（glLite）。もとから遅い端末（省電力で毎秒30コマなど）は、差がないのでそのまま */
+function gloriaLoad(dt,on){ if(glLite||!(dt>0)) return; if(!on){ glBase=glBase?glBase+(dt-glBase)*0.04:dt; glLoad=0; glSlow=0; return }
+  glLoad=glLoad?glLoad+(dt-glLoad)*0.04:(glBase||dt); if(glBase&&glLoad>Math.max(0.0215,glBase*1.25+0.003)){ glSlow+=dt; if(glSlow>1.5) glLite=true } else glSlow=0 }
+const glRay=[null,null];
+function gloriaRays(k){ if(glRay[k]) return glRay[k]; const n=512, r=n/2, c=document.createElement('canvas'); c.width=c.height=n; const x=c.getContext('2d'), m=k?11:16;
+  const gr=x.createRadialGradient(r,r,0,r,r,r); gr.addColorStop(0,'rgba(255,246,200,1)'); gr.addColorStop(0.3,'rgba(255,215,90,.556)'); gr.addColorStop(1,'rgba(255,180,0,0)'); x.fillStyle=gr; x.beginPath();
+  for(let i=0;i<m;i++){ const a=i*6.2832/m, w=6.2832/m*(k?0.12:i%2?0.2:0.36); x.moveTo(r,r); x.arc(r,r,r,a-w/2,a+w/2); x.closePath() } x.fill(); return glRay[k]=c }
+function gloriaBack(ph,now,pn,pulse,kp){ const fade=Math.min(1,(now-ph.a)/0.4,(ph.b-now)/0.5); if(fade<=0||!FXN) return;
+  const cx=W/2, cy=H*0.165, sung=ph.ks.filter(k=>now>=k.t).length/ph.ks.length, R=Math.max(W,H)*0.95, rot=REDUCE?0.3:pn/11000, a0=(0.05+0.06*sung+0.09*kp+0.03*pulse)*fade*FXN;
+  g.save(); g.globalCompositeOperation='lighter';
+  if(!glLite){ const ra=Math.min(1,a0*1.8); g.save(); g.translate(cx,cy); g.rotate(rot); g.globalAlpha=ra; g.drawImage(gloriaRays(0),-R,-R,R*2,R*2);
+    g.rotate(-rot*2.7); g.globalAlpha=ra*0.55; g.drawImage(gloriaRays(1),-R,-R,R*2,R*2); g.restore() }      // 太い光の筋と、逆に回る細い光（最初に1回だけ描いた絵を、回して重ねる）
+  { const rx=Math.min(W*0.47,PW*0.66)*(1+0.03*pulse), ry=Math.max(34,H*0.085)*(1+0.03*pulse); g.lineWidth=2.5; g.strokeStyle=rgba('#fff2b0',(0.3+0.3*kp)*fade*FXN); g.beginPath(); g.ellipse(cx,cy+H*0.01,rx,ry,0,0,6.2832); g.stroke();
+    g.lineWidth=1; g.strokeStyle=rgba('#ffd75a',0.22*fade*FXN); g.beginPath(); g.ellipse(cx,cy+H*0.01,rx*1.09,ry*1.22,0,0,6.2832); g.stroke() }   // 光の輪
+  const hr=Math.min(W*0.5,H*0.22)*(1+0.05*pulse), hg=g.createRadialGradient(cx,cy,hr*0.15,cx,cy,hr*1.4); hg.addColorStop(0,rgba('#fffbe0',0.34*fade*FXN)); hg.addColorStop(0.45,rgba('#ffd75a',0.16*fade*FXN)); hg.addColorStop(1,rgba('#ffd75a',0));
+  g.fillStyle=hg; g.fillRect(cx-hr*1.5,cy-hr*1.5,hr*3,hr*3); g.restore() }
+function gloriaText(ph,now,pn,dtf,pulse,L,live){ const fade=Math.max(0,Math.min(1,(now-ph.a)/0.3,(ph.b-now)/0.45)); if(fade<=0) return;
+  const txt=ph.ks.map(k=>k.ch), maxW=Math.min(W*0.94,PW*1.3); let fs=Math.min(44,PW/8.5), cy0=H*0.165; g.font='900 '+fs+'px '+GLF;
+  let ws=txt.map(c=>c?g.measureText(c).width:0); const tw=ws.reduce((a,b)=>a+b,0);
+  let cut=txt.length; if(tw>maxW&&fs*maxW/tw<36){ let acc=0, bd=1e9; for(let i=0;i<txt.length-1;i++){ acc+=ws[i]; if(/\s$/.test(txt[i])){ const d=Math.abs(acc-tw/2); if(d<bd){ bd=d; cut=i+1 } } } }      // 1行では小さくなりすぎる：語の切れ目で2行に
+  const lines=cut<txt.length?[[0,cut],[cut,txt.length]]:[[0,txt.length]], lw=lines.map(r=>ws.slice(r[0],r[1]).reduce((x,y)=>x+y,0)), fit=Math.min(1,maxW/Math.max.apply(null,lw));
+  fs*=fit; ws=ws.map(w=>w*fit); g.font='900 '+fs+'px '+GLF; if(lines.length>1) cy0=Math.max(H*0.185,74+fs*1.14);
+  const tin=Math.min(1,(now-ph.a)/0.35), out=Math.max(0,1-(ph.b-now)/0.45), zoom=REDUCE?1:0.8+0.2*(1-Math.pow(1-tin,3))+0.07*Math.sin(tin*3.1416), rise=REDUCE?0:-out*out*H*0.04, nSung=ph.ks.filter(q=>now>=q.t).length, fxOn=FXN&&live&&!REDUCE;
+  if(glPh!==ph){ glPh=ph; glN=nSung; if(fxOn){ if(FXN>=1&&L>=0.95){ firework(W*0.13,cy0-H*0.03,GLC[1]); firework(W*0.87,cy0-H*0.03,GLC[0]) }
+      else for(let j=0;j<Math.round(18*FXN);j++){ const sd=j%2?1:-1; parts.push({x:W/2+sd*Math.min(W*0.46,PW*0.6),y:cy0,vx:-sd*(40+Math.random()*220),vy:-90-Math.random()*190,g:300,life:0,max:0.5+Math.random()*0.5,size:7+Math.random()*9,col:GLC[j%GLC.length]}) } } }
+  g.save(); g.textAlign='left'; g.textBaseline='middle'; g.lineJoin='round';
+  lines.forEach((r,li)=>{ const w=lw[li]*fit, x0=W/2-w/2, y=cy0+(lines.length>1?(li?0.64:-0.64)*fs:0)+rise; let x=x0;
+    for(let i=r[0];i<r[1];i++){ const c=txt[i]; if(!c){ x+=ws[i]; continue } const q=ph.ks[i], dt=now-q.t, sung=dt>=0, cw=g.measureText(c.replace(/\s+$/,'')).width, cx=x+cw/2, cur=sung&&i===nSung-1;
+      const pop=sung&&!REDUCE?0.3*Math.exp(-dt/0.13):0, hop=sung&&!REDUCE?Math.sin(Math.min(1,dt/0.32)*3.1416)*fs*0.34:0, bob=REDUCE?0:Math.sin(pn/420+i*0.8)*fs*0.045-pulse*fs*0.06, sc=zoom*(1+pop+(cur?0.08+0.05*pulse:0)), tilt=sung&&!REDUCE?Math.sin(Math.min(1,dt/0.36)*6.2832)*0.1*(i%2?1:-1):0;
+      if(sung&&i>=glN&&fxOn){ const n=Math.round(7*FXN); glFl.push({x:cx,y:y,t:pn,s:fs});                                   // 歌った瞬間：十字の光と、光の粒
+        for(let j=0;j<n;j++) parts.push({x:cx+(Math.random()-0.5)*cw,y:y+(Math.random()-0.5)*fs*0.5,vx:(Math.random()-0.5)*260,vy:-70-Math.random()*230,g:330,life:0,max:0.45+Math.random()*0.55,size:7+Math.random()*11,col:GLC[(i+j)%GLC.length]}) }
+      g.save(); g.translate(cx,y-hop+bob); if(tilt) g.rotate(tilt); g.scale(sc,sc); g.globalAlpha=fade;
+      if(sung){ g.shadowBlur=0; g.lineWidth=fs*0.11; g.strokeStyle='rgba(96,48,0,.92)'; g.strokeText(c,-cw/2,0);
+        const gr=g.createLinearGradient(0,-fs*0.5,0,fs*0.5); gr.addColorStop(0,'#ffffff'); gr.addColorStop(0.45,'#ffe98a'); gr.addColorStop(1,'#ffab00');
+        g.shadowColor='rgba(255,190,50,.95)'; g.shadowBlur=glLite?0:FXN?fs*(0.4+0.6*Math.exp(-dt/0.25)):fs*0.2; g.fillStyle=gr; g.fillText(c,-cw/2,0); g.shadowBlur=0;
+        if(dt<0.14&&!REDUCE){ g.globalAlpha=fade*(1-dt/0.14)*0.8; g.fillStyle='#ffffff'; g.fillText(c,-cw/2,0) } }
+      else{ g.lineWidth=fs*0.09; g.strokeStyle='rgba(30,16,0,.55)'; g.strokeText(c,-cw/2,0); g.fillStyle='rgba(255,236,170,.42)'; g.fillText(c,-cw/2,0); g.lineWidth=Math.max(1,fs*0.03); g.strokeStyle='rgba(255,215,90,.7)'; g.strokeText(c,-cw/2,0) }
+      g.restore(); x+=ws[i] }
+    if(x0>fs*1.3){ const st=fs*0.6*(1+0.25*pulse); g.font='900 '+st+'px '+GLF; g.textAlign='center'; g.globalAlpha=fade*(0.6+0.4*pulse); g.fillStyle=GLC[1]; g.fillText('✦',x0-fs*0.75,y); g.fillText('✦',x0+w+fs*0.45,y); g.textAlign='left'; g.globalAlpha=1; g.font='900 '+fs+'px '+GLF } });
+  g.restore(); glN=Math.max(glN,nSung);
+  if(fxOn){ glSp+=dtf*11*FXN; const lh=lines.length>1?fs*1.4:fs*0.7; while(glSp>=1){ glSp-=1; parts.push({x:W/2+(Math.random()-0.5)*Math.max.apply(null,lw)*fit*1.15,y:cy0+(Math.random()-0.5)*lh*1.6,vx:(Math.random()-0.5)*40,vy:-30-Math.random()*70,g:-20,life:0,max:0.8+Math.random()*0.7,size:4+Math.random()*7,col:GLC[Math.floor(Math.random()*GLC.length)]}) }   // 文字のまわりから、光の粒が昇る
+    if(parts.length>320) parts.splice(0,parts.length-320) }
+  if(glFl.length){ g.save(); g.globalCompositeOperation='lighter'; for(let i=glFl.length-1;i>=0;i--){ const f=glFl[i], k=(pn-f.t)/380; if(k>=1){ glFl.splice(i,1); continue } const len=f.s*(1.2+2.6*k), th=Math.max(2,f.s*0.16*(1-k)), sp=sprite(GLC[0]); g.globalAlpha=(1-k)*0.95*fade;
+      g.drawImage(sp,f.x-len/2,f.y-th/2,len,th); g.drawImage(sp,f.x-th/2,f.y-len*0.7/2,th,len*0.7);
+      const bw=f.s*(0.9-0.4*k); g.globalAlpha=(1-k)*(1-k)*0.5*fade; g.drawImage(sp,f.x-bw/2,-f.y*0.25,bw,f.y*1.3) } g.restore() } }                                   // 天から、その音節へ光の柱
 function firework(x,y,col){ const n=Math.round(26*FXN); for(let i=0;i<n;i++){ const a=i/n*6.2832+Math.random()*0.2, v=120+Math.random()*220; parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:160,life:0,max:0.7+Math.random()*0.6,size:8+Math.random()*10,col}) } if(parts.length>320) parts.splice(0,parts.length-320) }
 function rr(x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath() }
 function drop(n,now,fall,a,S){ const top=-30, span=JY-top, yOf=t=>JY-(t-now)/fall*span, nw=LW*0.74, nh=Math.max(14,Math.min(22,LW*0.24));
@@ -646,6 +698,7 @@ function frame(){
   // 雨（曲ごとに、色と速さがちがう）
   if(!REDUCE){ const a=0.3*(1-L*0.8)+0.1*L*FXN, tt=pn/1000*K.fall*(1+0.5*L*FXN); g.strokeStyle=rgba(K.rain,a); g.lineWidth=1; g.beginPath();
     for(const d of RAIN){ const y=((tt*d.s*0.9+d.p)%1)*(JY+40)-20, x=d.x*W; g.moveTo(x,y); g.lineTo(x-2,y+H*d.l*Math.min(1.4,0.3+K.fall*0.7+L*0.4*FXN)) } g.stroke() }
+  const gph=playing&&S.lyricFx==='gloria'?S.phrases.find(p=>now>=p.a&&now<p.b):null; if(gph) gloriaBack(gph,now,pn,pulse,kp); if(mode==='play'&&S.lyricFx==='gloria') gloriaLoad(dtf,!!gph);          // 「喜びの歌」の歌詞の後光
   // 揺れ（サビの入り、コンボの節目）
   const sh=FXN>=1&&!REDUCE?Math.max(0,1-(pn-shakeT)/280):0; if(sh>0) g.translate(Math.sin(pn*0.11)*5*sh,Math.cos(pn*0.13)*4*sh);
   // 曲えらびのあいだ：流れている所のノーツを、奥で自動で受ける。タイトルでは、ときどき波紋
@@ -693,7 +746,8 @@ function frame(){
       g.globalAlpha=1; const n=Math.ceil(-now/S.spb/2); g.fillStyle=rgba(C.ink,0.92); g.font='700 '+Math.min(34,W*0.09)+'px '+FN; g.fillText(n>3?'READY':String(n),W/2,H*0.56) }
     else if(now<0.7&&FXN){ const k=now/0.7; g.fillStyle=rgba(C.lamp,1-k); g.font='400 '+Math.min(72,W*0.18)*(1+k*0.5)+'px '+FD; g.fillText('START',W/2,H*0.42) }
     const ph=S.phrases.find(p=>now>=p.a&&now<p.b);                                                       // 歌詞（歌ったかなが明るくなる）
-    if(ph){ let fs=Math.min(24,PW/14); g.font='700 '+fs+'px '+FB; const txt=ph.ks.map(k=>k.ch), wide=S.words?0:0.16; let ws=txt.map(c=>c?g.measureText(c).width+fs*wide:0), tw=ws.reduce((a,b)=>a+b,0);
+    if(ph&&S.lyricFx==='gloria') gloriaText(ph,now,pn,dtf,pulse,L,mode==='play');
+    else if(ph){ let fs=Math.min(24,PW/14); g.font='700 '+fs+'px '+FB; const txt=ph.ks.map(k=>k.ch), wide=S.words?0:0.16; let ws=txt.map(c=>c?g.measureText(c).width+fs*wide:0), tw=ws.reduce((a,b)=>a+b,0);
       if(tw>W*0.92){ const k=W*0.92/tw; fs*=k; g.font='700 '+fs+'px '+FB; ws=ws.map(w=>w*k); tw*=k } let x=W/2-tw/2; const fade=Math.min(1,(now-ph.a)/0.3,(ph.b-now)/0.4);
       g.textAlign='left'; g.shadowColor='rgba(0,0,0,.55)'; g.shadowBlur=8; for(let i=0;i<txt.length;i++){ const sung=now>=ph.ks[i].t; g.fillStyle=sung?rgba(C.lamp,fade):rgba(C.ink,0.5*fade); g.fillText(txt[i],x,H*0.15); x+=ws[i] } g.shadowBlur=0; g.textAlign='center' }
     if(WATCH){} else if(combo>=3){ const k=Math.max(0,1-(pn-comboT)/140), fs=Math.min(60,W*0.14)*(1+0.22*k*(FXN?1:0)), col=combo>=100?C.lamp:combo>=50?K.glow:C.ink; g.fillStyle=rgba(col,0.55+0.4*k); g.font='700 '+fs+'px '+FN; g.fillText(String(combo),W/2,H*0.36); g.fillStyle=rgba(C.mute,0.9); g.font='700 11px '+FN; g.fillText('COMBO',W/2,H*0.36+Math.min(60,W*0.14)*0.64) }
@@ -715,7 +769,7 @@ function frame(){
 }
 
 /* ---------- はじめる ---------- */
-window.__oto={get mode(){return mode},get busy(){return busy},get now(){return songNow()},get score(){return score},get cnt(){return cnt},get total(){return total},get cur(){return cur},get diff(){return diff},get pv(){return pv},songs:SONGS,get P(){return P},get eng(){return eng},vox:VOXB,gates,save:()=>SAVE,
+window.__oto={get gl(){return {lite:glLite,base:glBase,load:glLoad}},get mode(){return mode},get busy(){return busy},get now(){return songNow()},get score(){return score},get cnt(){return cnt},get total(){return total},get cur(){return cur},get diff(){return diff},get pv(){return pv},songs:SONGS,get P(){return P},get eng(){return eng},vox:VOXB,gates,save:()=>SAVE,
   get watching(){return WATCH},watch,enter,pick:id=>pick(SONGS.find(s=>s.id===id)),setDiff,begin,pause,resume,toSelect,quitToSelect,openOption,openKeys,backToSelect,press,release,chartOf,lvOf};
 resize(); show('title'); syncSel(); requestAnimationFrame(frame);
 $('enter').disabled=false; $('enter').textContent='はじめる'; $('pressHint').textContent=FINE?'PRESS ENTER ／ CLICK':'TAP TO START'; window.__otoReady=true;   // 用意ができた
