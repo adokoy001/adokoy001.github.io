@@ -6,8 +6,10 @@
  *  ノーツの作り方
  *   ・曲の melody のトラックの音符が、ノーツになる（高さが上がれば右のレーンへ、下がれば左へ）。ドラムのトラックを melody にした曲では、キック・スネア・タムがノーツになる
  *   ・やさしい：拍の頭だけ。ふつう：0.145 秒より詰まった音符は間引く。むずかしい：0.078 秒より詰まった音符は間引く
+ *     曲に tri があれば（3連符で流れる曲）、ふつうでは、3連符のまんなかの音符も間引く（タ・タタ・タタ…の形になる。間引いた音符は、その前のノーツが連れて鳴らす）
  *     （詰まった2つのうち、拍の頭に近いほうを残す。間引いた音符は、その前のノーツが連れて鳴らす）
  *   ・むずかしい：extra のトラック（伴奏）の音符も、ノーツにする
+ *     曲に extraGridN があれば（旋律がまばらな曲）、ふつうでも、extra のトラックの音符を、その升目（拍。むずかしいより粗くする）でノーツにする
  *   ・layer のトラックは、ノーツにはしないが、旋律のノーツを叩いたときに、いっしょに鳴る（重ねる音色）
  */
 (function(root){
@@ -28,6 +30,7 @@ function build(S,diff){
   const K=[];
   for(const c of cand){ const e=c.e, L=K[K.length-1];
     if(diff==='easy'&&strength(nominal(e))<3) continue;
+    if(diff==='normal'&&S.tri){ const f=nominal(e)-Math.floor(nominal(e)+1e-6); if(Math.abs(f-1/3)<0.02) continue }   // 3連符のまんなか
     if(L){ const dt=(e.t-L.e.t)*SPB; if(dt<1e-6) continue;                         // 同じ時刻に2つあれば、先のものだけ
       if(dt<gap){ const LL=K[K.length-2];                                         // 詰まっている：拍の頭に近いほうを残す
         if(strength(nominal(e))>strength(nominal(L.e))&&(!LL||(e.t-LL.e.t)*SPB>=gap)) K[K.length-1]=c; continue } }
@@ -54,14 +57,15 @@ function build(S,diff){
     if(isNum(e)&&e.d>=holdMin&&e.d*SPB>=0.5){ n.end=(e.t+e.d-0.25)*SPB; holdEnd[l]=e.t+e.d-0.25+0.26 }
     N.push(n) }
   // 3. むずかしい：伴奏のトラックの音符も、ノーツにする（同じ時刻に鳴るトラックは、まとめて1つ）
-  if(diff==='hard'&&S.extra&&S.extra.length){
-    const xt=S.extra.map(byName).filter(Boolean), xs=new Set(xt), grid=S.extraGrid||0.5, T=new Map();
+  const xgrid=diff==='hard'?(S.extraGrid||0.5):diff==='normal'?(S.extraGridN||0):0;
+  if(xgrid&&S.extra&&S.extra.length){
+    const xt=S.extra.map(byName).filter(Boolean), xs=new Set(xt), grid=xgrid, T=new Map();
     for(const e of P.events){ if(!xs.has(e.track)||!isNum(e)) continue; const b=nominal(e); if(Math.abs(b/grid-Math.round(b/grid))>1e-6||e.t>=P.length-0.5) continue;
       const k=e.t.toFixed(4); if(!T.has(k)) T.set(k,{t:e.t,b,grp:[]}); const g=T.get(k).grp; if(g.indexOf(e.track.idx)<0) g.push(e.track.idx) }
     const xe=[...T.values()].sort((a,b)=>a.t-b.t);
     const at=new Map(N.map(n=>[n.b.toFixed(4),n])), holds=N.filter(n=>n.end), busy=(l,b)=>holds.some(h=>h.lane===l&&b>h.b-0.3&&b<h.end/SPB+0.3);
     const near=b=>{ let bl=-1,bd=9; for(const n of N){ const d=Math.abs(n.b-b); if(d<bd){bd=d;bl=n.lane} } return bd<0.6?bl:-1 };
-    const tight=b=>{ for(const n of N){ const d=Math.abs(n.b-b)*SPB; if(d>1e-6&&d<GAP.hard) return true } return false };
+    const tight=b=>{ for(const n of N){ const d=Math.abs(n.b-b)*SPB; if(d>1e-6&&d<GAP[diff]) return true } return false };
     const X=[], CAND=[[0,3,1,2],[2,1,3,0],[3,0,2,1],[1,2,0,3]]; let k=0, pl=-1, pb=-9;
     for(const x of xe){ const m=at.get(x.t.toFixed(4));
       if(m){ if(Math.abs(x.b/S.meter-Math.round(x.b/S.meter))>1e-6) continue; const l=3-m.lane; if(!busy(l,x.t)) X.push({b:x.t,t:x.t*SPB,lane:l,end:0,grp:x.grp}); continue }   // 小節の頭で旋律と重なる所は、同時押し
