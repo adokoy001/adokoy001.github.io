@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>沈みきらない日</title>
+<meta name="description" content="真っ白な砂浜に立つ一本の柱と、右奥の真っ赤な海。空を眺めるだけのもの。">
+</head>
+<body>
+<style>
+/* 配置：画面いっぱいの一枚絵。白い地面、空、円柱と影だけ。文字は置かない。 */
+:root {
+  --ground: #ffffff;
+  --void: #05060b;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { margin: 0; background: var(--void); overflow: hidden; touch-action: manipulation; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: var(--ground); touch-action: none; cursor: grab; }
+canvas:active { cursor: grabbing; }
+/* 端末の向きで見回すボタン：文字なしの小さな印がひとつ。しばらく触らないと、ほとんど消える */
+#gy { position: fixed; right: calc(14px + env(safe-area-inset-right, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  width: 42px; height: 42px; padding: 0; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+  background: rgba(8, 10, 16, .46); color: #e6e6dc; border: 1px solid rgba(230, 230, 220, .30); transition: opacity .8s; touch-action: manipulation; }
+#gy.idle { opacity: .10; }
+#gy[aria-pressed="true"] { color: #ffd98a; border-color: #ffd98a; }
+#gy:focus-visible { outline: 2px solid #ffd98a; outline-offset: 2px; }
+#gy svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) { #gy { transition: none; } }
+</style>
+<canvas id="c" aria-hidden="true"></canvas>
+<button id="gy" type="button" aria-pressed="false" aria-label="端末の向きで見回す" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="5" width="7" height="14" rx="1.6"/><path d="M4.5 9.5a8 8 0 0 0 0 5M19.5 9.5a8 8 0 0 1 0 5M3 8l1.5 1.5L6.2 8.2M21 16l-1.5-1.5-1.7 1.3"/></svg>
+</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var clamp = function (x, a, b) { return Math.min(b, Math.max(a, x)); };
+  var sstep = function (a, b, x) { var k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+  var mix = function (a, b, k) { return a + (b - a) * k; };
+  var coarse = false;
+  try { coarse = matchMedia('(pointer: coarse)').matches; } catch (e) {}
+
+  /* =========================================================
+     時間：1日 = DAY 秒。太陽は空をひと回りし、北（画面の奥）で地平線の下へ沈む。
+     夜が明けるたびに、円柱が1本増えている。7本まで増えたら、次の朝は1本に戻る。
+     ========================================================= */
+  var DAY = 72;
+  var START = 0.30;                      // 朝から始める
+  // 天体の動きは、北緯60度・夏至の日の実際の式で出す（太陽は北東から昇り、南で高度53度、北西に沈み、夜は北の地平線のすぐ下を通る）
+  var RAD = Math.PI / 180;
+  var LAT = 60 * RAD, EPS = 23.44 * RAD, DEC = EPS;
+  // 月の満ち欠けの周期は29日（実際は29.53日）。端数を切ったのは、新月をいつも正午に、満月をいつも真夜中に来させるため。
+  // 月の通り道が太陽の通り道と交わる点を、太陽のいる場所に合わせてあるので、新月はいつも日食、満月はいつも月食になる。
+  var MONTH = 29;
+  // 開いてから最初の食までの日数を、開くたびに変える（日食が1.2日後か2.2日後、または月食が1.7日後か2.7日後）
+  var NEW_DAY = [1, 2, 16, 17][Math.floor(Math.random() * 4)];
+  var E0 = -Math.PI * 2 * (NEW_DAY + 0.5) / MONTH;
+  var R_SUN = 1.5 * RAD, R_MOON = 2.1 * RAD, R_UMB = 2.75 * RAD;   // 太陽と月の見かけの半径（実際の約6倍と8倍）、地球の影の半径
+  /* 食の演出（約15秒）：太陽と月の中心が2度まで近づいたところ（6割ほど欠けたころ）から、世界の時間を約1/3に落とす。
+     ただしそのままだと月もゆっくりになって何分もかかるので、食のあいだだけ月の進みを速める。
+     その埋め合わせに、前後1日あまりは月をわずかに（約1割）遅らせ、新月が正午、満月が真夜中に来る関係は崩さない。
+     WARP は「月の本来の離角 → 見かけの離角」の対応表。 */
+  var SMOOTH = function (a, b, x) { var k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+  var MOON_DPS = 360 / MONTH / DAY;                           // 月が太陽から離れていく本来の速さ（度/秒）
+  function rateOf(y) { return 0.35 + 0.65 * SMOOTH(1.9, 2.6, y); }                     // 世界の時間の速さ（y は中心どうしの離れ、度）
+  function moonSpeed(y) {                                     // 画面で見える月の速さ（度/秒）：皆既のあいだは少しゆっくり
+    var inner = 0.20 + 0.11 * SMOOTH(0.5, 0.9, y);
+    return inner + (0.154 - inner) * SMOOTH(1.9, 2.6, y);
+  }
+  var WARP_W = 15, WARP_N = 3000, WARP = new Float64Array(WARP_N + 1);
+  (function () {
+    var dy = WARP_W / WARP_N, e = 0, i, y, e26 = 0;
+    for (i = 0; i < WARP_N; i++) { y = (i + 0.5) * dy; if (y >= 2.6) break; e26 += dy * MOON_DPS * rateOf(y) / moonSpeed(y); }
+    var c = (WARP_W - 2.6) / (WARP_W - e26);
+    for (i = 0; i < WARP_N; i++) { y = (i + 0.5) * dy; e += dy * (y < 2.6 ? MOON_DPS * rateOf(y) / moonSpeed(y) : 1 / c); WARP[i + 1] = e; }
+  })();
+  function warpE(E) {
+    var k = Math.round(E / Math.PI), x = (E - k * Math.PI) / RAD, ax = Math.abs(x);
+    if (ax >= WARP_W) return E;
+    var lo = 0, hi = WARP_N;
+    while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (WARP[mid] <= ax) lo = mid; else hi = mid; }
+    var y = (lo + (ax - WARP[lo]) / (WARP[hi] - WARP[lo] || 1)) * WARP_W / WARP_N;
+    return k * Math.PI + (x < 0 ? -y : y) * RAD;
+  }
+  // 小さい円（太陽）が大きい円（月）に隠される面積の割合
+  function coverFrac(d, r, Rb) {
+    if (d >= r + Rb) return 0; if (d <= Rb - r) return 1;
+    var a = r * r * Math.acos((d * d + r * r - Rb * Rb) / (2 * d * r)) + Rb * Rb * Math.acos((d * d + Rb * Rb - r * r) / (2 * d * Rb))
+          - 0.5 * Math.sqrt((-d + r + Rb) * (d + r - Rb) * (d - r + Rb) * (d + r + Rb));
+    return a / (Math.PI * r * r);
+  }
+  // 赤緯と時角から、地平座標の向き（x=東、y=上、z=南）を出す
+  function horiz(dec, Hh) {
+    var cd = Math.cos(dec), sd = Math.sin(dec), cl = Math.cos(LAT), sl = Math.sin(LAT);
+    return [-cd * Math.sin(Hh), sl * sd + cl * cd * Math.cos(Hh), -(cl * sd - sl * cd * Math.cos(Hh))];
+  }
+  var R = 0.6, LCAP = 3000, H = 1.2;   // H はいま地上に出ている高さ。柱は地面の下から、止まらずに上がってくる
+  var HD = 4000;                       // 描くのはこの高さまで。これより上は細すぎて見えないので、形は伸ばさず模様だけ送りつづける
+  var CELL = 2 * Math.PI * R / 12;     // 迷路の1マス(m)
+  var RISE0 = Math.exp(Math.random() * Math.log(120));   // はじめの高さ：開くたびに 1〜120m のどこか（低いほうが出やすい）
+  var RISE = 0.035;                    // 上がる速さ(m/秒)
+  var SPOTS = [[0, 0]];
+  var t0 = performance.now() / 1000;
+  // 時間は自前で積む（食のあいだは流れを遅くするため）。simPh は日数、visT は雲や波の時計
+  var simPh = START, visT = 0, rate = 1, lastWall = performance.now() / 1000;
+  var ecl = { L: 1, tot: 0, f: 0, lun: 0, lunTot: 0, Lm: 1, deep: 0, glow: 0 };
+  function advance() {
+    var now = performance.now() / 1000, dt = clamp(now - lastWall, 0, 0.25); lastWall = now;
+    simPh += dt * rate / DAY; visT += dt * rate;
+    return dt;
+  }
+  function phaseNow() { return simPh; }
+  function world(ph) {
+    var p = ph - Math.floor(ph);
+    var Hh = (p - 0.5) * Math.PI * 2;                 // 太陽の時角（正午が 0）
+    var s = horiz(DEC, Hh), hyp = Math.hypot(s[0], s[2]) || 1e-6;
+    // 月：黄道にほぼ沿って、1日に約12度ずつ太陽から遅れていく。黄緯は±5度ゆれ、新月と満月のときに 0 になる
+    var E = warpE(E0 + Math.PI * 2 * ph / MONTH), lm = Math.PI / 2 + E, be = 5.14 * RAD * Math.sin(E);
+    var dm = Math.asin(Math.sin(be) * Math.cos(EPS) + Math.cos(be) * Math.sin(EPS) * Math.sin(lm));
+    var am = Math.atan2(Math.sin(lm) * Math.cos(EPS) - Math.tan(be) * Math.sin(EPS), Math.cos(lm));
+    var m = horiz(dm, Hh - (am - Math.PI / 2));
+    return {
+      p: p, el: Math.asin(s[1]), sy: s[1], sx: s[0], sz: s[2], ax: s[0] / hyp, az: s[2] / hyp,
+      mx: m[0], my: m[1], mz: m[2], illum: (1 - Math.cos(E)) / 2, sid: p * Math.PI * 2,
+      count: 1
+    };
+  }
+
+  /* ---------- 絵 ---------- */
+  var canvas = document.getElementById('c');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setClearColor(0x05060b, 1);
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(42, 1, 0.5, 9000);
+
+  var NOISE = [
+    'float hash(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }',
+    'float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);',
+    '  return mix(mix(hash(i), hash(i+vec2(1.0,0.0)), f.x), mix(hash(i+vec2(0.0,1.0)), hash(i+vec2(1.0,1.0)), f.x), f.y); }',
+    'float fbm(vec2 p){ float a = 0.5, s = 0.0; for(int i=0;i<4;i++){ s += a*noise(p); p = p*2.03 + vec2(17.1, 9.2); a *= 0.5; } return s; }',
+    'float fbm3(vec2 p){ float a = 0.5, s = 0.0; for(int i=0;i<3;i++){ s += a*noise(p); p = p*2.03 + vec2(17.1, 9.2); a *= 0.5; } return s; }',
+    // 丸い空の殻までの距離。地平線に近いほど遠くなり、雲が小さく詰まって見える
+    'float shell(float dy, float a){ float b = 60.0*dy; return -b + sqrt(b*b + 120.0*a + a*a); }',
+    'float hash3(vec3 p){ p = fract(p*0.3183099 + vec3(0.1,0.2,0.3)); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }'
+  ].join('\n');
+
+  // 空：昼の青、低い太陽の赤、夜の星、速く流れる雲
+  var skyU = { uSun: { value: new THREE.Vector3(0, 1, 0) }, uMoon: { value: new THREE.Vector3(0, 1, 0) }, uTime: { value: 0 }, uCov: { value: 0.5 }, uSid: { value: 0 }, uEcl: { value: new THREE.Vector3(1, 0, 1) }, uMoonR: { value: 0.0367 } };
+  var sky = new THREE.Mesh(
+    new THREE.SphereGeometry(4500, 48, 24),
+    new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthTest: false, depthWrite: false, uniforms: skyU,
+      vertexShader: 'varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: [
+        'precision highp float;',
+        'uniform vec3 uSun; uniform vec3 uMoon; uniform float uTime; uniform float uCov; uniform float uSid; uniform vec3 uEcl; uniform float uMoonR; varying vec3 vDir;',
+        NOISE,
+        'void main(){',
+        '  vec3 d = normalize(vDir);',
+        '  float h = clamp(d.y, 0.0, 1.0);',
+        '  float sy = uSun.y;',
+        '  float day = smoothstep(-0.10, 0.10, sy) * mix(0.03, 1.0, uEcl.x);',
+        '  float low = 1.0 - smoothstep(0.0, 0.42, abs(sy));',
+        '  vec3 dayC = mix(vec3(0.30,0.53,0.90), vec3(0.012,0.075,0.32), pow(h, 0.42));',
+        // 地平線ちかくの白っぽい霞（遠くの空気の厚み）
+        '  dayC = mix(dayC, vec3(0.74,0.84,0.97), exp(-h*11.0)*0.85);',
+        '  vec3 nightC = mix(vec3(0.030,0.040,0.085), vec3(0.002,0.003,0.010), pow(h, 0.5));',
+        '  vec3 col = mix(nightC, dayC, day);',
+        '  col = mix(col, col*vec3(1.0,0.80,0.70), low*day*0.45);',
+        '  vec2 sa = normalize(uSun.xz + vec2(1e-5)); vec2 da = normalize(d.xz + vec2(1e-5));',
+        '  float ca = dot(sa, da)*0.5 + 0.5;',
+        '  float glow = low * smoothstep(-0.17, -0.04, sy);',
+        '  col += vec3(1.0,0.36,0.10) * glow * ca*ca*ca * exp(-h*7.0) * 1.25;',
+        '  col += vec3(0.55,0.16,0.20) * glow * ca * exp(-h*3.0) * 0.35;',
+        // 日食：欠けるほど、地平線のぐるり一周が夕焼けの色になる
+        '  float ecd = 1.0 - uEcl.x;',
+        '  col += vec3(1.0,0.42,0.14) * ecd*ecd*ecd * smoothstep(-0.05, 0.05, sy) * exp(-h*6.0) * 0.55;',
+        // 星：極のまわりをゆっくり回る
+        '  vec3 base = col;',
+        '  float nightK = (1.0-day)*(1.0-day);',
+        '  if (nightK > 0.01) {',
+        '    vec3 ax = vec3(0.0, 0.8660254, -0.5); float an = uSid; float cs = cos(an), sn = sin(an);',
+        '    vec3 dr = d*cs + cross(ax, d)*sn + ax*dot(ax, d)*(1.0-cs);',
+        '    vec3 q = dr*95.0; vec3 id = floor(q); vec3 f = fract(q) - 0.5;',
+        '    float r = hash3(id);',
+        '    float st = step(0.990, r) * (1.0 - smoothstep(0.0, 0.26, length(f)));',
+        '    float ext = smoothstep(0.02, 0.30, d.y);',
+        '    col += vec3(0.85,0.90,1.0) * st * nightK * ext * (0.4 + 0.6*fract(r*91.7));',
+        // 細かい星と、天の川のような帯
+        '    vec3 q2 = dr*230.0; vec3 f2 = fract(q2) - 0.5; float r2 = hash3(floor(q2));',
+        '    col += vec3(0.75,0.80,1.0) * step(0.986, r2) * (1.0 - smoothstep(0.0, 0.30, length(f2))) * nightK * ext * 0.45;',
+        '    float mw = dot(dr, normalize(vec3(0.55, 0.25, 0.80)));',
+        '    col += vec3(0.060,0.065,0.095) * exp(-mw*mw*14.0) * (0.35 + fbm3(dr.xy*7.0 + dr.z*3.0)) * nightK * ext;',
+        '  }',
+        // 太陽
+        '  float sd = dot(d, normalize(uSun));',
+        '  vec3 sunC = mix(vec3(1.0,0.33,0.10), vec3(1.0,0.98,0.92), smoothstep(0.0, 0.25, sy));',
+        '  col += sunC * pow(max(sd, 0.0), 500.0) * 0.55 * smoothstep(-0.12, 0.0, sy) * uEcl.x;',
+        '  col += sunC * pow(max(sd, 0.0), 24.0) * 0.16 * day;',
+        '  col = mix(col, sunC*1.2, smoothstep(0.99955, 0.99975, sd));',
+        // 月：球。太陽の向きから照らすので、満ち欠けは位置関係で決まる。太陽の手前に来れば太陽を隠す
+        '  vec3 md = normalize(uMoon); float mcos = dot(d, md);',
+        '  vec3 mr = normalize(cross(vec3(0.0, 1.0, 0.0), md)); vec3 mu = cross(md, mr);',
+        '  vec3 sdn = normalize(uSun);',
+        '  if (mcos > 0.9975) {',
+        '    vec2 q = vec2(dot(d, mr), dot(d, mu)) / uMoonR;',
+        '    float r2 = dot(q, q);',
+        '    if (r2 < 1.0) {',
+        '      float nz = sqrt(1.0 - r2);',
+        '      vec3 n3 = q.x*mr + q.y*mu - nz*md;',
+        '      float lit = smoothstep(-0.03, 0.22, dot(n3, sdn));',
+        // 模様は球の面に貼る（縁へ向かって詰まる）。縁は少し暗い
+        '      vec2 tq = q*(1.0 + 0.45*r2);',
+        '      float tex = 0.84 + 0.20*fbm3(tq*2.1 + 5.0) - 0.22*smoothstep(0.50, 0.70, noise(tq*1.5 + 2.0));',
+        '      tex *= 0.72 + 0.28*nz;',
+        '      vec3 moonC = vec3(0.96, 0.95, 0.90)*tex;',
+        // 月食：太陽の正反対にある地球の影。入ったところから暗い赤になる
+        '      float ua = acos(clamp(dot(d, -sdn), -1.0, 1.0));',
+        '      vec3 bloodC = moonC*vec3(0.66, 0.10, 0.04)*(0.30 + 0.70*smoothstep(0.0, 0.048, ua));',
+        '      moonC = mix(bloodC, moonC*(0.35 + 0.65*smoothstep(0.057, 0.110, ua)), smoothstep(0.040, 0.057, ua));',
+        '      vec3 litC = mix(moonC, mix(base, moonC, 0.60), day);',
+        '      vec3 darkC = base + vec3(0.034, 0.038, 0.052)*tex*(1.0 - day);',
+        '      col = mix(col, mix(darkC, litC, lit), 1.0 - smoothstep(0.90, 1.0, r2));',
+        '    }',
+        '  }',
+        '  col += vec3(0.50, 0.55, 0.70) * pow(max(mcos, 0.0), 700.0) * 0.10 * (1.0 - day) * uEcl.z;',
+        // 皆既日食：黒い月のまわりにコロナ（放射状の筋がゆっくり動く）と、縁の赤い輪
+        '  if (uEcl.y > 0.001 && mcos > 0.0) {',
+        '    vec2 cq = vec2(dot(d, mr), dot(d, mu)) / uMoonR; float rr = length(cq);',
+        '    if (rr > 0.96 && rr < 10.0) {',
+        '      float an = atan(cq.y, cq.x + 1e-6);',
+        '      float st = fbm3(cq/rr*1.7 + vec2(4.0 - uTime*0.05, rr*0.35));',
+        '      float ray = abs(sin(an*3.0 + st*5.0 + uTime*0.03)); ray = ray*ray*ray;',
+        '      float cor = 0.95/pow(rr, 3.4) + (0.10 + 0.55*ray)*st/pow(rr, 1.6);',
+        '      float edge = smoothstep(0.96, 1.04, rr);',
+        '      col += vec3(0.90, 0.94, 1.0) * cor * uEcl.y * edge;',
+        '      col += vec3(1.0, 0.16, 0.10) * uEcl.y * exp(-max(rr - 1.0, 0.0)*45.0) * 0.8 * edge;',
+        '    }',
+        '  }',
+        // 雲：高い巻雲と、低い雲の二層。高さが違うので流れる速さがずれて見える
+        '  if (d.y > 0.0) {',
+        '    vec3 sunT = mix(vec3(1.0,0.50,0.28), vec3(1.0), smoothstep(0.0, 0.35, sy));',
+        '    vec3 ambC = mix(vec3(0.10,0.10,0.16), vec3(0.50,0.58,0.74), smoothstep(0.0, 0.30, sy));',
+        '    float side = mix(1.0, 0.22 + 0.78*ca, low);',
+        '    float hz = smoothstep(0.0, 0.035, d.y);',
+        // 高い層：細い筋
+        '    float s2 = shell(d.y, 3.5);',
+        '    vec2 u2 = vec2(d.x*s2*0.30, d.z*s2*0.105) + vec2(-0.004, 0.013)*uTime;',
+        '    float n2 = fbm3(u2);',
+        '    float c2 = smoothstep(0.50, 0.82, n2) * (0.30 + 0.45*uCov);',
+        '    float f2c = exp(-(s2 - 3.5)*0.055);',
+        '    vec3 k2 = mix(vec3(0.016,0.020,0.036), mix(ambC, sunT, 0.80*side), day);',
+        '    k2 += vec3(0.50,0.14,0.05) * glow * ca*ca * 0.6;',
+        '    col = mix(col, mix(col, k2, mix(0.25, 1.0, f2c)), c2*hz);',
+        // 低い層：厚みのある雲。太陽の側の縁が明るく、底が暗い
+        '    float s1 = shell(d.y, 1.0);',
+        '    vec2 u1 = d.xz*s1*0.50 + vec2(0.020, 0.095)*uTime;',
+        '    float n1 = fbm(u1);',
+        '    float lo = 0.70 - uCov*0.26;',
+        '    float c1 = smoothstep(lo, lo + 0.20, n1);',
+        '    if (c1 > 0.003) {',
+        '      float nl = fbm3(u1 + sa*0.26);',
+        '      float lightv = clamp(0.60 + (n1 - nl)*3.2, 0.0, 1.0) * side;',
+        '      vec3 k1 = mix(ambC, sunT, lightv);',
+        '      k1 *= 1.0 - 0.30*smoothstep(lo + 0.10, lo + 0.45, n1);',
+        '      k1 = mix(vec3(0.012,0.015,0.028), k1, day);',
+        '      k1 += vec3(0.55,0.15,0.05) * glow * ca*ca * (1.0 - lightv*0.5) * 0.7;',
+        '      float f1 = exp(-(s1 - 1.0)*0.13);',
+        '      col = mix(col, mix(col, k1, mix(0.30, 1.0, f1)), c1*0.94*hz);',
+        '    }',
+        '  }',
+        '  gl_FragColor = vec4(col, 1.0);',
+        '}'
+      ].join('\n')
+    })
+  );
+  sky.renderOrder = -2; sky.frustumCulled = false;
+  scene.add(sky);
+
+  // 地面：地平線まで続く白。影は式で描く（どこまでも伸ばせる）
+  var cylU = []; for (var i = 0; i < 8; i++) cylU.push(new THREE.Vector3(0, 0, 0));
+  var gU = {
+    uTint: { value: new THREE.Vector3(1, 1, 1) }, uHaze: { value: new THREE.Vector3(1, 1, 1) }, uSun: skyU.uSun, uMoon: skyU.uMoon, uTime: { value: 0 }, uDir: { value: new THREE.Vector2(1, 0) },
+    uLen: { value: 5 }, uR: { value: R }, uDir2: { value: new THREE.Vector2(1, 0) }, uLen2: { value: 5 }, uSh: { value: new THREE.Vector2(1, 0) }, uMoonI: { value: 0 }, uGlowS: { value: 0 }
+  };
+  var gMat = new THREE.ShaderMaterial({
+    uniforms: gU,
+    vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: [
+      'precision highp float;',
+      'uniform vec3 uTint; uniform vec3 uHaze; uniform vec3 uSun; uniform vec3 uMoon; uniform float uTime; uniform vec2 uDir; uniform float uLen; uniform vec2 uDir2; uniform float uLen2; uniform vec2 uSh; uniform float uMoonI; uniform float uGlowS; uniform float uR; varying vec3 vW;',
+      NOISE,
+      // 柱の影：根元から dir の向きへ len だけ伸びる帯。遠いほど縁がぼける
+      'float shadowK(vec2 q, vec2 dir, float len){',
+      '  float fw = fwidth(dot(q, vec2(-dir.y, dir.x))) * 0.75;',
+      '  float al = dot(q, dir); float t = clamp(al, 0.0, len);',
+      '  float dd = length(q - dir*t) - uR;',
+      '  float s = max(0.004 + max(al, 0.0)*0.009, fw);',
+      '  return (1.0 - smoothstep(-s, s, dd)) * min(1.0, uR*1.6/s);',
+      '}',
+      'void main(){',
+      '  vec2 p = vW.xz;',
+      '  float a = shadowK(p, uDir, uLen) * uSh.x;',
+      '  float a2 = shadowK(p, uDir2, uLen2) * uSh.y;',
+      '  float dist = length(vW - cameraPosition);',
+      // 右奥の海：岸は右手前から中央奥へ斜めに走り、ゆっくり寄せては返す
+      '  float sdv = dot(p - vec2(14.0, 0.0), vec2(0.9929, -0.1191));',
+      '  sdv += (noise(p*0.03) - 0.5)*14.0 + (noise(p*0.16 + 3.7) - 0.5)*2.2 + sin(uTime*0.45 + p.y*0.21)*0.35;',
+      '  float sea = smoothstep(-1.0, 1.0, sdv / max(fwidth(sdv), 0.02));',
+      '  float nk = 1.0 - smoothstep(0.05, 0.6, uTint.r);',
+      '  vec3 seaC = vec3(0.0);',
+      '  if (sea > 0.002) {',
+      // 波面：岸へ向かう正弦波を4本重ね、傾きから法線を作る。細かい波ほど遠くで消す（ちらつき防止）
+      '    vec2 gr = vec2(0.0); float hh = 0.0; vec2 k; float ph, fd;',
+      '    k = vec2(-0.315, 0.154); fd = exp(-dist*0.0042); ph = dot(k, p) - uTime*0.90; hh += 0.50*fd*sin(ph); gr += k*(0.50*fd*cos(ph));',
+      '    k = vec2(-0.480, 0.640); fd = exp(-dist*0.0096); ph = dot(k, p) - uTime*1.50; hh += 0.16*fd*sin(ph); gr += k*(0.16*fd*cos(ph));',
+      '    k = vec2(-1.860, -0.370); fd = exp(-dist*0.0230); ph = dot(k, p) - uTime*2.40; hh += 0.06*fd*sin(ph); gr += k*(0.06*fd*cos(ph));',
+      '    k = vec2(1.240, 4.120); fd = exp(-dist*0.0520); ph = dot(k, p) - uTime*3.60; hh += 0.022*fd*sin(ph); gr += k*(0.022*fd*cos(ph));',
+      '    vec3 wn = normalize(vec3(-gr.x, 1.0, -gr.y));',
+      '    vec3 v = normalize(cameraPosition - vW);',
+      '    float fres = 1.0 - max(dot(wn, v), 0.0); fres = fres*fres*fres;',
+      '    vec3 rr = reflect(-v, wn);',
+      // 水の色は深い赤、空の映りこみは明るい赤
+      '    vec3 body = vec3(0.70, 0.010, 0.022) * uTint;',
+      '    vec3 refl = mix(uHaze, uHaze*0.40, clamp(rr.y*2.2, 0.0, 1.0)) * vec3(1.10, 0.10, 0.09);',
+      '    seaC = mix(body, refl, 0.12 + 0.80*fres);',
+      '    seaC *= 0.90 + 0.22*hh;',
+      // 太陽のきらめき
+      '    vec3 sdir = normalize(uSun); vec2 saz = normalize(sdir.xz + vec2(1e-5));',
+      // 低い太陽のときは、太陽の側の空の赤が水面に映る
+      '    float lowS = (1.0 - smoothstep(0.0, 0.42, abs(uSun.y))) * smoothstep(-0.17, -0.04, uSun.y);',
+      '    float azR = dot(normalize(rr.xz + vec2(1e-5)), saz)*0.5 + 0.5;',
+      '    seaC += vec3(1.0, 0.30, 0.10) * lowS * azR*azR*azR * (0.15 + 0.85*fres) * 0.55;',
+      // 鋭いきらめき：波の面がちょうど太陽を映すところ
+      '    float sp = max(dot(rr, sdir), 0.0); sp *= sp; sp *= sp; sp *= sp; sp *= sp; sp *= sp; sp *= sp;',
+      // 光の道：太陽の真下に、手前へ長く伸びる帯。その中で細かい粒がまたたく
+      '    vec3 r0 = reflect(-v, vec3(0.0, 1.0, 0.0));',
+      '    float dAz = 1.0 - dot(normalize(r0.xz + vec2(1e-5)), saz);',
+      '    float dEl = r0.y - sdir.y;',
+      '    float lane = exp(-dAz*90.0 - dEl*dEl*5.0);',
+      '    float spk = noise(p*vec2(1.9, 5.5) + vec2(uTime*1.3, -uTime*2.1));',
+      '    spk = smoothstep(0.55, 0.90, spk + 0.35*hh);',
+      '    spk = mix(spk, 0.40, smoothstep(60.0, 300.0, dist));',
+      '    vec3 glC = mix(vec3(1.0, 0.42, 0.20), vec3(1.0, 0.80, 0.72), smoothstep(0.0, 0.30, uSun.y));',
+      '    seaC += glC * smoothstep(-0.03, 0.05, uSun.y) * (sp*sp*1.6 + sp*0.5 + lane*(0.25 + 1.6*spk));',
+      // 夜は、月の下にもかすかな光の道
+      '    vec3 mdir = normalize(uMoon);',
+      '    float mAzd = 1.0 - dot(normalize(r0.xz + vec2(1e-5)), normalize(mdir.xz + vec2(1e-5)));',
+      '    float mEld = r0.y - mdir.y;',
+      '    seaC += vec3(0.55, 0.16, 0.17) * uMoonI * exp(-mAzd*110.0 - mEld*mEld*6.0) * (0.20 + 1.1*spk) * 0.5;',
+      // 波打ちぎわ
+      '    float foam = (1.0 - smoothstep(0.0, 1.1, sdv)) * (0.45 + 0.55*noise(p*1.7 + vec2(uTime*0.3, 0.0)));',
+      '    seaC = mix(seaC, vec3(1.0, 0.50, 0.46)*uTint, foam*0.55);',
+      '    seaC += vec3(0.050, 0.0, 0.004) * nk * (1.0 + uGlowS) + vec3(0.30, 0.012, 0.02) * uGlowS * (0.75 + 0.25*hh);',
+      '  }',
+      // 白い砂：風紋は、太陽が低いときだけ陰の側がうっすら灰色になる（真昼は真っ白）。遠くでは消える
+      '  vec3 sd3 = normalize(uSun);',
+      '  float rph = p.y*9.0 + noise(p*0.55)*6.5 + sin(p.x*0.7 + p.y*0.13)*1.6;',
+      '  float rsl = cos(rph)*0.34 + (noise(p*3.1) - 0.5)*0.30;',
+      '  float rsh = dot(normalize(vec3(rsl*0.25, 1.0, -rsl)), sd3) - sd3.y;',
+      '  float wet = smoothstep(-2.6, -0.2, sdv) * (1.0 - sea);',
+      '  float rfd = exp(-dist*0.045) * (1.0 - wet) * smoothstep(-0.02, 0.06, uSun.y);',
+      '  vec3 sand = uTint * (1.0 + min(rsh + 0.04, 0.0)*0.55*rfd);',
+      // 波打ちぎわの濡れた砂：少し暗く、海の赤がうすく染みる
+      '  sand = mix(sand, uTint*vec3(0.86, 0.70, 0.69), wet*0.75);',
+      '  vec3 g = mix(sand, seaC, sea) * (1.0 - a*0.97) * (1.0 - a2);',
+      // 遠くの地面は、空気の色にわずかに溶ける
+      '  float fg = (1.0 - exp(-dist*0.0005)) * 0.42 * (1.0 - 0.6*sea);',
+      '  gl_FragColor = vec4(mix(g, uHaze, fg), 1.0);',
+      '}'
+    ].join('\n')
+  });
+  gMat.extensions = { derivatives: true };
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(8000, 8000), gMat);
+  ground.rotation.x = -Math.PI / 2;
+  ground.renderOrder = -1;
+  scene.add(ground);
+
+  // 円柱
+  var cylGeo = new THREE.CylinderGeometry(R, R, 1, 64, 1);
+  cylGeo.translate(0, 0.5, 0);          // 底を地面に置き、高さは拡大で決める（どれだけ高くなっても頂点の数は同じ）
+  // 柱：白い肌に、直線だけでできた迷路の溝。1マスごとに「上の壁」か「右の壁」のどちらかを持つ（つながった迷路になる）
+  var cyU = { uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Vector3(1, 1, 1) }, uAmb: { value: 0.03 }, uMoonDir: { value: new THREE.Vector3(0, 1, 0) }, uMoonCol: { value: new THREE.Vector3(0, 0, 0) }, uRow: { value: new THREE.Vector2(0, 0) }, uGlow: { value: 0 } };
+  var cylMat = new THREE.ShaderMaterial({
+    uniforms: cyU,
+    vertexShader: 'varying vec3 vN; varying vec3 vP; varying float vWy; void main(){ vN = normal; vP = position; vWy = (modelMatrix * vec4(position, 1.0)).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: [
+      'precision highp float;',
+      'uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uMoonDir; uniform vec3 uMoonCol; uniform float uAmb; uniform float uGlow; uniform vec2 uRow; varying vec3 vN; varying vec3 vP; varying float vWy;',
+      'float h1(vec2 c){ return fract(sin(dot(c, vec2(127.1, 311.7)))*43758.5453); }',
+      // そのマスが「上の壁」を持つなら 1。段のまとまりごとに偏りを変えて、長い直線を作る
+      'float topWall(vec2 c){ c.x = mod(c.x, 12.0); c.y = mod(c.y, 3072.0); float th = mix(0.18, 0.82, h1(vec2(floor(c.y/3.0), 9.0))); return step(th, h1(c)); }',
+      'void main(){',
+      '  vec3 n = normalize(vN);',
+      '  float m = 0.0;',
+      '  if (n.y < 0.5) {',
+      '    vec2 uv = vec2(atan(vP.z, vP.x)*1.9098593 + 6.0, vWy*3.1830989 - uRow.y);',
+      '    vec2 c = floor(uv), f = fract(uv); c.y -= uRow.x;',
+      '    float tw = topWall(c);',
+      '    float d = mix(1.0 - f.x, 1.0 - f.y, tw);',
+      '    d = min(d, mix(9.0, f.y, topWall(c - vec2(0.0, 1.0))));',
+      '    d = min(d, mix(f.x, 9.0, topWall(c - vec2(1.0, 0.0))));',
+      // 12段ごとに、ぐるりと一周する溝
+      '    d = min(d, mix(9.0, f.y, step(mod(c.y, 12.0), 0.5)));',
+      '    float aa = max(fwidth(uv.x), fwidth(uv.y))*0.8 + 0.001;',
+      '    m = 1.0 - smoothstep(0.11 - aa, 0.11 + aa, d);',
+      '    m = mix(m, 0.30, smoothstep(0.22, 0.60, aa));',
+      '  }',
+      '  vec3 lit = vec3(uAmb) + uSunCol*max(dot(n, uSunDir), 0.0) + uMoonCol*max(dot(n, uMoonDir), 0.0);',
+      '  gl_FragColor = vec4(lit*(1.0 - 0.62*m) + vec3(1.0, 0.09, 0.04)*m*uGlow, 1.0);',
+      '}'
+    ].join('\n')
+  });
+  cylMat.extensions = { derivatives: true };
+  var cyls = SPOTS.map(function (s) {
+    var m = new THREE.Mesh(cylGeo, cylMat);
+    m.position.set(s[0], 0, s[1]); m.visible = false; scene.add(m); return m;
+  });
+  var amb = new THREE.AmbientLight(0xffffff, 0.03); scene.add(amb);
+  var sun = new THREE.DirectionalLight(0xffffff, 1.9); scene.add(sun); scene.add(sun.target);
+
+  // 太陽のまぶしさ：大きな暈、横に伸びる筋、放射状の光条、視界ぜんたいの白いかすみ。
+  // 見つづけると目が絞られて景色が暗くなり、目をそらすと、見ていた場所に暗い残像がのこる
+  var glU = { uGl: { value: new THREE.Vector3(0.5, 0.5, 0) }, uAsp: { value: 1 }, uCol: { value: new THREE.Vector3(1, 1, 1) },
+              uAft: { value: new THREE.Vector3(0.5, 0.5, 0) }, uDim: { value: 0 }, uRef: { value: 0 }, uHor: { value: 0.3 } };
+  var glare = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms: glU, depthTest: false, depthWrite: false, transparent: true,
+    blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: [
+      'precision highp float;',
+      'uniform vec3 uGl; uniform float uAsp; uniform vec3 uCol; uniform vec3 uAft; uniform float uDim; uniform float uRef; uniform float uHor; varying vec2 vUv;',
+      'void main(){',
+      '  vec3 add = vec3(0.0); float a = uDim; float I = uGl.z;',
+      '  if (I > 0.001) {',
+      '    vec2 dd = (vUv - uGl.xy)*vec2(uAsp, 1.0); float r2 = dot(dd, dd);',
+      '    float gs = 0.03 + 0.075*min(I, 1.5); float an = atan(dd.y, dd.x + 1e-6);',
+      '    float halo = pow(1.0 + r2/(gs*gs), -1.4);',
+      '    float streak = exp(-abs(dd.y)*(70.0 - 30.0*min(I, 1.0))) / (1.0 + abs(dd.x)*5.0);',
+      '    float spike = (pow(abs(cos(an*2.0 + 0.5)), 60.0) + 0.6*pow(abs(cos(an*3.0 - 0.3)), 90.0)) / (1.0 + r2*22.0);',
+      '    add += uCol*I*(halo*1.4 + streak*0.3 + spike*0.5 + exp(-r2*3.0)*0.30) + vec3(1.0, 0.98, 0.94)*(I*0.05 + I*I*0.065);',
+      '  }',
+      // 地面の照り返し：地平線から下が白くあふれ、地平線の上にもにじむ
+      '  if (uRef > 0.001) {',
+      '    float up = max(vUv.y - uHor, 0.0);',
+      '    add += vec3(1.0, 0.99, 0.96) * uRef * (0.50*exp(-up*9.0) + 0.16*exp(-up*2.2));',
+      '  }',
+      '  vec2 da = (vUv - uAft.xy)*vec2(uAsp, 1.0);',
+      '  float af = uAft.z*exp(-dot(da, da)/0.0035);',
+      '  a = 1.0 - (1.0 - a)*(1.0 - af*0.85);',
+      '  add += vec3(0.10, 0.02, 0.16)*af*0.5;',
+      '  gl_FragColor = vec4(add, a);',
+      '}'
+    ].join('\n')
+  }));
+  glare.frustumCulled = false; glare.renderOrder = 999;
+  scene.add(glare);
+
+  /* ---------- 視線：ドラッグか矢印キーで見回す ---------- */
+  var lookAz = 0, pitch = 0.168, lookAzS = lookAz, pitchS = pitch, drag = null;
+  camera.rotation.order = 'YXZ';
+  canvas.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY }; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var k = camera.fov * Math.PI / 180 / window.innerHeight * 1.15;
+    if (GY.on && GY.have) GY.yawOff += (e.clientX - drag.x) * k;      // 傾きで見回しているあいだのドラッグは、正面の向きだけずらす
+    else { lookAz -= (e.clientX - drag.x) * k; pitch = clamp(pitch + (e.clientY - drag.y) * k, -0.45, 1.45); }
+    drag.x = e.clientX; drag.y = e.clientY;
+  });
+  ['pointerup', 'pointercancel'].forEach(function (ev) { canvas.addEventListener(ev, function () { drag = null; }); });
+  window.addEventListener('keydown', function (e) {
+    var s = 0.09;
+    if (e.key === 'ArrowLeft') lookAz -= s; else if (e.key === 'ArrowRight') lookAz += s;
+    else if (e.key === 'ArrowUp') pitch = clamp(pitch + s, -0.45, 1.45); else if (e.key === 'ArrowDown') pitch = clamp(pitch - s, -0.45, 1.45);
+    else return;
+    e.preventDefault();
+  });
+  /* ---------- 端末の向きで見回す（ジャイロ）。作りは「花火づくり・花火大会」と同じ ----------
+     端末の向き → カメラの向き。入れた瞬間に見ていた向きが、そのまま引き継がれる（方位磁針の北は使わない）。
+     iPhone は許可が要るので、ボタンを押したときに始める */
+  var GY = { on: false, have: false, yawOff: 0, q: new THREE.Quaternion(), qs: new THREE.Quaternion() };
+  var gyE = new THREE.Euler(), gyQ1 = new THREE.Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2), gyQz = new THREE.Quaternion(), gyQy = new THREE.Quaternion(),
+      gyF = new THREE.Vector3(), ZAX = new THREE.Vector3(0, 0, 1), YAX = new THREE.Vector3(0, 1, 0);
+  var gyBtn = document.getElementById('gy'), gyIdle = 0;
+  function scrAngle() {
+    var o = (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : (typeof window.orientation === 'number' ? window.orientation : 0);
+    return o * Math.PI / 180;
+  }
+  function gyroYaw(q) { gyF.set(0, 0, -1).applyQuaternion(q); return Math.atan2(gyF.x, -gyF.z); }
+  function onGyro(e) {
+    if (e.alpha == null || e.beta == null || e.gamma == null) return;
+    gyE.set(e.beta * Math.PI / 180, e.alpha * Math.PI / 180, -e.gamma * Math.PI / 180, 'YXZ');
+    GY.q.setFromEuler(gyE).multiply(gyQ1).multiply(gyQz.setFromAxisAngle(ZAX, -scrAngle()));   // 画面の向き（縦・横）も込める
+    if (!GY.have) { GY.have = true; GY.qs.copy(GY.q); GY.yawOff = gyroYaw(GY.q) - lookAzS; }
+  }
+  function gyroSet(on) {
+    if (on === GY.on) return;
+    GY.on = on; GY.have = false;
+    if (on) window.addEventListener('deviceorientation', onGyro);
+    else { window.removeEventListener('deviceorientation', onGyro); lookAz = lookAzS; pitch = clamp(pitchS, -0.45, 1.45); }   // 切ったら、いまの向きからドラッグに戻る
+    gyBtn.setAttribute('aria-pressed', String(on));
+  }
+  function gyroStart() {
+    gyroSet(true);
+    setTimeout(function () { if (GY.on && !GY.have) gyroSet(false); }, 2000);   // 2秒たっても値が届かなければ、やめる
+  }
+  function gyroToggle() {
+    if (GY.on) { gyroSet(false); return; }
+    var DO = window.DeviceOrientationEvent;
+    if (DO && typeof DO.requestPermission === 'function') DO.requestPermission().then(function (r) { if (r !== 'denied') gyroStart(); }, function () { gyroStart(); });   // 尋ねること自体に失敗したら、そのまま試す（値が来なければ2秒でやめる）
+    else gyroStart();
+  }
+  function gyWake() { gyBtn.classList.remove('idle'); clearTimeout(gyIdle); gyIdle = setTimeout(function () { gyBtn.classList.add('idle'); }, 4000); }
+  // ボタンは、タッチ端末で、枠の方針がセンサーを禁じていないときだけ出す
+  (function () {
+    var ok = typeof DeviceOrientationEvent !== 'undefined' && (navigator.maxTouchPoints > 0 || 'ontouchstart' in window);
+    try { var fp = document.featurePolicy || document.permissionsPolicy;
+      if (ok && fp && fp.allowsFeature && (!fp.allowsFeature('gyroscope') || !fp.allowsFeature('accelerometer'))) ok = false; } catch (e) {}
+    if (!ok) return;
+    gyBtn.hidden = false; gyWake();
+    gyBtn.addEventListener('click', function () { gyroToggle(); gyWake(); });
+    window.addEventListener('pointerdown', gyWake, { passive: true });
+  })();
+  var sunV = new THREE.Vector3(), Ia = 0, aft = 0, lastT = 0;
+
+  /* ---------- レンズのゆがみ：いったん別の面に描いてから、樽型にわずかにゆがめて画面へ出す ---------- */
+  var LENS_K = 0.16;
+  var RT = renderer.capabilities.isWebGL2 && THREE.WebGLMultisampleRenderTarget ? THREE.WebGLMultisampleRenderTarget : THREE.WebGLRenderTarget;
+  var rt = new RT(4, 4);
+  var lensU = { tMap: { value: rt.texture }, uK: { value: LENS_K }, uAsp: { value: 1 } };
+  var postScene = new THREE.Scene(), postCam = new THREE.Camera();
+  var postQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms: lensU, depthTest: false, depthWrite: false,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: [
+      'precision highp float;',
+      'uniform sampler2D tMap; uniform float uK; uniform float uAsp; varying vec2 vUv;',
+      'void main(){',
+      '  vec2 c = vUv - 0.5; vec2 ca = c*vec2(uAsp, 1.0);',
+      '  float r2 = dot(ca, ca) / (0.25*(uAsp*uAsp + 1.0));',          // 画面の隅で 1
+      '  vec2 s = 0.5 + c*(1.0 + uK*r2)/(1.0 + uK);',                  // 隅は隅のまま、まんなかほど拡大される
+      '  gl_FragColor = texture2D(tMap, s);',
+      '}'
+    ].join('\n')
+  }));
+  postQuad.frustumCulled = false; postScene.add(postQuad);
+
+  function resize() {
+    var w = window.innerWidth, h = window.innerHeight;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2));
+    renderer.setSize(w, h, false);
+    var pr = renderer.getPixelRatio(); rt.setSize(Math.round(w * pr), Math.round(h * pr)); lensU.uAsp.value = w / h;
+    var a = w / h;
+    camera.aspect = a;
+    var fv = a < 1 ? Math.min(82, 52 + (1 - a) * 44) : 52;       // 少し広角
+    // ゆがみでまんなかが拡大されるぶん、あらかじめ広く写しておく
+    camera.fov = 2 * Math.atan(Math.tan(fv * Math.PI / 360) * (1 + LENS_K)) * 180 / Math.PI;
+    // 目の高さから、ほぼ水平に見る
+    camera.position.set(0, 1.7, 16);
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function draw() {
+    var dtW = advance();
+    var ph = simPh, w = world(ph), t = visT;
+    // 食のぐあい。日食：太陽が月に隠された割合。月食：月が地球の影（太陽の正反対）へどれだけ入ったか
+    var sep = Math.acos(clamp(w.sx * w.mx + w.sy * w.my + w.sz * w.mz, -1, 1));
+    var dAnti = Math.acos(clamp(-(w.sx * w.mx + w.sy * w.my + w.sz * w.mz), -1, 1));
+    var sunVis = sstep(0.0, 0.05, w.sy), moonVis = sstep(0.0, 0.06, w.my) * (1 - sstep(-0.10, 0.02, w.sy));
+    ecl.f = coverFrac(sep, R_SUN, R_MOON) * sunVis; ecl.L = 1 - ecl.f; ecl.tot = sstep(0.985, 1.0, ecl.f);
+    ecl.lun = (1 - sstep(R_UMB - R_MOON, R_UMB + R_MOON, dAnti)) * moonVis;
+    ecl.lunTot = sstep(0.93, 1.0, ecl.lun);
+    ecl.Lm = sstep(R_UMB - R_MOON, R_UMB + R_MOON, dAnti);
+    ecl.deep = Math.max(ecl.tot, ecl.lunTot);
+    var gS = sstep(0.55, 1.0, ecl.f), gL = sstep(0.55, 1.0, ecl.lun); ecl.glow = Math.max(gS * gS, gL * gL);   // 赤い光は、深く欠けたころから皆既へ向けて強まる
+    // スローモーション：中心どうしが2度まで近づいたら、世界の時間が約1/3になる
+    var rS = rateOf(sep / RAD), rL = rateOf(dAnti / RAD);
+    rate = Math.min(mix(1, rS, sunVis), mix(1, rL, moonVis));
+    skyU.uEcl.value.set(ecl.L, ecl.tot, ecl.Lm);
+    skyU.uMoonR.value = R_MOON * (1 + 0.35 * ecl.lunTot);          // 皆既月食のあいだ、赤い月がじわりと大きくなる
+    gU.uGlowS.value = ecl.glow; cyU.uGlow.value = ecl.glow * 0.85;  // 皆既のあいだ、海と、柱の迷路の溝が赤く光る
+    skyU.uSun.value.set(w.sx, w.sy, w.sz);
+    skyU.uMoon.value.set(w.mx, w.my, w.mz); skyU.uSid.value = w.sid;
+    skyU.uTime.value = t; gU.uTime.value = t;
+    H = RISE0 + RISE * (simPh - START) * DAY;
+    cyls[0].scale.y = Math.min(H, HD);
+    // 模様は柱の先端からの段数で決める。段数は 3072 段でひと回りさせ、数が大きくなっても精度が落ちないようにする
+    var rows = H / CELL, rowI = Math.floor(rows);
+    cyU.uRow.value.set(rowI % 3072, rows - rowI);
+    skyU.uCov.value = 0.5 + 0.5 * Math.sin(t * 0.021 + 1.3) * Math.sin(t * 0.0083 + 0.4);
+    // 影：太陽の反対側へ。太陽が沈むと消える。夜は、月が出ていれば月の影が落ちる
+    gU.uDir.value.set(-w.ax, -w.az);
+    gU.uLen.value = w.el > 0.0016 ? Math.min(LCAP, H / Math.tan(w.el)) : LCAP;
+    var dayK = sstep(-0.10, 0.02, w.sy) * (0.05 + 0.95 * Math.pow(ecl.L, 0.8)), warm = sstep(0.02, 0.30, w.sy);
+    gU.uTint.value.set(
+      mix(0.045, mix(1.0, 1.0, warm), dayK),
+      mix(0.055, mix(0.86, 1.0, warm), dayK),
+      mix(0.085, mix(0.78, 1.0, warm), dayK));
+    gU.uHaze.value.set(
+      mix(0.035, mix(0.95, 0.74, warm), dayK),
+      mix(0.045, mix(0.62, 0.84, warm), dayK),
+      mix(0.085, mix(0.48, 0.97, warm), dayK));
+    // 月明かり：月が太っているほど明るい。地面がうっすら青白くなり、柱の影が落ちる
+    var mI = w.illum * ecl.Lm * sstep(-0.02, 0.10, w.my) * (1 - dayK), mh = Math.hypot(w.mx, w.mz) || 1e-6;
+    gU.uTint.value.x += 0.100 * mI; gU.uTint.value.y += 0.115 * mI; gU.uTint.value.z += 0.160 * mI;
+    gU.uDir2.value.set(-w.mx / mh, -w.mz / mh);
+    gU.uLen2.value = w.my > 0.003 ? Math.min(LCAP, H * mh / w.my) : LCAP;
+    gU.uSh.value.set(sstep(-0.05, 0.0, w.sy) * sstep(0.0, 0.12, ecl.L), 0.11 * mI / (0.05 + 0.11 * mI));
+    gU.uMoonI.value = sstep(-0.02, 0.10, w.my) * (0.25 + 0.75 * w.illum) * (1 - dayK);
+    cyU.uMoonDir.value.set(w.mx, w.my, w.mz).normalize();
+    cyU.uMoonCol.value.set(0.13, 0.15, 0.21).multiplyScalar(mI);
+    for (var i = 0; i < SPOTS.length; i++) {
+      var on = i < w.count;
+      cyls[i].visible = on;
+      cylU[i].set(SPOTS[i][0], SPOTS[i][1], on ? 1 : 0);
+    }
+    sun.position.set(w.sx * 60, Math.max(w.sy, 0.001) * 60, w.sz * 60);
+    sun.intensity = 1.9 * sstep(-0.02, 0.15, w.sy) * ecl.L;
+    sun.color.setRGB(1, mix(0.45, 1, warm), mix(0.2, 1, warm));
+    amb.intensity = mix(0.012, 0.03, dayK);
+    // 視線
+    var dt = Math.max(0.001, dtW);
+    // 食が深まると、視線がその天体のほうへゆっくり引き寄せられる（ドラッグしているあいだは引かれない）
+    var pull = Math.max(sstep(0.35, 0.95, ecl.f), sstep(0.4, 1.0, ecl.lun));
+    if (pull > 0.001 && !drag && !GY.on) {
+      var solar = ecl.f > ecl.lun, tx = solar ? w.sx : w.mx, ty = solar ? w.sy : w.my, tz = solar ? w.sz : w.mz;
+      var tAz = Math.atan2(tx, -tz), tPi = Math.asin(clamp(ty, -1, 1));
+      var dA = tAz - lookAz; dA = Math.atan2(Math.sin(dA), Math.cos(dA));
+      var kp = 1 - Math.exp(-dt * 0.5 * pull);
+      lookAz += dA * kp; pitch += (clamp(tPi, -0.45, 1.45) - pitch) * kp;
+    }
+    var ke = 1 - Math.exp(-dt / 0.07);
+    if (GY.on && GY.have) {
+      // 端末の向きをそのままカメラへ（少しだけなめらかに）。端末を傾ければ、絵も傾く
+      GY.qs.slerp(GY.q, 1 - Math.exp(-dt / 0.045));
+      camera.quaternion.copy(gyQy.setFromAxisAngle(YAX, GY.yawOff)).multiply(GY.qs);
+      gyF.set(0, 0, -1).applyQuaternion(camera.quaternion);
+      lookAzS = Math.atan2(gyF.x, -gyF.z); pitchS = Math.asin(clamp(gyF.y, -1, 1));
+    } else {
+      lookAzS += (lookAz - lookAzS) * ke; pitchS += (pitch - pitchS) * ke;
+      camera.rotation.set(pitchS, -lookAzS, 0);
+    }
+    camera.updateMatrixWorld(); camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+    // まぶしさ：太陽が視界のまんなかに近いほど強い。柱の陰に入ると弱まる
+    sunV.set(w.sx, w.sy, w.sz).transformDirection(camera.matrixWorldInverse);
+    var I = 0, ux = 0.5, uy = 0.5;
+    if (sunV.z < -0.05) {
+      var th = Math.tan(camera.fov * Math.PI / 360), cz = -sunV.z;
+      ux = 0.5 + 0.5 * (sunV.x / cz) / (th * camera.aspect); uy = 0.5 + 0.5 * (sunV.y / cz) / th;
+      var up = sstep(-0.03, 0.02, w.sy) * (0.25 + 0.75 * sstep(0.0, 0.3, w.sy));
+      var occ = 1;
+      if (w.el < Math.atan2(H - 1.7, 16)) occ = 1 - 0.8 * (1 - sstep(0.03, 0.075, Math.abs(Math.atan2(w.sx, -w.sz))));
+      I = up * occ * sstep(0.2, 0.6, cz) * (0.35 + 2.65 * sstep(0.80, 0.995, cz)) * Math.pow(ecl.L, 0.5);
+    }
+    glU.uGl.value.set(ux, uy, I); glU.uAsp.value = camera.aspect;
+    glU.uCol.value.set(1, mix(0.45, 0.97, warm), mix(0.18, 0.88, warm));
+    // 照り返し：太陽が高いほど強い。地面が視界を占めるほど目が絞られ、空が暗く沈む
+    var ref = sstep(0.35, 0.9, w.sy) * ecl.L;
+    var hor = 0.5 - 0.5 * Math.tan(pitchS) / Math.tan(camera.fov * Math.PI / 360);
+    glU.uRef.value = ref; glU.uHor.value = hor;
+    amb.intensity += 0.34 * ref;
+    var It = I + ref * clamp(hor, 0, 1) * 1.5;
+    Ia += (It - Ia) * (1 - Math.exp(-dt / (It > Ia ? 0.7 : 1.6)));
+    glU.uDim.value = 1 - 1 / (1 + 0.55 * Ia);
+    if (I > 1.2) {
+      var kb = 1 - Math.exp(-dt / 0.25);
+      glU.uAft.value.x += (ux - glU.uAft.value.x) * kb; glU.uAft.value.y += (uy - glU.uAft.value.y) * kb;
+      aft = Math.min(1, aft + (I - 1.2) * 0.5 * dt);
+    }
+    aft -= aft * dt / 4.5;
+    glU.uAft.value.z = aft;
+    cyU.uSunDir.value.set(w.sx, w.sy, w.sz).normalize();
+    cyU.uSunCol.value.set(sun.color.r, sun.color.g, sun.color.b).multiplyScalar(sun.intensity);
+    cyU.uAmb.value = amb.intensity;
+    renderer.setRenderTarget(rt); renderer.render(scene, camera);
+    renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+
+  /* =========================================================
+     音：「見返す太陽 音響卓」の床（超低音・不協和パッド・下がり続ける音・呼吸・ささやき・地鳴り）と
+     鐘・心拍・轟音を、時刻に結びつけて鳴らす。最初のタップかキーで始まる。
+     ========================================================= */
+  function createAudio() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    var lite = coarse || (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4);
+    var ctx;
+    try { ctx = new AC({ latencyHint: lite ? 'playback' : 'balanced' }); } catch (e) { ctx = new AC(); }
+    var sr = ctx.sampleRate;
+    var kr = function (p) { try { if ('automationRate' in p) p.automationRate = 'k-rate'; } catch (e) {} return p; };
+    var disposer = function (list) { return function () { list.forEach(function (n) { try { n.disconnect(); } catch (e) {} }); }; };
+    var gainN = function (v) { var g = ctx.createGain(); g.gain.value = v; return g; };
+    var osc = function (type, f) { var o = ctx.createOscillator(); o.type = type; o.frequency.value = f; return o; };
+    var filt = function (type, f, q) { var b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; kr(b.frequency); kr(b.Q); return b; };
+    var lfo = function (rate, depth, param) { kr(param); var o = osc('sine', rate); var g = gainN(depth); o.connect(g); g.connect(param); o.start(); };
+
+    var comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -20; comp.knee.value = 14; comp.ratio.value = 4; comp.attack.value = 0.03; comp.release.value = 0.5;
+    var clipPre = gainN(0.8), clip = ctx.createWaveShaper();
+    (function () { var n = 2049, c = new Float32Array(n);
+      for (var i = 0; i < n; i++) { var v = 2 * (i / (n - 1) * 2 - 1), a = Math.abs(v);
+        c[i] = (v < 0 ? -1 : 1) * (a <= 0.6 ? a : 0.6 + 0.38 * Math.tanh((a - 0.6) / 0.38)); }
+      clip.curve = c; })();
+    comp.connect(clipPre); clipPre.connect(clip); clip.connect(ctx.destination);
+    var master = gainN(0); master.connect(comp);
+
+    // 残響
+    var irLen = lite ? 2.4 : 5.5, irCh = lite ? 1 : 2, irPow = lite ? 2.8 : 2.4;
+    var ir = ctx.createBuffer(irCh, Math.floor(sr * irLen), sr);
+    for (var ch = 0; ch < irCh; ch++) {
+      var d = ir.getChannelData(ch);
+      for (var i = 0; i < d.length; i++) { var x = i / d.length; d[i] = (Math.random() * 2 - 1) * Math.pow(1 - x, irPow) * Math.min(1, i / (sr * 0.04)); }
+    }
+    var verb = ctx.createConvolver(); verb.buffer = ir;
+    var wet = gainN(lite ? 0.7 : 0.55); verb.connect(wet); wet.connect(master);
+    var dry = gainN(1); dry.connect(master);
+    // 床だけを黙らせる出口
+    var duckDry = gainN(1), duckWet = gainN(1), heaveDry = gainN(1), heaveWet = gainN(1);
+    duckDry.connect(heaveDry); heaveDry.connect(dry); duckWet.connect(heaveWet); heaveWet.connect(verb);
+    function route(node, dv, wv, bed) {
+      var made = [];
+      if (dv) { var g = gainN(dv); node.connect(g); g.connect(bed ? duckDry : dry); made.push(g); }
+      if (wv) { var g2 = gainN(wv); node.connect(g2); g2.connect(bed ? duckWet : verb); made.push(g2); }
+      return made;
+    }
+    var L = {};
+    var layer = function (id, node) { var g = gainN(0); node.connect(g); L[id] = g; return g; };
+
+    // 鐘のこだま（左右を行き来する）
+    var echoIn = gainN(1), dl1 = ctx.createDelay(4), dl2 = ctx.createDelay(4);
+    dl1.delayTime.value = 0.73; dl2.delayTime.value = 1.13;
+    var fb1 = gainN(0.52), fb2 = gainN(0.5), elp1 = filt('lowpass', 1700, 0.4), elp2 = filt('lowpass', 1300, 0.4);
+    echoIn.connect(dl1); dl1.connect(elp1); elp1.connect(fb1); fb1.connect(dl2); dl2.connect(elp2); elp2.connect(fb2); fb2.connect(dl1);
+    var mkPan = function (v) { if (ctx.createStereoPanner) { var p = ctx.createStereoPanner(); p.pan.value = v; return p; } return gainN(1); };
+    var pan1 = mkPan(-0.7), pan2 = mkPan(0.7); elp1.connect(pan1); elp2.connect(pan2);
+    var echoOut = gainN(0.9); pan1.connect(echoOut); pan2.connect(echoOut);
+    route(echoOut, 0.6, 0.75, false);
+
+    // ノイズ
+    var brown = ctx.createBuffer(1, sr * 6, sr);
+    (function () { var d = brown.getChannelData(0), l = 0; for (var i = 0; i < d.length; i++) { l = (l + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = l * 3.5; } })();
+    var white = ctx.createBuffer(1, sr * 3, sr);
+    (function () { var d = white.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; })();
+    var loopSrc = function (buf, off) { var s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.start(0, off || 0); return s; };
+
+    // 1. 超低音と、うなるノコギリ波
+    var sub = gainN(0.3);
+    [36.71, 36.93].forEach(function (f) { var o = osc('sine', f); o.connect(sub); o.start(); });
+    var growl = osc('sawtooth', 36.71), growlLP = filt('lowpass', 95, 7), growlG = gainN(0.16);
+    growl.connect(growlLP); growlLP.connect(growlG); growlG.connect(sub); growl.start();
+    lfo(0.019, 45, growlLP.frequency);
+    var oct = osc('triangle', 73.42), octG = gainN(0.07); oct.connect(octG); octG.connect(sub); oct.start();
+    route(layer('sub', sub), 1.0, 0.25, true);
+
+    // 2. 不協和パッド（D・E♭・A♭）
+    var padLP = filt('lowpass', 420, 1.2); lfo(0.012, 200, padLP.frequency);
+    var VOICES = [[73.42, 0.05, 0.021], [77.78, 0.04, 0.013], [103.83, 0.035, 0.029], [146.83, 0.025, 0.017], [155.56, 0.018, 0.011], [311.13, 0.008, 0.037]];
+    (lite ? VOICES.slice(0, 4) : VOICES).forEach(function (v) {
+      var amp = lite ? v[1] * 1.5 : v[1];
+      var vg = gainN(amp); lfo(v[2] * 0.6, amp * 0.95, vg.gain);
+      (lite ? [0] : [-5, 5]).forEach(function (c) { var o = osc('sawtooth', v[0]); o.detune.value = c; o.connect(vg); o.start(); });
+      vg.connect(padLP);
+    });
+    var padOut = gainN(0.55); padLP.connect(padOut);
+    route(layer('pad', padOut), 0.45, 0.9, true);
+
+    // 3. 下がり続ける音（シェパードトーン）
+    var SN = lite ? 5 : 7, SBASE = lite ? 55 : 28, shep = [], shepBus = gainN(0.05);
+    for (var k = 0; k < SN; k++) {
+      var so = osc('sine', 100); kr(so.frequency); var sg = gainN(0); kr(sg.gain);
+      so.connect(sg); sg.connect(shepBus); so.start(); shep.push({ o: so, g: sg, f: 100 });
+    }
+    route(layer('shep', shepBus), 0.25, 1.0, true);
+    var shepPhase = 0, shepLast = ctx.currentTime;
+    function shepard(rate) {
+      var now = ctx.currentTime;
+      shepPhase -= (now - shepLast) / 80 * rate; shepLast = now;
+      var ph = ((shepPhase % 1) + 1) % 1;
+      for (var k = 0; k < SN; k++) {
+        var lp = (k + ph) / SN, f = SBASE * Math.pow(2, SN * lp), a = Math.exp(-Math.pow((lp - 0.48) / 0.17, 2)), v = shep[k];
+        v.o.frequency.cancelScheduledValues(now); v.g.gain.cancelScheduledValues(now);
+        if (f > v.f * 1.5 || f < v.f / 1.5) v.o.frequency.setValueAtTime(f, now); else v.o.frequency.setTargetAtTime(f, now, 0.12);
+        v.f = f; v.g.gain.setTargetAtTime(a, now, 0.15);
+      }
+    }
+
+    // 4. 呼吸のような風、ささやき、地鳴り
+    var breathBP = filt('bandpass', 380, 1.4); lfo(0.026, 180, breathBP.frequency);
+    var breathG = gainN(0.35); lfo(0.037, 0.3, breathG.gain);
+    loopSrc(brown).connect(breathBP); breathBP.connect(breathG);
+    route(layer('wind', breathG), 0.5, 0.7, true);
+    var hissBP = filt('bandpass', 1650, 9); lfo(0.042, 420, hissBP.frequency);
+    var hissG = gainN(0.012); lfo(0.018, 0.01, hissG.gain);
+    loopSrc(white).connect(hissBP); hissBP.connect(hissG);
+    route(layer('hiss', hissG), 0.3, 1.0, true);
+    var rumbleLP = filt('lowpass', 120, 0.7), rumbleG = gainN(0.5);
+    loopSrc(brown, 2.3).connect(rumbleLP); rumbleLP.connect(rumbleG);
+    route(layer('rumble', rumbleG), 1.0, 0.3, true);
+
+    // 5. 心拍
+    var hbLP = filt('lowpass', 260, 0.7); route(hbLP, 1.0, 0.45, false);
+    function thump(time, amp, f0) {
+      var f1 = f0 * 0.5;
+      var o = osc('sine', f0);
+      o.frequency.setValueAtTime(f0, time); o.frequency.exponentialRampToValueAtTime(f1, time + 0.55);
+      var g = gainN(0);
+      g.gain.setValueAtTime(0.0001, time); g.gain.exponentialRampToValueAtTime(amp, time + 0.035); g.gain.exponentialRampToValueAtTime(0.0001, time + 1.3);
+      o.connect(g); g.connect(hbLP); o.start(time); o.stop(time + 1.4); o.onended = disposer([o, g]);
+      var sw = osc('sawtooth', f0);
+      sw.frequency.setValueAtTime(f0, time); sw.frequency.exponentialRampToValueAtTime(f1, time + 0.55);
+      var sg = gainN(0);
+      sg.gain.setValueAtTime(0.0001, time); sg.gain.exponentialRampToValueAtTime(amp * 0.5, time + 0.04); sg.gain.exponentialRampToValueAtTime(0.0001, time + 0.9);
+      sw.connect(sg); sg.connect(hbLP); sw.start(time); sw.stop(time + 1.0); sw.onended = disposer([sw, sg]);
+    }
+    function heartbeat(time, agit) {
+      var a = 0.5 + 0.5 * agit;
+      thump(time, a, 46); thump(time + 0.5 - 0.15 * agit, a * 0.62, 54);
+      [heaveDry.gain, heaveWet.gain].forEach(function (p) {
+        p.setTargetAtTime(0.6, time, 0.03); p.setTargetAtTime(1.1, time + 0.22, 0.15); p.setTargetAtTime(1, time + 0.8, 0.5);
+      });
+    }
+
+    // 6. 鐘
+    var BELL = [[0.5, 0.9, 10], [1.0, 0.75, 7], [1.183, 0.6, 5.5], [1.506, 0.35, 4.2], [2.0, 0.55, 4.8],
+                [2.514, 0.28, 3.2], [2.662, 0.22, 3.0], [3.011, 0.2, 2.4], [4.166, 0.12, 1.7], [5.433, 0.07, 1.2]];
+    var BELL_LITE = [BELL[0], BELL[1], BELL[2], BELL[3], BELL[4], BELL[6]];
+    var bellLP = filt('lowpass', 2800, 0.5);
+    route(bellLP, 0.35, 1.25, false);
+    var bellEcho = gainN(0.85); bellLP.connect(bellEcho); bellEcho.connect(echoIn);
+    function strike(time, f, amp, bend) {
+      var nodes = [], b = gainN(amp); b.connect(bellLP); nodes.push(b);
+      var last = null, lastEnd = 0;
+      (lite ? BELL_LITE : BELL).forEach(function (pt, i) {
+        var end = time + pt[2] * 1.9;
+        var mk = function (fr, aa) {
+          var o = osc('sine', fr); kr(o.detune);
+          o.detune.setValueAtTime(0, time); o.detune.linearRampToValueAtTime(-bend, end);
+          var g = gainN(0);
+          g.gain.setValueAtTime(0.0001, time); g.gain.exponentialRampToValueAtTime(aa, time + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, end);
+          o.connect(g); g.connect(b); o.start(time); o.stop(end + 0.05); nodes.push(o, g);
+          if (end > lastEnd) { lastEnd = end; last = o; }
+        };
+        mk(f * pt[0] * (1 + (Math.random() - 0.5) * 0.002), pt[1]);
+        if (!lite && i < 4) mk(f * pt[0] + 0.45 + i * 0.2, pt[1] * 0.5);
+      });
+      var n = ctx.createBufferSource(); n.buffer = white; n.loop = true;
+      var bp = filt('bandpass', f * 4.2, 3), g = gainN(0);
+      g.gain.setValueAtTime(0.0001, time); g.gain.exponentialRampToValueAtTime(0.25, time + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, time + 0.12);
+      n.connect(bp); bp.connect(g); g.connect(b); n.start(time, Math.random()); n.stop(time + 0.15);
+      n.onended = disposer([n, bp, g]);
+      if (last) last.onended = disposer(nodes);
+    }
+
+    // 7. 轟音
+    function boom(time, amp) {
+      var n = ctx.createBufferSource(); n.buffer = brown; n.loop = true;
+      var lp = filt('lowpass', 400, 0.9);
+      lp.frequency.setValueAtTime(420, time); lp.frequency.exponentialRampToValueAtTime(55, time + 4.5);
+      var g = gainN(0);
+      g.gain.setValueAtTime(0.0001, time); g.gain.exponentialRampToValueAtTime(2.2 * amp, time + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, time + 7.5);
+      n.connect(lp); lp.connect(g);
+      n.onended = disposer([n, lp, g].concat(route(g, 0.8, 0.8, false)));
+      n.start(time, Math.random() * 3); n.stop(time + 8);
+      var o = osc('sine', 52);
+      o.frequency.setValueAtTime(52, time); o.frequency.exponentialRampToValueAtTime(24, time + 4);
+      var og = gainN(0);
+      og.gain.setValueAtTime(0.0001, time); og.gain.exponentialRampToValueAtTime(0.6 * amp, time + 0.08); og.gain.exponentialRampToValueAtTime(0.0001, time + 4.5);
+      o.connect(og);
+      o.onended = disposer([o, og].concat(route(og, 1.0, 0.3, false)));
+      o.start(time); o.stop(time + 4.7);
+    }
+
+    // 8. 吸い込み：dur 秒ふくらんで、ぷつりと切れる。床もいっしょに黙る
+    function inhale(time, dur, hold) {
+      var n = ctx.createBufferSource(); n.buffer = white; n.loop = true;
+      var bp = filt('bandpass', 250, 2.5);
+      bp.frequency.setValueAtTime(250, time); bp.frequency.exponentialRampToValueAtTime(2400, time + dur);
+      var g = gainN(0);
+      g.gain.setValueAtTime(0.0001, time); g.gain.exponentialRampToValueAtTime(0.26, time + dur); g.gain.setValueAtTime(0, time + dur + 0.02);
+      n.connect(bp); bp.connect(g);
+      n.onended = disposer([n, bp, g].concat(route(g, 0.7, 0.35, false)));
+      n.start(time); n.stop(time + dur + 0.1);
+      [duckDry.gain, duckWet.gain].forEach(function (p) {
+        p.cancelScheduledValues(time);
+        p.setValueAtTime(1, time + dur - 0.1);
+        p.linearRampToValueAtTime(0.05, time + dur + 0.03);
+        p.setValueAtTime(0.05, time + dur + hold);
+        p.linearRampToValueAtTime(1, time + dur + hold + 7);
+      });
+    }
+
+    var setL = function (id, v, tc) { var p = L[id].gain, n = ctx.currentTime; p.cancelScheduledValues(n); p.setTargetAtTime(v, n, tc || 1.2); };
+    return {
+      ctx: ctx,
+      fadeIn: function () { var n = ctx.currentTime; master.gain.cancelScheduledValues(n); master.gain.setValueAtTime(master.gain.value, n); master.gain.linearRampToValueAtTime(1.7, n + 3); },
+      setLayer: setL,
+      setPadCut: function (v) { var n = ctx.currentTime; padLP.frequency.cancelScheduledValues(n); padLP.frequency.setTargetAtTime(v, n, 2); },
+      shepard: shepard, heartbeat: heartbeat, strike: strike, boom: boom, inhale: inhale
+    };
+  }
+
+  var audio = null, started = false, prevPh = 0, nextBeat = 0, tollLeft = 0, tollAt = 0, tollN = 0;
+  function crossed(a, b, e) { return Math.floor(b - e) > Math.floor(a - e); }
+  function start() {
+    if (started) return;
+    if (!audio) { audio = createAudio(); if (!audio) { started = true; return; } }
+    var p = audio.ctx.resume();
+    var ok = function () {
+      if (started || audio.ctx.state !== 'running') return;
+      started = true; prevPh = phaseNow(); audio.fadeIn(); tick();
+    };
+    if (p && p.then) p.then(ok, function () {}); else ok();
+  }
+  ['pointerup', 'click', 'keydown', 'touchend'].forEach(function (ev) { window.addEventListener(ev, start, { passive: true }); });
+  document.addEventListener('visibilitychange', function () {
+    if (!audio || !started) return;
+    if (document.hidden) audio.ctx.suspend().catch(function () {});
+    else { audio.ctx.resume().catch(function () {}); prevPh = phaseNow(); }
+  });
+
+  var TOLL_AT = 1.494, prevSepS = 0, prevSepL = 0;   // 中心どうしがこの角度（度）まで近づくと、いちばん深い瞬間のちょうど6秒前
+  var INHALE = 6;                        // 日没まえの吸い込みの秒数
+  function tick() {
+    if (!audio || !started || audio.ctx.state !== 'running') return;
+    var ph = phaseNow(), w = world(ph), now = audio.ctx.currentTime;
+    var day = sstep(-0.10, 0.10, w.sy), night = 1 - day;
+    var low = 1 - sstep(0, 0.42, Math.abs(w.sy));
+    var agit = 0;
+
+    // 床：昼は風、傾くと不協和、夜は低音とささやき。本数が増えるほど濃くなる
+    // 食：深まるほど風がやみ、不協和と低音が濃くなる。皆既のあいだは、下がり続けていた音が上がりはじめる
+    var eD = Math.max(ecl.f, ecl.lun), eT = ecl.glow;
+    audio.setLayer('wind', (0.35 + 0.75 * day) * (1 - 0.92 * eD));
+    audio.setLayer('pad', 0.22 + 0.5 * low + 0.25 * night + 0.9 * eD);
+    audio.setLayer('sub', 0.5 + 0.5 * night + 0.6 * eD);
+    audio.setLayer('shep', 0.55 + 0.9 * eT);
+    audio.setLayer('hiss', 0.25 + 1.5 * night + 1.6 * eT);
+    audio.setLayer('rumble', 0.3 + 0.6 * night + 0.5 * eD);
+    audio.setPadCut(400 + 700 * eT);
+    audio.shepard(mix(1, -2.2, eT));
+    // 食の時報：いちばん深くなる6秒前から、2秒おきに鐘を3つ。いちばん深い瞬間に、低く長い鐘をひとつ
+    var dotSM = w.sx * w.mx + w.sy * w.my + w.sz * w.mz;
+    var sepS = Math.acos(clamp(dotSM, -1, 1)) / RAD, sepL = Math.acos(clamp(-dotSM, -1, 1)) / RAD;
+    if ((prevSepS > TOLL_AT && sepS <= TOLL_AT && w.sy > 0.02) || (prevSepL > TOLL_AT && sepL <= TOLL_AT && w.my > 0.02 && w.sy < -0.02)) {
+      for (var kT = 0; kT < 3; kT++) audio.strike(now + 0.05 + kT * 2, 146.83, 0.30, 25);
+      audio.strike(now + 6.05, 73.42, 0.50, 40);
+    }
+    prevSepS = sepS; prevSepL = sepL;
+
+    // 夜のあいだの心拍。本数が増えるほど速い
+    if (w.sy < -0.01) {
+      if (now >= nextBeat) { audio.heartbeat(now + 0.03, agit); nextBeat = now + (2.7 - 1.5 * agit); }
+    } else nextBeat = now + 0.6;
+
+    prevPh = ph;
+  }
+  setInterval(tick, 200);
+})();
+</script>
+
+</body>
+</html>

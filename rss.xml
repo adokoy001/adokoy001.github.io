@@ -1,0 +1,667 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>NIKKI - 日記</title>
+    <link>https://nikki.yokoda.okinawa/</link>
+    <description>Toshiaki Yokoda の日記</description>
+    <language>ja</language>
+    <item>
+      <title>音ゲー「オトフル」を作った</title>
+      <link>https://nikki.yokoda.okinawa/posts/2026/12/2026-12-10-001/</link>
+      <guid isPermaLink="true">https://nikki.yokoda.okinawa/posts/2026/12/2026-12-10-001/</guid>
+      <pubDate>Wed, 09 Dec 2026 16:55:00 GMT</pubDate>
+      <description>4つのレーンに降ってくるしずくを叩く音ゲーを、Claude と作った。31曲入り。録音した音は使わず、曲も歌声もページの中で計算して鳴らしている。</description>
+      <content:encoded>&lt;h1 id=&quot;音ゲー-オトフル-を作った&quot;&gt;音ゲー「オトフル」を作った&lt;/h1&gt;
+&lt;p&gt;音ゲーを作ってみたくなって、Claude と作った。4つのレーンに降ってくるしずくを、水面の線で叩く。叩くとその音が鳴る。&lt;/p&gt;
+&lt;p&gt;曲は31曲ある。26曲はこのゲームのために書いたもので、残りの5曲は「大きな古時計」やパッヘルベルのカノンなど、著作権の切れた曲の編曲だ。歌つきの曲もある。&lt;/p&gt;
+&lt;p&gt;録音した音は使っていない。曲も歌声も、ページの中で計算して鳴らしている。&lt;/p&gt;
+&lt;p&gt;スマホでは音が少し途切れるかもしれない。音を作る部分を軽いものに作りかえて、なんとか遊べるようにしてある。&lt;/p&gt;
+&lt;p&gt;PC ではキーボードで遊べる。キーの割り当ても変えられる。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/otofuru/&quot;&gt;オトフル&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id=&quot;追記-12月11日&quot;&gt;追記（12月11日）&lt;/h2&gt;
+&lt;p&gt;編曲を7曲足して、38曲になった。足したのは、ヴィヴァルディの「春」、「エリーゼのために」、「ジムノペディ 第1番」、「赤とんぼ」、「G線上のアリア」、「威風堂々」、「コロブチカ」。叩かなくても1曲が最後まで鳴る、鑑賞モードも付けた。&lt;/p&gt;
+&lt;p&gt;工夫したところを、まとめて書いておく。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;叩いた音が鳴る&lt;/strong&gt;：叩くと、その音が鳴る。叩かなければ、旋律は鳴らない。伴奏は流れつづける。設定で、叩かなくても鳴るようにもできる。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;スマホ用の軽い音源&lt;/strong&gt;：音を作る部分は、スマホ用に軽いものを別に作った。もとのものと近い音になるように、楽器ごとに合わせてある。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;譜面&lt;/strong&gt;：曲の旋律から自動で作っている。「春」のような速い曲では、同じレーンの連打にならないように、4つのレーンを行き来させている。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;編曲&lt;/strong&gt;：著作権の切れた曲から選んでいる。原曲の旋律に、曲ごとに別のダンス音楽の伴奏をつけた。「赤とんぼ」はシンセウェイブ、「G線上のアリア」はフューチャーベース、「威風堂々」はビッグルーム・ハウス、「コロブチカ」はハードバス。「剣の舞」も入れたかったが、著作権がまだ残っているので見送った。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;もとの楽譜&lt;/strong&gt;：旋律は、公開されている楽譜データから取った。Mutopia Project にある曲はそれを使い、ない曲は、2つ以上の書き起こしを読みくらべた。「コロブチカ」は、民謡として伝わっている形を使っている。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ドイツ語の歌&lt;/strong&gt;：「喜びの歌」は、シラーの原詩をドイツ語で歌う。歌声には日本語と英語の音しかなかったので、ドイツ語の母音と子音を足した。母音は、ドイツ語を話す人の声を測った論文の値をもとにしている。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;合唱&lt;/strong&gt;：多いところで10人ぶんの声を重ねている。1人ずつ、声の高さや出だしを少しずらしてある。ソプラノの2人は1オクターブ上で、ビブラートをかけた。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;歌詞の表示&lt;/strong&gt;：「喜びの歌」だけ、歌詞を金色の大きな文字で出す。後ろから光が差して、歌ったところが跳ねる。重い端末では、光を自動で減らす。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/otofuru/&quot;&gt;オトフル&lt;/a&gt;&lt;/p&gt;
+</content:encoded>
+    </item>
+    <item>
+      <title>人間の目を、できるだけリアルに作ってみた</title>
+      <link>https://nikki.yokoda.okinawa/posts/2026/12/2026-12-07-001/</link>
+      <guid isPermaLink="true">https://nikki.yokoda.okinawa/posts/2026/12/2026-12-07-001/</guid>
+      <pubDate>Mon, 07 Dec 2026 09:40:00 GMT</pubDate>
+      <description>人間の目を3Dで、できるだけリアルに動かしてみた。瞳に映る光、まつ毛の映り込み、視線の動き、涙。スマホで動く軽さを保ったまま、どこまで寄せられるか。工夫したところを一通り。</description>
+      <content:encoded>&lt;h1 id=&quot;人間の目を-できるだけリアルに作ってみた&quot;&gt;人間の目を、できるだけリアルに作ってみた&lt;/h1&gt;
+&lt;p&gt;人間の目を3Dで、できるだけリアルに動かしてみたくなった。Claude と作った。スマホのブラウザで動く。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/eye-sketch/&quot;&gt;眼のスケッチ&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;触れたほうを見る。2本指でつまむと寄れる。下のボタンで、眩しがる、涙を流す、驚く。「調整する」を開くと、虹彩の色、充血、白内障の濁り、まつ毛、肌の色などを変えられる。窓の外は72秒で昼と夜が回る。&lt;/p&gt;
+&lt;p&gt;見えるのは目と、まつ毛と、まぶただけ。眉毛などは捨てて、そのぶん寄った。&lt;/p&gt;
+&lt;h2 id=&quot;工夫したところ&quot;&gt;工夫したところ&lt;/h2&gt;
+&lt;p&gt;瞳に映る光と、透明なものの質感が効きそうだと思っていた。そこから手をつけた。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;絵は1枚もない。&lt;/strong&gt; 写真もライブラリも使っていない。虹彩の繊維、白目の血管、肌のきめは、開いたときに式で描いて焼いている。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;虹彩は奥にある。&lt;/strong&gt; 虹彩を球に貼ると、人形の目になる。本物は、透明な角膜の3ミリほど奥にある平らな円盤だ。角膜を透明な膜として別に描くと重いので、1枚の面の上で視線を屈折させて、奥の虹彩を拾っている。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;瞳に窓を映す。&lt;/strong&gt; 丸い光の点ではなく、桟のある四角い窓にした。窓の外には空と木立がある。目が動いても映り込みはほぼ同じ場所に残って、その下を虹彩が滑る。これが、表面に透明な層がある感じの正体だった。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;昼と夜。&lt;/strong&gt; 窓の外を太陽と月が横切る。夕方は橙になって、夜は星が出る。暗くなると瞳孔が開く。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;目はなめらかに動かない。&lt;/strong&gt; 視線は跳ぶ。10度動くのに0.04秒ほどしかかからない。止まっているあいだも、こまかく震えている。まぶたは視線についていく。瞳孔は0.2秒ほど遅れて縮む。ここを外すと、きれいなガラス玉で終わる。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;まつ毛を瞳に映す。&lt;/strong&gt; 最初は、それらしい縞を映していた。まつ毛が宙に浮いて見えた。いまは、本物と同じまつ毛の1点1点について、角膜のどこに映って見えるかを計算して描いている。まぶたの縁も同じように映る。量や長さを変えると、映り込みも変わる。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;肌は使いまわす。&lt;/strong&gt; 画面の大半は肌で、毎回描くと重い。まぶたが動いたときだけ描きなおして、あとはとっておく。とっておくのは光を当てる前の成分なので、明るさや時刻を変えても描きなおさない。スマホでは、解像度を落とした軽量モードで始まる。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;涙の量を数える。&lt;/strong&gt; いちばん手こずった。下まぶたの縁を48に区切って、それぞれに水の高さを持たせている。ならして、溜まって、縁が持ちこたえられなくなったところで破れる。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;涙の大きさ。&lt;/strong&gt; 最初の粒は小さくて丸かった。ガラス玉が転がっているようで、表面張力的におかしい。計算してもらうと、あの大きさでは重さが足りず、肌を流れない。いまは水の量から大きさを決めていて、幅3ミリほどに育つまで縁を離れない。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;水はつながっている。&lt;/strong&gt; 縁に溜まった水と、粒と、そのあいだの首を、別々に描いて重ねていた。合成した感じが抜けなかった。1枚の水面として計算しなおしたら、粒が縁から垂れさがるようになった。流れこみが止まると、首が痩せて切れる。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;乾いた肌と、濡れた肌。&lt;/strong&gt; 乾いた肌の上では、水は引っかかる。一度流れた跡の上では、次の涙はなめらかに走る。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;切れる瞬間そのものは、計算すると数ミリ秒で終わるらしい。画面の1コマより短い。だから描いているのは、切れる前と、切れたあとだ。&lt;/p&gt;
+&lt;p&gt;これで完成とする。&lt;/p&gt;
+&lt;h2 id=&quot;追記-2026-12-07&quot;&gt;追記（2026-12-07）&lt;/h2&gt;
+&lt;p&gt;完成と書いたあとも、いじっていた。この目で、不気味系をもう1本作った。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/me-de-kataru/&quot;&gt;目で語る&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;/works/unsetting-day/&quot;&gt;沈みきらない日&lt;/a&gt;と&lt;a href=&quot;/works/undescending-window/&quot;&gt;降りられない窓&lt;/a&gt;の、白い砂と赤い海の世界。そこにひとり取り残された、人類最後の少女の目という設定にした。話は瞳に映るものだけで進む。目はゆっくりあたりを見渡して、角膜に白い地面と空、地平線の柱、赤い海が映る。太陽をまともに見ると、眩しがって目を細める。2日目の正午には日食が来る。&lt;/p&gt;
+&lt;p&gt;そのために、追加でいろいろ調整した。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;虹彩を青にした。&lt;/li&gt;
+&lt;li&gt;まつ毛を金髪にした。金髪の人のまつ毛は、根元が薄い茶色で、先が金色に透けるらしい。量を増やして、長くした。&lt;/li&gt;
+&lt;li&gt;眉毛と前髪を足した。前髪は目にかかるくらいで、風で揺れる。軽さは保ったまま。&lt;/li&gt;
+&lt;li&gt;二重まぶたを作りなおした。最初は、まぶたの縁に色を塗っていただけだった。皮膚が折れこむ形にして、末広型にした。&lt;/li&gt;
+&lt;li&gt;音は「沈みきらない日」を下敷きに、鐘と、息づかいと、心音を足した。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;追記-2026-12-08&quot;&gt;追記（2026-12-08）&lt;/h2&gt;
+&lt;p&gt;さらに、カメラ版を作った。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/me-de-kataru-camera/&quot;&gt;目で語る カメラ版&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;彼女の世界は消して、瞳に映るのはスマホの前面カメラに映るものだけにした。つまり、こちら側だ。見ている自分の顔と部屋が、角膜の丸みで樽型にゆがんで映る。&lt;/p&gt;
+&lt;p&gt;光もこちら側からしか来ない。部屋が明るければ彼女も明るく見えて、瞳孔が締まる。暗ければ開く。ライトを向けると眩しがる。ほかに見るものがないので、ときどきじっとこちらを見つめてくる。&lt;/p&gt;
+&lt;p&gt;映像は端末の中で描くのに使うだけで、どこにも送っていない。&lt;/p&gt;
+</content:encoded>
+    </item>
+    <item>
+      <title>撤去が進んだ公園遊具20種を3Dで再現した</title>
+      <link>https://nikki.yokoda.okinawa/posts/2026/12/2026-12-05-001/</link>
+      <guid isPermaLink="true">https://nikki.yokoda.okinawa/posts/2026/12/2026-12-05-001/</guid>
+      <pubDate>Fri, 04 Dec 2026 16:25:00 GMT</pubDate>
+      <description>危険などを理由に公園や校庭から撤去が進んだ遊具20種を、Claude と調べて3Dで再現した。動機はノスタルジー。</description>
+      <content:encoded>&lt;h1 id=&quot;撤去が進んだ公園遊具20種を3dで再現した&quot;&gt;撤去が進んだ公園遊具20種を3Dで再現した&lt;/h1&gt;
+&lt;p&gt;危険などを理由に公園や校庭から撤去が進んだ遊具を、Claude と調べて3Dで再現した。箱型ブランコ、回旋塔、遊動円木など20種類ある。&lt;/p&gt;
+&lt;p&gt;動機はノスタルジーだ。動いているところを見て、懐かしさを感じることができた。&lt;/p&gt;
+&lt;p&gt;各遊具は実際の仕組みに沿って動く。減った理由と設置数の推移も、国土交通省の統計をもとに載せた。都市公園の箱型ブランコは、約20年で4分の1に減った。&lt;/p&gt;
+&lt;p&gt;寸法と色の大半は推定だ。資料で確認できた範囲は、遊具ごとに明記した。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/kieta-yugu/&quot;&gt;消えた遊具 3D資料館&lt;/a&gt;&lt;/p&gt;
+</content:encoded>
+    </item>
+    <item>
+      <title>きれいすぎる空がこわい、というやつを作った</title>
+      <link>https://nikki.yokoda.okinawa/posts/2026/12/2026-12-03-002/</link>
+      <guid isPermaLink="true">https://nikki.yokoda.okinawa/posts/2026/12/2026-12-03-002/</guid>
+      <pubDate>Thu, 03 Dec 2026 10:10:00 GMT</pubDate>
+      <description>真っ白な砂浜に柱が一本、右奥に真っ赤な海。空が鮮やかすぎて、空気が澄みすぎている。不気味系のなかでも、こういう方向に惹かれる。</description>
+      <content:encoded>&lt;h1 id=&quot;きれいすぎる空がこわい-というやつを作った&quot;&gt;きれいすぎる空がこわい、というやつを作った&lt;/h1&gt;
+&lt;p&gt;真っ白な砂浜に柱が一本立っていて、右奥に真っ赤な海がある。それを眺めるだけのものを Claude と作った。&lt;/p&gt;
+&lt;p&gt;不気味系のなかでも、こういうのに惹かれる。暗がりや人影ではなくて、空が鮮やかすぎる、空気が澄みすぎている、という方向のやつ。怖いというより、畏怖に近い。&lt;/p&gt;
+&lt;p&gt;柱は下からずっと上がり続ける。太陽と月は北緯60度の夏至の動きにしたので、夜になりきらない。&lt;/p&gt;
+&lt;p&gt;たまに日食と月食が来て、鐘が鳴る。&lt;/p&gt;
+&lt;p&gt;ドラッグで見回せる。太陽を見るとまぶしい。画面に触れると音が出る。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/unsetting-day/&quot;&gt;沈みきらない日&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id=&quot;追記-2026-12-06&quot;&gt;追記（2026-12-06）&lt;/h2&gt;
+&lt;p&gt;赤い海つながりでもう一つ。地球を、高度1200kmぐらいの軌道から見下ろすやつを Claude と作った。フィリピン海の上から始まって、日本のほうへ飛んでいく。&lt;/p&gt;
+&lt;p&gt;画像は使っていない。持っているのは海岸線のデータだけで、雲も大気も夜の街の灯りも計算で描いている。&lt;/p&gt;
+&lt;p&gt;開いて1分ほどすると、行く手の海に小さな隕石が落ちる。そこから海が赤くなり、陸は真っ白な砂になっていく。5分ほどで地球ぜんぶがそうなる。&lt;/p&gt;
+&lt;p&gt;飛ぶ速さは実物どおりだが、昼と夜は72秒で回る。日の出と日の入りには、太陽が真っ黒に見える。&lt;/p&gt;
+&lt;p&gt;触らずにいるとカメラが勝手に動く。ドラッグで見回せる。画面に触れると音が出る。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/undescending-window/&quot;&gt;降りられない窓&lt;/a&gt;&lt;/p&gt;
+</content:encoded>
+    </item>
+    <item>
+      <title>天気予報の途中で、火山が破局噴火する</title>
+      <link>https://nikki.yokoda.okinawa/posts/2026/12/2026-12-03-001/</link>
+      <guid isPermaLink="true">https://nikki.yokoda.okinawa/posts/2026/12/2026-12-03-001/</guid>
+      <pubDate>Thu, 03 Dec 2026 03:50:00 GMT</pubDate>
+      <description>夕方のニュースの天気予報に噴火速報が入って、対岸の観測カメラの映像に切り替わる。そのまま5分ほど、火山が破局噴火するのを見ているだけの作品を Claude と作った。噴煙や山の動きを文献で調べてもらったら、へーとなることが多かった。</description>
+      <content:encoded>&lt;h1 id=&quot;天気予報の途中で-火山が破局噴火する&quot;&gt;天気予報の途中で、火山が破局噴火する&lt;/h1&gt;
+&lt;p&gt;破局噴火する火山を、リアルに眺めたくて、Claude と作った。&lt;/p&gt;
+&lt;p&gt;夕方のニュースの、全国の天気予報から始まる。途中で速報のチャイムが鳴って、海をはさんだ対岸の観測カメラの映像に切り替わる。あとは、アナウンサーと、電話の専門家の声を聞きながら、5分ほど見ているだけだ。操作はない。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/xx-dake-joho-camera/&quot;&gt;〇〇県✕✕岳 情報カメラ・破局&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;最初はヘリからの空撮だった。定点カメラの中継のほうが良さそうだったので番組風にして、そのあと「噴煙の動きを、文献に当たってリアルに」と頼んだ。&lt;/p&gt;
+&lt;h2 id=&quot;調べてもらって-へーとなったこと&quot;&gt;調べてもらって、へーとなったこと&lt;/h2&gt;
+&lt;p&gt;噴煙も山も、思っていたのとだいぶ違う動きをするらしい。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;噴煙は、空気より重い。&lt;/strong&gt; 火口から出た直後は重くて、まわりの空気を巻きこんで温めることで、軽くなって上がっている。噴き出す勢いが強くなりすぎると、空気を取りこみきれずに崩れる。それが火砕流になる。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;上がるのも広がるのも、思ったより遅い。&lt;/strong&gt; 最初の版は、噴煙が1分で14kmまで上がっていた。秒速230mで、速すぎる。上空で傘のように広がる速さは、1991年のピナツボで、最初が秒速100mほど。そのあとの1時間は14mほどまで落ちている。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;山は、すぐには沈まない。&lt;/strong&gt; カルデラの陥没は、数時間から数日かけて起きる。2018年のキラウエアは、3か月で500m以上。最初の版は、山が7秒で460m沈んでいた。物を落とすより速い。やめた。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;順番がある。&lt;/strong&gt; アメリカのクレーターレイクを作ったマザマ山の噴火では、まず1つの火口から噴煙が上がり、それが崩れ、そのあと山を囲む複数の火口から噴き出しながら陥没した。作品も、この順番にしてある。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;火砕流は、海を渡る。&lt;/strong&gt; ふつうは秒速30mほど、速いものは190m。薄い部分は海の上を進む。1883年のクラカタウでは、48km先の対岸に届いた。約7300年前の鬼界カルデラでは、海を越えて、いまの鹿児島県の南半分まで届いている。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;爆発の直前、火口は沈むのではなく膨らむ。&lt;/strong&gt; 桜島では、火口の底が膨らみはじめて、0.3〜0.5秒で破れるそうだ。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;音は遅れる。&lt;/strong&gt; 11km先だと、爆発が見えてから音が届くまで30秒あまり。作品でも、そのぶん遅れて鳴る。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;「プリニー式」の名前。&lt;/strong&gt; 西暦79年のベスビオ火山の噴火で亡くなった大プリニウスと、その様子を書き残した甥の小プリニウスから来ている。甥は噴煙を、松の木にたとえた。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;噴煙の頭が上がっていく速さだけは、数字を確かめられなかった。それで、カメラに切り替わった時点で、噴火から4分たっていることにした。噴煙の柱は、もう立っている。&lt;/p&gt;
+&lt;p&gt;うそも残っている。噴火警戒レベルが5に上がるのが、速報の40秒後だ。2022年の桜島では、爆発の45分後だった。そこは番組の都合。&lt;/p&gt;
+&lt;h2 id=&quot;ほかに工夫したところ&quot;&gt;ほかに工夫したところ&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;声。&lt;/strong&gt; ぜんぶその場で合成している。天気予報は明るく、速報は硬く、避難の呼びかけは強く、と話し方を作り分けた。最初は全員が異様に冷静だった。「えー」も入れた。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;専門家のうんちく。&lt;/strong&gt; 上に書いたことを、電話の専門家がしゃべる。話は本当のことだ。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;音と絵のずれ。&lt;/strong&gt; 最後の場面で、絵が音より先に切り替わっていた。端末が音を出すまでの遅れのぶん、絵を遅らせて直した。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;最後は、見てのお楽しみ。ヘッドホン推奨。&lt;/p&gt;
+&lt;h2 id=&quot;参考&quot;&gt;参考&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://pubs.usgs.gov/pinatubo/koya&quot;&gt;ピナツボ1991の傘型噴煙（USGS）&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://pubs.usgs.gov/publication/70011370&quot;&gt;マザマ山の噴火史（USGS）&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.usgs.gov/observatories/yvo/news/recent-caldera-collapses-captured-volcano-monitoring-networks-provide&quot;&gt;近年のカルデラ陥没の観測（USGS）&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://link.springer.com/article/10.1007/s00445-024-01722-y&quot;&gt;桜島の爆発の直前の過程（Bulletin of Volcanology, 2024）&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.mlit.go.jp/tagengo-db/R2-00883.html&quot;&gt;鬼界カルデラと屋久島（国土交通省）&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.jma.go.jp/jma/kishou/know/kazan/funkasokuho/funkasokuho_toha.html&quot;&gt;噴火速報とは（気象庁）&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://volcanology.geol.ucsb.edu/pliny.htm&quot;&gt;「プリニー式」の由来（UCSB）&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://en.wikipedia.org/wiki/Pyroclastic_flow&quot;&gt;Pyroclastic flow&lt;/a&gt;、&lt;a href=&quot;https://en.wikipedia.org/wiki/Eruption_column&quot;&gt;Eruption column&lt;/a&gt;（Wikipedia）&lt;/li&gt;
+&lt;/ul&gt;
+</content:encoded>
+    </item>
+    <item>
+      <title>「死者の行進」の続きを作ったら、ゾンビから逃げるゲームになった</title>
+      <link>https://nikki.yokoda.okinawa/posts/2026/12/2026-12-01-001/</link>
+      <guid isPermaLink="true">https://nikki.yokoda.okinawa/posts/2026/12/2026-12-01-001/</guid>
+      <pubDate>Mon, 30 Nov 2026 16:40:00 GMT</pubDate>
+      <description>報道ヘリから停電する街を見おろす「死者の行進」の英語版を作って、続きを足した。爆撃でヘリが落ち、記者が街のまん中で目をさます。10分以内に橋を渡りきれば助かる。工夫したところを一通り。</description>
+      <content:encoded>&lt;h1 id=&quot;死者の行進-の続きを作ったら-ゾンビから逃げるゲームになった&quot;&gt;「死者の行進」の続きを作ったら、ゾンビから逃げるゲームになった&lt;/h1&gt;
+&lt;p&gt;&lt;a href=&quot;/works/march-of-the-dead/&quot;&gt;死者の行進&lt;/a&gt;の英語版を Claude と作っていたら、続きが欲しくなった。足していったら、ゲームになった。&lt;/p&gt;
+&lt;p&gt;前半は元の作品と同じで、報道ヘリから夜の街を見おろすだけだ。街をニューヨークっぽい細長い碁盤の目にして、無線も英語にした。場所の名前は出していない。&lt;/p&gt;
+&lt;p&gt;10分ほどするとサイレンが鳴って、3分後に爆撃するという放送が流れる。ヘリは上へ逃げるが、爆風で落ちる。記者だけが、街のまん中で目をさます。&lt;/p&gt;
+&lt;p&gt;そこからは一人称で歩く。10分以内に橋を渡りきれば助かる。間に合わないと、自分がゾンビになる。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/march-of-the-dead-en/&quot;&gt;March of the Dead&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;声は英語で、字幕は英語と日本語を切りかえられる。ヘッドホン推奨。前半を飛ばして、サイレンや墜落の直前から始めるボタンもある。&lt;/p&gt;
+&lt;h2 id=&quot;工夫したところ&quot;&gt;工夫したところ&lt;/h2&gt;
+&lt;p&gt;以下、軽くネタバレ。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;街を入れかえる。&lt;/strong&gt; 空から見る街は、灯りの点が11万個。歩く街には使えない。墜落の暗転のあいだに全部捨てて、歩く用の街を作りなおしている。歩く街は、いまいる区画のまわりだけ作って、離れたら捨てる。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;絵は1枚もない。&lt;/strong&gt; 壁の窓もれんがも、路面の線も、車の汚れやこげも、ぜんぶ式で描いている。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ゾンビの体。&lt;/strong&gt; &lt;a href=&quot;/works/jikkyo-studio/&quot;&gt;Jikkyo スタジオ&lt;/a&gt;の座っているモデルを、立たせて、骨を入れて、34万枚あった面を7千枚まで減らした。姿は10種類。泣く子、這うもの、耳だけで追ってくるもの、など。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ゾンビは鈍い。&lt;/strong&gt; 見えるのは前120度、10メートルほど。横や後ろは、走って足音を立てなければ気づかれない。振りむくのも遅い。だから、後ろをそっと歩いて抜けられる。ただし歩きだけでは10分に間に合わない。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;橋の場所は教えない。&lt;/strong&gt; 手がかりは、遠くの銃声が聞こえる方角。左右の耳に届く時間の差と、頭のかげでこもる感じを作ってある。空も、その方角だけ、ほんの少し明るい。街の形を知っている人は、それで分かるかもしれない。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;だんだん体がきかなくなる。&lt;/strong&gt; 時間がたつほど、わずかに足が遅くなる。終わりが近づくと、ときどき視界の色が抜ける。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;つかまれる。&lt;/strong&gt; つかまれると4秒離れない。もがいて、噛まれて、突きとばす。5回噛まれたら終わり。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;息切れの声。&lt;/strong&gt; 墜落したあとの記者は、ずっと息が上がっている。息つぎの位置、小さな息の音、疲れた抑揚、たまに語尾で声が抜けるところまで、合成の側に足した。はじめは息の音がマイクに近すぎて、作りなおした。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;墜落。&lt;/strong&gt; 最初は6秒で落ちていたのを、20秒にした。そのぶん機長が叫ぶ。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;車と木。&lt;/strong&gt; 車は数を減らして、形を作りこんだ。街路樹は、爆風で葉が飛んで枝だけになっている。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;声も音も、ぜんぶその場で合成している。録音は使っていない。&lt;/p&gt;
+&lt;p&gt;渡りきったら、振りかえることになる。そこは見てのお楽しみ。&lt;/p&gt;
+&lt;p&gt;実機での重さは、まだあまり確かめていない。重かったら、すみません。&lt;/p&gt;
+&lt;h2 id=&quot;追記-12月2日-オープニングを挟んだ&quot;&gt;追記（12月2日）：オープニングを挟んだ&lt;/h2&gt;
+&lt;p&gt;墜落して暗転したあと、目をさますまでのあいだに、90秒ほどのオープニングが流れるようにした。&lt;/p&gt;
+&lt;p&gt;絵は&lt;a href=&quot;/works/inside-someone/&quot;&gt;某氏 体内にて&lt;/a&gt;の血管を下敷きにした。最初のひとりの血の中で、何が起きたか。文字は、脈と体温と時刻だけ。&lt;/p&gt;
+&lt;p&gt;曲は OtoVoice の仲間の道具で、譜面を文字で書いて、その場で合成している。子供の鼻歌が入った曲など4つを作って、毎回ちがうものが流れる。&lt;/p&gt;
+&lt;p&gt;曲を先に書き出すぶん、「NO SIGNAL」の時間が少し長くなった。左下の Skip で飛ばせる。&lt;/p&gt;
+</content:encoded>
+    </item>
+    <item>
+      <title>アノマロカリスになって暮らすゲームを作った</title>
+      <link>https://nikki.yokoda.okinawa/posts/2026/11/2026-11-30-001/</link>
+      <guid isPermaLink="true">https://nikki.yokoda.okinawa/posts/2026/11/2026-11-30-001/</guid>
+      <pubDate>Sun, 29 Nov 2026 16:15:00 GMT</pubDate>
+      <description>カンブリア紀の海を、アノマロカリスの複眼で見て、泳いで、捕って、食べるゲームを作った。画面にボタンもゲージもない。実況スタジオにもこの回を足した。最近の研究で分かってきたアノマロカリスの話も少し。</description>
+      <content:encoded>&lt;h1 id=&quot;アノマロカリスになって暮らすゲームを作った&quot;&gt;アノマロカリスになって暮らすゲームを作った&lt;/h1&gt;
+&lt;p&gt;アノマロカリスになって、カンブリア紀の海で暮らすゲームを Claude と作った。&lt;/p&gt;
+&lt;p&gt;もとは、アノマロカリスの複眼に映るものを眺めるだけの映像だった。それを自分で泳げるようにした。なぞると向きが変わって、ふれると腕が出る。届くところに獲物がいれば、捕まえて食べる。&lt;/p&gt;
+&lt;p&gt;画面にはボタンもゲージもない。腹が減ると視界の色が抜けて暗くなり、鼓動が速くなる。昼と夜がある。ときどき、大きすぎて脚しか見えない何かが通る。踏まれると死ぬ。&lt;/p&gt;
+&lt;p&gt;タイトル画面にはタイトルしか出ない。不親切だが、そのほうが良いと思った。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/anomalocaris-seikatsu/&quot;&gt;アノマロカリス生活&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;/works/jikkyo-studio/&quot;&gt;Jikkyo スタジオ&lt;/a&gt;にも、この回を足した。説明がないことにとまどうところから始まる。&lt;/p&gt;
+&lt;h2 id=&quot;最近のアノマロカリス&quot;&gt;最近のアノマロカリス&lt;/h2&gt;
+&lt;p&gt;作りながら調べたら、昔の図鑑の姿から、だいぶ変わっていた。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;思ったより小さい。&lt;/strong&gt; 昔は最大1メートルと言われていた。今は、いちばん大きい腕の化石（約18センチ）から逆算して、腕と尾を除いた体長は34〜38センチほどとされる（Lerosey-Aubril と Pates、2018年）。全身がそろった化石でいちばん大きいものは、約20センチ。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;三葉虫は噛み砕けなかったらしい。&lt;/strong&gt; 昔の図鑑では、三葉虫を襲う側だった。2023年に、腕を3Dで復元して、掴んだときにかかる力を計算した研究が出た（Bicknell ほか）。硬い殻を掴むと、腕のほうが傷む、という結果だった。口も、開きが小さく不ぞろいで、強く噛むより吸いこむ形だという（Daley と Bergström、2012年）。三葉虫の化石に残る噛みあとは、近い仲間のペユトイアの口のほうに合うとされている。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;泳いでいる柔らかいものを追っていた。&lt;/strong&gt; 同じ2023年の研究では、腕を前に伸ばした姿勢だと速く泳げる、という計算も出ている。海底をあさるより、水の中を泳ぐ獲物を追いかける側だった。腕の形からは、獲物は2〜5センチほどの柔らかい動物や、泳ぐ節足動物と見積もられている（De Vivo ほか、2021年）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;目がすごい。&lt;/strong&gt; オーストラリアで見つかった近い種（&lt;em&gt;Anomalocaris daleyae&lt;/em&gt;）の複眼には、片目で2万4千個以上のレンズがあった（Paterson ほか、2020年）。トンボが2万8千個くらいなので、ほぼ同じだ。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;ゲームの獲物は、ネクトカリス、オパビニア、イソキシス、ピカイアの4種類にしてある。どれもアノマロカリスと同じバージェス頁岩から見つかっていて、泳いでいたと考えられている動物だ。ただし、アノマロカリスがこの4種類を食べていた直接の証拠があるわけではない。大きさと泳ぎ方からして、食べられていてもおかしくない、という程度の話。三葉虫も海底を歩いているが、ゲームでは食べられない。&lt;/p&gt;
+&lt;p&gt;舞台のバージェス頁岩は、約5億800万年前、カテドラル断崖という海底の崖のふもとに積もった泥だ。水深は100〜300メートルほどで、光はわずかしか届かなかったとされる。ゲームの海が薄暗いのは、いちおうそれに合わせている。ときどき泥の流れが押し寄せて、生きものを一気に埋めた。それで、柔らかい体まで化石に残った。&lt;/p&gt;
+&lt;p&gt;脚しか見えない大きな何かは、創作だ。当時の海に、あんなものはいない。&lt;/p&gt;
+&lt;p&gt;今回も Claude と作った。複眼の見え方は雰囲気で作ったもので、研究に基づく再現ではない。&lt;/p&gt;
+&lt;p&gt;参考にしたもの。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.amnh.org/about/press-center/anomalocaris-canadensis-trilobite-shells&quot;&gt;アメリカ自然史博物館の発表（2023年の研究の紹介）&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://en.wikipedia.org/wiki/Anomalocaris&quot;&gt;Wikipedia: Anomalocaris&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://en.wikipedia.org/wiki/Paleobiota_of_the_Burgess_Shale&quot;&gt;Wikipedia: Paleobiota of the Burgess Shale&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+</content:encoded>
+    </item>
+    <item>
+      <title>カメラに映った自分の後ろに、何かが出るやつを作った</title>
+      <link>https://nikki.yokoda.okinawa/posts/2026/11/2026-11-29-001/</link>
+      <guid isPermaLink="true">https://nikki.yokoda.okinawa/posts/2026/11/2026-11-29-001/</guid>
+      <pubDate>Sun, 29 Nov 2026 13:25:00 GMT</pubDate>
+      <description>スマホのカメラで自分を映していると、後ろに影が立ったり、顔を蜘蛛が這ったりする。顔の検知も人物の切り抜きも端末の中だけでやっていて、映像はどこにも送らない。まだ調整中の試作。</description>
+      <content:encoded>&lt;h1 id=&quot;カメラに映った自分の後ろに-何かが出るやつを作った&quot;&gt;カメラに映った自分の後ろに、何かが出るやつを作った&lt;/h1&gt;
+&lt;p&gt;カメラで自分を映していると、後ろに何かが出る。そういうものを Claude と作った。&lt;/p&gt;
+&lt;p&gt;後ろに立つ影、顔を這う蜘蛛、上から垂れてくる髪、映像の自分だけがするまばたき。こういうのが、しばらく見ていると順番に起きる。&lt;/p&gt;
+&lt;p&gt;顔の検知と人物の切り抜きは、ぜんぶ端末の中でやっている。映像はどこにも送らない。&lt;/p&gt;
+&lt;p&gt;スマホを傾けたり振ったりするのにも反応する。部屋に立っている影は、カメラをそらして戻すと近くなっている。&lt;/p&gt;
+&lt;p&gt;まだ調整中の試作だ。カメラの許可が要る。スマホで開くのがおすすめ。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/face-detect-shadow/&quot;&gt;顔検知の試作&lt;/a&gt;&lt;/p&gt;
+</content:encoded>
+    </item>
+    <item>
+      <title>OtoFX に立体音響（HRTF もどき）を足した</title>
+      <link>https://nikki.yokoda.okinawa/posts/2026/11/2026-11-28-001/</link>
+      <guid isPermaLink="true">https://nikki.yokoda.okinawa/posts/2026/11/2026-11-28-001/</guid>
+      <pubDate>Sat, 28 Nov 2026 13:50:00 GMT</pubDate>
+      <description>効果音のコレクション OtoFX に、音を好きな向き・高さ・遠さに置く処理を足した。録音も耳の測定データも使わず、式だけで計算する。指で音の位置を動かして聴ける確認ページを作った。</description>
+      <content:encoded>&lt;h1 id=&quot;otofx-に立体音響-hrtf-もどき-を足した&quot;&gt;OtoFX に立体音響（HRTF もどき）を足した&lt;/h1&gt;
+&lt;p&gt;効果音のコレクション OtoFX に、立体音響の処理を足した。音の向き、高さ、遠さを数で指定すると、ヘッドホンで聴いたときに、その位置から鳴っているように加工する。&lt;/p&gt;
+&lt;p&gt;きっかけは、前に作った花火大会の音だ。あれは音ごとに位置を持たせていたが、左右は音量を振り分けているだけで、前とうしろの区別がなかった。そこを改善した。&lt;/p&gt;
+&lt;p&gt;本物の立体音響は、人の耳で測ったデータ（HRTF）を使う。今回はそれを使わず、頭を球とみなした式だけで計算している。だから「HRTF もどき」と呼んでいる。処理は5つある。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;左右の耳に届く時間の差をつける（真横で約 0.6 ミリ秒）&lt;/li&gt;
+&lt;li&gt;頭のかげをつける（音源と反対側の耳は、高い音ほど小さくなる）&lt;/li&gt;
+&lt;li&gt;耳たぶの反射をつける（ごく短い遅れを5本足す。音の高さ方向の位置で、遅れの間隔が変わる）&lt;/li&gt;
+&lt;li&gt;前後・上下で音色を変える（うしろは高い音を下げる。上は 8kHz を上げる）&lt;/li&gt;
+&lt;li&gt;遠さをつける（音量を下げる、高い音を減らす、響きの割合を上げる、届く時刻を遅らせる）&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;はじめの3つは Brown と Duda の 1998 年の論文のモデルを使った。音色の変え方は Blauert の「方向を決める帯域」を、空気で高い音が減る量は ISO 9613-1 を使った。&lt;/p&gt;
+&lt;p&gt;作ったあとで、論文と規格に照らし合わせた。遠い音の高音の減り方が足りなかった（300m 先の 8kHz で、規格は約 32dB、最初の版は 10dB）。これは直して、いまは規格との差が 0.3dB 以内になっている。耳たぶの反射の数は、論文の表と照合できていない。&lt;/p&gt;
+&lt;p&gt;聴いた感じは、かなりそれっぽい。ただし、この方式には限界がある。左右ははっきり出るが、前後と上下は弱い。もとの論文も前半分だけを対象にしていて、前後は頭を動かして聞き分けるものだと書いている。&lt;/p&gt;
+&lt;p&gt;確認ページでできること。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;上から見た図の点を指で動かすと、鳴ったまま向きと遠さが変わる&lt;/li&gt;
+&lt;li&gt;ふつうの左右の振り分けと聴きくらべる&lt;/li&gt;
+&lt;li&gt;蚊が耳のまわりを飛ぶ音を聴く&lt;/li&gt;
+&lt;li&gt;目の前を通りすぎる音を聴く（ドップラーつき）&lt;/li&gt;
+&lt;li&gt;野外のこだまをかける&lt;/li&gt;
+&lt;li&gt;シャカシャカ音を頭のまわりで動かした 79 秒の録音を聴く&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;今回も Claude と作った。計算は JavaScript 1ファイル（&lt;code&gt;otofx.js&lt;/code&gt;、約 55KB）で、録音も外部の部品も使っていない。ヘッドホン推奨。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/otofx-place/&quot;&gt;OtoFX 置き場所の確認&lt;/a&gt;&lt;/p&gt;
+</content:encoded>
+    </item>
+    <item>
+      <title>✕✕サーキット 午前二時を、ゲームにした</title>
+      <link>https://nikki.yokoda.okinawa/posts/2026/11/2026-11-24-001/</link>
+      <guid isPermaLink="true">https://nikki.yokoda.okinawa/posts/2026/11/2026-11-24-001/</guid>
+      <pubDate>Tue, 24 Nov 2026 10:10:00 GMT</pubDate>
+      <description>前に作った「✕✕サーキット 午前二時」の3台を1本にまとめて、自分で運転するゲームにした。夜のサーキットを三周、ミラーの中のあれから逃げきる。</description>
+      <content:encoded>&lt;h1 id=&quot;サーキット-午前二時を-ゲームにした&quot;&gt;✕✕サーキット 午前二時を、ゲームにした&lt;/h1&gt;
+&lt;p&gt;前に作った「✕✕サーキット 午前二時」の3台（4ローターの耐久車、ラリーカー、V10のフォーミュラ）を1本にまとめて、ゲームにした。もとの作品は車が勝手に走るのを眺めるだけだったが、こんどは自分で運転する。&lt;/p&gt;
+&lt;p&gt;夜のサーキットを三周するあいだ、ミラーの中のあれから逃げきれば勝ち。ブレーキを踏むたびに詰められる。つかまるか、壁に強く当たると、暗転して最初からやり直し。&lt;/p&gt;
+&lt;p&gt;車を選ぶ画面も作った。模型がゆっくり回って、諸元が出る。模型は選ぶ画面専用で、参考に渡した市販車の模型（約32万ポリゴン）を見ながら、実在しない車として2万ポリゴン弱で作り直してもらった。走りだすときは、照明が一つずつ落ちて、前照灯だけが残る。&lt;/p&gt;
+&lt;p&gt;スマホは画面の左半分を左右になぞって曲がり、右半分を押して加速、押したまま下へ引いてブレーキ。むずかしければ、ペダルはおまかせにもできる。今回も Claude と作った。音量注意、ヘッドホン推奨。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/xx-circuit-2am-laps/&quot;&gt;✕✕サーキット 午前二時・周回&lt;/a&gt;&lt;/p&gt;
+</content:encoded>
+    </item>
+    <item>
+      <title>ゆっくり解説動画風のアニメを作る基盤を作った — 声もBGMも絵も、その場で合成</title>
+      <link>https://nikki.yokoda.okinawa/posts/2026/11/2026-11-23-001/</link>
+      <guid isPermaLink="true">https://nikki.yokoda.okinawa/posts/2026/11/2026-11-23-001/</guid>
+      <pubDate>Mon, 23 Nov 2026 14:50:00 GMT</pubDate>
+      <description>これまで作った話し声の合成（OtoVoice）と作曲の基盤（TextScore）に、丸い顔のキャラクターと3Dの場面を組み合わせて、2人の掛け合いで解説するアニメーションを作る基盤を作った。字幕の長さの決まり、場面ごとのBGM、動画ファイルへの書き出し、AIに回を書かせる前提の作り。</description>
+      <content:encoded>&lt;h1 id=&quot;ゆっくり解説動画風のアニメを作る基盤を作った-声もbgmも絵も-その場で合成&quot;&gt;ゆっくり解説動画風のアニメを作る基盤を作った — 声もBGMも絵も、その場で合成&lt;/h1&gt;
+&lt;p&gt;これまでに作ったものを組み合わせて、ゆっくり解説動画のような、2人の掛け合いで難しいことを解説する3Dアニメーションを作る基盤を作った。ブラウザで再生できて、動画ファイルにも書き出せる。&lt;/p&gt;
+&lt;p&gt;組み合わせたのは、この3つ。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;声&lt;/strong&gt;：&lt;a href=&quot;/works/otovoice/&quot;&gt;OtoVoice&lt;/a&gt;。録音を使わない話し声の合成（&lt;a href=&quot;/posts/2026/11/2026-11-22-001/&quot;&gt;11月22日の記事&lt;/a&gt;の追記に書いた）。口の動きは、声の大きさから決める。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;BGM&lt;/strong&gt;：&lt;a href=&quot;/works/text-score-studio/&quot;&gt;テキスト譜スタジオ&lt;/a&gt;の作曲の基盤、TextScore。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;絵&lt;/strong&gt;：three.js。キャラクターは、前に作った3Dの頭のモデルの描き方を流用した。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;見本の回は「GPSは相対性理論なしでは使えない？」（4分1秒、48セリフ）。解説役のノアと、聞き役のヒナが話す。顔はまんじゅうのような平たい丸で、髪・髪飾り・帽子を乗せている。どちらもこのために作ったキャラクターで、髪型や色、帽子はページで変えられる。使い方を説明する40秒の回も入れてある。こちらは新しい回の雛形を兼ねている。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/kaisetsu-studio/&quot;&gt;Kaisetsu スタジオ&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;今回も Claude と作った。Claude は音を聴けないので、音まわりの数字は機械で測ったものだ。&lt;/p&gt;
+&lt;h2 id=&quot;1回-台本-場面のコード&quot;&gt;1回 ＝ 台本 ＋ 場面のコード&lt;/h2&gt;
+&lt;p&gt;最初は GPS の解説を、1本ものとして作った。見てみると良い感じだったので、使い回せる形に分けた。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;kaisetsu.js&lt;/code&gt;（約100KB）：声、口の動き、字幕、ボード、ラベル、BGM、キャラクター、書き出し、台本チェック&lt;/li&gt;
+&lt;li&gt;回のファイル：台本と、3Dの場面のコード&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;台本の1セリフは、こう書く。&lt;/p&gt;
+&lt;pre&gt;&lt;code class=&quot;language-js&quot;&gt;{ w: &amp;#39;A&amp;#39;, s: &amp;#39;sum&amp;#39;, t: &amp;#39;合わせると、45引く7で、1日に約38マイクロ秒。&amp;#39;,
+  k: &amp;quot;あわせると、よんじゅうご ひく なな で、いちにちに やく さんじゅうはち まいく&amp;#39;ろびょう。&amp;quot;,
+  b: { h: &amp;#39;＋45 − 7 ＝ ＋38 μs／日&amp;#39;, r: [&amp;#39;衛星の時計は、1日に約38マイクロ秒進む&amp;#39;] } },&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;code&gt;w&lt;/code&gt; は話し手、&lt;code&gt;s&lt;/code&gt; は場面、&lt;code&gt;t&lt;/code&gt; は字幕、&lt;code&gt;k&lt;/code&gt; は読み（ひらがなとアクセントの印）、&lt;code&gt;b&lt;/code&gt; は左上のボード。表情も1セリフごとに付けられる。場面のほうは、three.js で物を置いて、場面ごとのカメラの位置と、物に付ける名前（ラベル）を返す関数を書く。&lt;/p&gt;
+&lt;p&gt;場面は、回ごとにAIが書く前提にした。題材ごとに見せたい物はちがうので、部品を用意して選ばせるより、毎回コードを書かせたほうが早い。書き方と決まりは、&lt;code&gt;kaisetsu.js&lt;/code&gt; の頭にコメントで手引きとして入れてある。ただ、その手引きだけを読んだ別のAIが良い回を書けるかは、まだ試していない。&lt;/p&gt;
+&lt;h2 id=&quot;見た目の決まりを-台本の決まりにする&quot;&gt;見た目の決まりを、台本の決まりにする&lt;/h2&gt;
+&lt;p&gt;最初の版は、字幕の帯の高さがセリフの長さで変わっていた。説明の文字やラベルが重なるところもあった。&lt;/p&gt;
+&lt;p&gt;字幕は、2行分の高さで固定した。そのかわり、2行に入りきらないセリフは書けない、という決まりにした。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;字幕：全角48字まで、2行まで&lt;/li&gt;
+&lt;li&gt;声：1セリフ9秒まで&lt;/li&gt;
+&lt;li&gt;ボード：見出し20字まで、3行まで、1行26字まで&lt;/li&gt;
+&lt;li&gt;ラベル：12字まで&lt;/li&gt;
+&lt;li&gt;読み：OtoVoice が読めること&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;ページの「台本チェック」が、全セリフの字幕を実際に折り返して、声の長さも測って、決まりの外を一覧にする。読みの誤りは、OtoVoice の &lt;code&gt;check()&lt;/code&gt; で拾う。GPS の回は0件で、いちばん長い字幕が43字、いちばん長い声が7.2秒。見た目で困ることを台本の決まりに落としておくと、AIが書いた台本を機械で弾ける。&lt;/p&gt;
+&lt;p&gt;画面の割りつけは、左上がボード、右上が章、下のまんなかが字幕、左下と右下がキャラクター。ボードは半透明にして、後ろの3Dが透けるようにした。ラベルは、ボード・字幕・キャラクター・ほかのラベルを避けて置き場所を探し、元の位置から離れたら細い線でつなぐ。&lt;/p&gt;
+&lt;h2 id=&quot;bgm-は場面ごとに-セリフの間は下げる&quot;&gt;BGM は場面ごとに、セリフの間は下げる&lt;/h2&gt;
+&lt;p&gt;BGM は TextScore で5曲書いた。はじまり（明るい）、説明（落ち着いた）、ふしぎ（考える）、緊張（時計の音）、解決（あたたか）。回のファイルで、場面ごとにどれを流すかを決める。どれも16〜23秒の曲で、ページを開いたときにブラウザで音にする。&lt;/p&gt;
+&lt;p&gt;ループは、譜面を2回くり返して音にし、2回目の頭から終わりまでを使う。こうすると、ループの頭にも、前の小節の残響が入る。1回分だけを音にしてループさせると、頭の残響がない。&lt;/p&gt;
+&lt;p&gt;セリフのあいだは、BGM の音量を自動で下げる。GPS の回の音を通しで書き出して測ると、BGM はセリフ中のほうが、セリフの間より4dBほど小さかった（中央値）。曲が場面の切りかわりで途切れていないことも、同じ音で確かめた。下げ方がちょうどいいかは、聴いて決めることになる。&lt;/p&gt;
+&lt;h2 id=&quot;動画ファイルに書き出す&quot;&gt;動画ファイルに書き出す&lt;/h2&gt;
+&lt;p&gt;書き出しは、再生と同じ予定表を使って、1コマずつ（30fps）描く。3Dと文字を1枚に重ねて、WebCodecs で VP9（WebM）か H.264（MP4）に圧縮する。音は OfflineAudioContext で、声と BGM を同じ予定表から作る。入れ物に詰めるのは webm-muxer と mp4-muxer（どちらも MIT）。&lt;/p&gt;
+&lt;p&gt;書き出しても再生と同じ動きになるように、場面の動きは「場面に入ってからの秒」と「頭からの秒」で決めることにした。コマの間隔に頼った動きは、描く速さで変わってしまう。&lt;/p&gt;
+&lt;p&gt;つまずいたのは1つ。書き出した動画の3Dが真っ黒だった。文字を描く関数が、最初に画面を消していた。再生では文字だけの層に描くので問題ないが、書き出しでは3Dを写した上に文字を描くので、3Dまで消えていた。&lt;/p&gt;
+&lt;p&gt;claude.ai の中では、ページが自分でファイルをダウンロードさせられないので、claude.ai の保存の機能を通す。ブログに置いた版は、ふつうのダウンロードにしてある。&lt;/p&gt;
+&lt;h2 id=&quot;できないこと&quot;&gt;できないこと&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;耳では確かめていない。BGM の雰囲気、声と BGM の釣り合い、読みのアクセントは、聴いて直すことになる。&lt;/li&gt;
+&lt;li&gt;書き出しは時間がかかる。GPU のない試験環境では、動画の長さの約8倍かかった。GPU のある端末では測っていない。&lt;/li&gt;
+&lt;li&gt;MP4 の音は、AAC を作れないブラウザでは Opus になる。Opus 入りの MP4 を再生できないソフトもあるかもしれない。困ったら WebM で。&lt;/li&gt;
+&lt;li&gt;確かめたのは Chrome 系のブラウザだけ。Safari と Firefox は試していない。&lt;/li&gt;
+&lt;li&gt;解説の数字（衛星の時計が1日に約38マイクロ秒進む、など）は、一般に言われている値を使った。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/kaisetsu-studio/&quot;&gt;Kaisetsu スタジオ&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id=&quot;追記-11月24日&quot;&gt;追記（11月24日）&lt;/h2&gt;
+&lt;p&gt;VTuberのゲーム実況みたいなやつも作ってみた。自作のゲームを自動の遊び手が遊んで、VTuberがしゃべりながら配信している風の動画を、ブラウザの中で作る。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;画面&lt;/strong&gt;：左に大きくゲーム、右下にVTuber（腰から上）、右上に視聴者の書き込み、下に字幕。書き込みの名前は、ぜんぶ作りもの。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;VTuber&lt;/strong&gt;：自作の3D麻雀「翠卓」の8人をそのまま使った（頭と髪は Claude、服は GPT-6 Astra がフルスクラッチで書いた。肩・肘・手の関節や手のつくりは、自由に使える VRoid のモデルを参考にしている）。声は OtoVoice で、しゃべると口が開く。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;ゲーム&lt;/strong&gt;：&lt;a href=&quot;/works/above-xx-city-left-orbit-gunner/&quot;&gt;上空 左旋回・射手&lt;/a&gt;、&lt;a href=&quot;/works/above-xx-city-gunner/&quot;&gt;上空・射手&lt;/a&gt;、&lt;a href=&quot;/works/xx-circuit-2am-laps/&quot;&gt;✕✕サーキット 午前二時・周回&lt;/a&gt;の3本（サーキットは24日の夜に足した）。遊び手は、外したり、被弾したり、後ろを撃とうとして止められたり、ブレーキが遅れてふくらんだり、たまに失敗もする。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;掛け合い&lt;/strong&gt;：「ズームってできるの？」と書きこまれると、答えてから実際にズームする。英語の無線を「なんて言ってるの？」と聞かれると、ゲームの字幕を言いかえて答える。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;最初の版は、エイムが急で画面酔いしそうだった。測ってみると、ねらいを移すときに毎秒200°近くで振っていて、真後ろを向いたところでは画面が1こまで70°以上跳ぶこともあった。手の速さと加速度に上限を置き、止まれる距離から逆算して減速するようにして、ふだんは毎秒50°くらいまでに抑えた。&lt;/p&gt;
+&lt;p&gt;録画もできる（実時間なので、1本7〜11分くらいかかる）。今回も、声とゲームの音の釣り合いは、聴いて直すことになる。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/jikkyo-studio/&quot;&gt;Jikkyo スタジオ&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id=&quot;追記-11月25日&quot;&gt;追記（11月25日）&lt;/h2&gt;
+&lt;p&gt;怪談の回を足した。「玄関の靴を数えてはいけない」（4分半、59セリフ）。語りのノアが、子供のころに住んでいた古い借家の、玄関の話をする。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;入り口は、脱いだ靴を外向きにそろえる「出船」と、内向きの「入船」の話。&lt;/li&gt;
+&lt;li&gt;解説用の部品を、そのまま怖がらせる道具にした。物に付けるラベルが靴を数え、夜ごとの足あとを数え、最後は近づいてくる靴の歩数を数える。左上のボードも、最後は真顔で「決まり」を並べる。&lt;/li&gt;
+&lt;li&gt;BGM は怪談用に4曲書いた（わらべうたのオルゴール、夜の玄関、心臓の音、子守唄）。和室の場面だけ、わざと無音にしてある。BGM もちゃんと怖い。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/kaisetsu-studio/#kutsu&quot;&gt;Kaisetsu スタジオ（怪談の回）&lt;/a&gt;&lt;/p&gt;
+</content:encoded>
+    </item>
+    <item>
+      <title>音符とかなで歌わせる — 39KBの歌声合成を作って分かったこと</title>
+      <link>https://nikki.yokoda.okinawa/posts/2026/11/2026-11-22-001/</link>
+      <guid isPermaLink="true">https://nikki.yokoda.okinawa/posts/2026/11/2026-11-22-001/</guid>
+      <pubDate>Sat, 21 Nov 2026 18:30:00 GMT</pubDate>
+      <description>録音を使わず、計算だけで歌う39KBの歌声合成を Claude と作った。高い声では母音が消える、子音は口のどこで閉じたかで決まる、音を聴けないAIには音声認識に聞かせて調整させる、など、やってみて分かったことをまとめた。</description>
+      <content:encoded>&lt;h1 id=&quot;音符とかなで歌わせる-39kbの歌声合成を作って分かったこと&quot;&gt;音符とかなで歌わせる — 39KBの歌声合成を作って分かったこと&lt;/h1&gt;
+&lt;p&gt;テキスト譜スタジオの演奏エンジンに、歌声を楽器として足した。音符の行の下に、かなの行を書くと歌う。&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;@uta voice vol=1.0 rev=0.35
+E4 G4 G4 A4 | G4 D4:2 -:1 |
+まどのそとに&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;録音は1つも使っていない。全部計算で、音源は JavaScript 1ファイル、39KB。Claude と作った。&lt;/p&gt;
+&lt;p&gt;見本として、3分19秒の歌つきリキッド・ドラムンベースを1曲鳴らせるページを置いた。仕組みと、部品ごとの音と、測った値も同じページにまとめてある。どんな声かは、聴いてもらうのが早い。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/otosing/&quot;&gt;OtoSing 歌声合成&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;同じような物を自分で作ってみたい人の参考になればと思って、やってみて分かったことを書いておく。&lt;/p&gt;
+&lt;h2 id=&quot;いちばん古くて軽いやり方&quot;&gt;いちばん古くて軽いやり方&lt;/h2&gt;
+&lt;p&gt;9月の&lt;a href=&quot;/works/voice-lab/&quot;&gt;ボイスラボ&lt;/a&gt;は、肺から口唇までを物理で解いた。今回は逆で、いちばん古くて軽いやり方にした。声帯にあたる波を作って、口の形にあたる共鳴に通す。ソース・フィルタと呼ばれる方式で、新しい技術は何も使っていない。&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;&lt;th&gt;段&lt;/th&gt;&lt;th&gt;やっていること&lt;/th&gt;&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;声帯の波&lt;/td&gt;&lt;td&gt;ゆっくり開いて、すばやく閉じる波。開いている割合と閉じ方の鋭さで、地声・裏声・囁きを作り分ける&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;口の共鳴&lt;/td&gt;&lt;td&gt;共鳴を3つ並べて通す。高さは母音ごとの表から&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;子音と息&lt;/td&gt;&lt;td&gt;雑音を別の共鳴に通して足す&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;高さ&lt;/td&gt;&lt;td&gt;ばねのような追いかけ方で次の音へ移る。跳ぶほどゆっくり、少し行きすぎて戻る&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;1標本ずつ計算するのは波と共鳴だけで、口の形や高さは0.5ミリ秒ごとに更新する。出力は32kHzのモノラル。測った環境では、1分の歌を0.3秒ほどで計算する。&lt;/p&gt;
+&lt;p&gt;ここまでは教科書どおりで、すぐ鳴る。問題はそのあとだった。&lt;/p&gt;
+&lt;h2 id=&quot;高い声では-母音が消える&quot;&gt;高い声では、母音が消える&lt;/h2&gt;
+&lt;p&gt;いちばん手こずったのがこれ。声が高くなると倍音の間隔が広がって、共鳴の山に倍音が1本も乗らなくなる。D5（約600Hz）あたりから上で、「あ」も「い」も区別がつかなくなっていく。女声や子供の声で歌わせると、すぐにこの高さに届く。&lt;/p&gt;
+&lt;p&gt;効いたのは3つ。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;第1共鳴を、声の高さのすぐ上へ逃がす。ソプラノ歌手が高い音であごを開けるのと同じ理屈らしい。&lt;/li&gt;
+&lt;li&gt;奥の母音（う・お）だけ第3共鳴を弱めて、明るさの差を残す。&lt;/li&gt;
+&lt;li&gt;音符の頭に、一瞬だけ息の雑音を足す。雑音は倍音のすき間を埋めるので、共鳴の形が聞こえる。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;3つめは、あとで囁きの話につながる。&lt;/p&gt;
+&lt;h2 id=&quot;音符ごとに-大きさが15dbも変わる&quot;&gt;音符ごとに、大きさが15dBも変わる&lt;/h2&gt;
+&lt;p&gt;同じ強さで歌わせているのに、音符によって音量がばらばらになる。倍音がたまたま共鳴の山に乗った音符だけ、大きく鳴るからだ。倍音ごとの通り方から大きさを先に見積もって、8割ほど打ち消している。全部は打ち消さない。母音ごとの自然な差まで消えてしまう。&lt;/p&gt;
+&lt;h2 id=&quot;子音は-口のどこで閉じたか-で決まる&quot;&gt;子音は「口のどこで閉じたか」で決まる&lt;/h2&gt;
+&lt;p&gt;最初の子音は、どれも「母音と、あいまいな口の形のあいだ」から始めていた。これだと、ぱ・た・か が聞きわけられない。&lt;/p&gt;
+&lt;p&gt;どこで閉じた音かの手がかりは、雑音だけでなく、前後の母音の共鳴がどこへ向かって動くかにもある。唇で閉じる音、歯ぐきで閉じる音、奥で閉じる音で、共鳴の出発点が違う。そこから母音へ動かすようにして、破裂（閉じる → はじける → 短い息）と鼻音（低いこもった音）を作り分けたら、聞きまちがいが大きく減った。数字は下に書く。&lt;/p&gt;
+&lt;p&gt;この作りは、別に作っていた話し声の合成から移した。逆に、語中の が行 を鼻にかける工夫は、聞きまちがいが増えたのでやめた。&lt;/p&gt;
+&lt;h2 id=&quot;子音は拍の前に置く&quot;&gt;子音は拍の前に置く&lt;/h2&gt;
+&lt;p&gt;拍に合うのは、母音の頭だ。子音を拍から始めると、歌が遅れて聞こえる。&lt;/p&gt;
+&lt;p&gt;子音の長さを決め打ちにしていたころは、速い曲で歌詞がだんだん遅れていった。170BPMの8分音符が続くと、平均で0.42秒。次の拍までに収まらないときは子音を45%まで縮めるようにして、192BPMの8分音符でも、遅れは最大0.013秒になった。&lt;/p&gt;
+&lt;h2 id=&quot;聴けない相手に-どう調整させるか&quot;&gt;聴けない相手に、どう調整させるか&lt;/h2&gt;
+&lt;p&gt;Claude は自分で作った音を聴けない。楽器のときは、数値で詰めたものをこっちが聴いて返す、でやっていた。歌詞の聞き取りやすさは、それでは回らない。変更のたびに何十文も聴くことになる。&lt;/p&gt;
+&lt;p&gt;そこで、歌わせた文を音声認識にかけることにした。正解と認識結果をどちらも音素に直して、子音がいくつ別の音になったかを数える。&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;&lt;th&gt;音声認識のモデル&lt;/th&gt;&lt;th&gt;前の子音&lt;/th&gt;&lt;th&gt;作り直した子音&lt;/th&gt;&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;ReazonSpeech&lt;/td&gt;&lt;td&gt;35.3%&lt;/td&gt;&lt;td&gt;8.2%&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;SenseVoice&lt;/td&gt;&lt;td&gt;37.6%&lt;/td&gt;&lt;td&gt;9.0%&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Whisper small&lt;/td&gt;&lt;td&gt;23.1%&lt;/td&gt;&lt;td&gt;15.3%&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;調整に使っていない30文を、男女のふつうの高さ・女声の高い声・速いテンポの5条件で歌わせたときの、子音の聞きまちがいの割合。&lt;/p&gt;
+&lt;p&gt;やってみて分かった注意点。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;数値そのものは信用しない。前後の差だけ見る。&lt;/strong&gt; 認識器は、文として自然なほうへ寄せて聞く。「ほんをさんさつかりた」が「本の散策書いた」になったりする。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;モデルは複数使う。&lt;/strong&gt; 作りの違うものを3つ。1つだけだと、そのモデルの癖に合わせて調整してしまいそうなので。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;調整に使う文と、確かめるだけの文を分ける。&lt;/strong&gt; Whisper は調整中にずっと見ていたモデルで、調整用の文では9.7%まで下がったのに、確かめ用の文では15.3%だった。合わせすぎた分がそのまま出ている。機械学習でいう過学習を、手作業の調整でもやる。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;聞き手は機械で、人の耳ではない。&lt;/strong&gt; 高い帯域の雑音を「さ行」と取りちがえる、みたいな癖もたぶんある。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;仕上がりは結局、自分が聴いて、直してほしい所を言う。機械に聞かせるのは、そのあいだの何十回もの試行を、聴かずに回すためのもの。&lt;/p&gt;
+&lt;h2 id=&quot;囁きの息は-どの共鳴に通すかで高さが変わる&quot;&gt;囁きの息は、どの共鳴に通すかで高さが変わる&lt;/h2&gt;
+&lt;p&gt;聴いて直した例をひとつ。有声のまま息がもれつづける、囁くような歌い方を足したとき、高い裏声で歌わせると、息の音程が低すぎた。声は高いのに、息だけ下で鳴っている。&lt;/p&gt;
+&lt;p&gt;Claude に測ってもらうと、息の雑音の重心が約1kHzだった。息を3つの共鳴に同じように通していたので、いちばん低い共鳴の分が目立っていた。低い共鳴から外すと、重心は3kHzあたりまで上がる。&lt;/p&gt;
+&lt;p&gt;ただし、やりすぎると母音が分からなくなる。第2共鳴の息まで外すと、音声認識での子音の聞きまちがいが28%から85%になった。上の「音符の頭に息を足す」と同じ理屈で、高い声の母音は、息にかなり頼っている。&lt;/p&gt;
+&lt;h2 id=&quot;地味だが効いた2つ&quot;&gt;地味だが効いた2つ&lt;/h2&gt;
+&lt;p&gt;&lt;strong&gt;前の音を変えない仕組みを、先に作る。&lt;/strong&gt; 乱数の種が同じなら、1標本も違わない波形になるようにしてある。新しい機能は、使わなければ前と同じ波形になることを照合してから入れる。作っている側が聴いて確かめられない以上、「変えていないはずの所が変わっていない」を機械的に確かめるしかない。それでも一度、足した変数の名前が外の名前と重なって、歌詞のない音符だけが止まる不具合を出した。確認に、その場合が入っていなかった。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;休みのあいだに、計算が何倍も遅くなる。&lt;/strong&gt; 音が止まると、共鳴の中の値は0へ向かって小さくなりつづけて、非正規化数という、CPUが極端に苦手な領域に入る。見本の曲の歌4本の計算に12秒かかっていたのが、十分小さくなった値を0に切るだけで、4秒になった。出力は1標本も変わらない。3分の曲を作って初めて気づいた。短い曲ばかり試していると見つからない。&lt;/p&gt;
+&lt;h2 id=&quot;できないこと&quot;&gt;できないこと&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;日本語の、かなだけ。母音の無声化（です・した）やアクセントは扱わない。高さは音符で決まる。&lt;/li&gt;
+&lt;li&gt;高い声、囁き、早口ほど、歌詞は聞き取りにくい。見本の曲の歌い方だと、音声認識での子音の聞きまちがいは18〜23%。&lt;/li&gt;
+&lt;li&gt;歌は鳴らす前にまとめて計算するので、見本の曲は最初に数秒待つ。&lt;/li&gt;
+&lt;li&gt;確かめたのは Chrome 系のブラウザだけ。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;aiに組み込ませる前提&quot;&gt;AIに組み込ませる前提&lt;/h2&gt;
+&lt;p&gt;楽譜エンジン（209KB、依存なし）の頭には、使い方と譜面の書き方とコツを、コメントで18KBぶん入れてある。AIにこの1ファイルだけ渡して、作品に組み込ませるためのもの。手引きに書いた書き方が本体と合っているかは、機械的に照合している。ただ、それだけ読んだ別のAIが実際に良い曲を書けるかどうかは、まだ試していない。&lt;/p&gt;
+&lt;p&gt;音源も譜面も、見本のページから読める。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/otosing/&quot;&gt;OtoSing 歌声合成&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id=&quot;追記-11月23日&quot;&gt;追記（11月23日）&lt;/h2&gt;
+&lt;p&gt;話し声と歌声を1つにまとめた OtoVoice を作って、作品を1つ足した。足したのは主に3つ。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;英語の歌&lt;/strong&gt;：歌詞を英語の音節で書けるようにした。1音節が音符1つ。見本に、英語の歌のリキッド・ドラムンベース「Hold On to the Light」（3分19秒）を入れた。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;声色の調整&lt;/strong&gt;：体の大きさ・やわらかさ・明るさ・息まじり・ざらつき・ふるえ・囁きの7つを、数で動かせる。話す・歌うの両方に効く（曲にはまだ効かない）。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;声のテンプレート&lt;/strong&gt;：その7つの数だけで、20個作った（幼い子、少年、渋い男、おじいさん、巨人、小人など）。互いにちがう音か、ことばが崩れないかは機械で測ったが、名前どおりの声に聞こえるかは耳で確かめていない。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;曲は、音声ファイルにして保存もできる。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/otovoice/&quot;&gt;OtoVoice 発音の確認&lt;/a&gt;&lt;/p&gt;
+</content:encoded>
+    </item>
+    <item>
+      <title>〇〇県✕✕村 午前二時・リエゾン</title>
+      <link>https://nikki.yokoda.okinawa/posts/2026/11/2026-11-16-001/</link>
+      <guid isPermaLink="true">https://nikki.yokoda.okinawa/posts/2026/11/2026-11-16-001/</guid>
+      <pubDate>Sun, 15 Nov 2026 17:10:00 GMT</pubDate>
+      <description>巨大なものへの畏怖を体験できるものが欲しくて Claude と作った。夜の山道をラリーカーで流していると、崖の下の街で、とてつもなく大きな何かが動いている。</description>
+      <content:encoded>&lt;h1 id=&quot;〇〇県-村-午前二時-リエゾン&quot;&gt;〇〇県✕✕村 午前二時・リエゾン&lt;/h1&gt;
+&lt;p&gt;巨大なものへの畏怖を体験できるものが欲しくて、Claude と作った。夜の山道を、ラリーカーで回転を上げずに流す。リエゾンは、ラリーで競技区間どうしをつなぐ、ふつうの道の移動区間のこと。今回は、何も追いかけてこない。&lt;/p&gt;
+&lt;p&gt;しばらく走ると、青い大きな標識がある。劣化しすぎて、村の名前は読めない。そこから先がおかしい。以下、軽くネタバレ。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;街&lt;/strong&gt;：崖の下に夜景が見える区間がある。その街の中で、とてつもなく大きな何かが、ゆっくり動いている。形は通るたびに違う（7種類）。声は低くて長い。遠いので、何秒か遅れて届く。踏み出すたびに、こっちの地面も揺れる。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;海&lt;/strong&gt;：崖の下が暗い海の区間もある。沖の海面が盛り上がっている。見返すたびに高くなる。道の高さの近くまで来ていることに気づいたら、あとは全開で逃げる。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;竜巻&lt;/strong&gt;：海の区間では、盛り上がる海の代わりに、竜巻のこともある。はじめは、はるか先の細くて薄い渦。見返すたびに太く、近くなって、最後は道のほうへ寄ってくる。ふさがれる前に、全開で横を駆けぬける。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;鳥&lt;/strong&gt;：行く手の空の高いところを、コンドルみたいな鳥が何羽か、輪を描いて滑っている。大きすぎて、動きが遅く見える。たまに1羽、はるか遠くへ降りていく。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;雲&lt;/strong&gt;：稲光は雲の中で光るだけで、落ちてこない。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;怖すぎるとアレなので、恐怖感をちょっと打ち消す要素も入れた。&lt;/p&gt;
+&lt;p&gt;ひとつは人間側の抵抗。街からは高射砲が撃ち上がり、ガトリング砲の曳光弾が伸びて、誘導弾が飛び、攻撃ヘリが周りを回っている。効いているのかどうかは分からないが、誰かが撃ってくれているだけで少し安心する。たまに空爆もある。これは爆風がこっちまで届くので、耳がやられて、しばらく呆然としてから逃げることになる。&lt;/p&gt;
+&lt;p&gt;もうひとつはレースカー。何もない区間で、V10のフォーミュラカーか4ローターのレースカーが、対向車線を全開ですれ違っていく。なぜ走っているのかは分からない。遠くの山に音が響いてきて、目の前を通りすぎて、また山に消える。これも一種の異変ではある。&lt;/p&gt;
+&lt;p&gt;無線も入る。音質は最悪で（量子化が3段階しかない）、本部が何か指示を出している。&lt;/p&gt;
+&lt;p&gt;声も砲声もエンジン音も、全部その場で合成している。レースカーの音は、前に作ったサウンドラボの物理モデルをそのまま走らせて録ったもの。&lt;/p&gt;
+&lt;p&gt;最初に画面をタップすると音が鳴り始める。低い音が多いので、ヘッドホン推奨。スマホは右下のボタンでジャイロが入って、端末を向けた方向を見回せる。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/xx-village-2am-liaison/&quot;&gt;〇〇県✕✕村 午前二時・リエゾン&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;（11/17 追記）前作の舞台裏を作った。崖の下の街の上を回っていた、あの攻撃ヘリの側。操縦席からの一人称で、戦場から離れた海の上から始まる。月が海面に映っていて、僚機と編隊で現地に向かう。着くまで1分ほど。途中で、あれの声が遅れて届く。着いたら、距離を取って回りながら機関砲を撃ち、ときどき突っこんでロケット弾を撃って切り返す。近づきすぎると手が伸びてくる。砲兵が撃つときと攻撃機が来るときは、警告が鳴って、急いで離れて見守る。30mmの「ブオオオ」は、弾が当たったあとに遅れて聞こえてくる。8分ぐらいで決着がつく。そのあと空に集まってくるものについては書かない。無線は日本語と英語がまじっていて、音質は相変わらず最悪だが、話し声の合成は作り直したので、焦ったり喜んだりはする。爆音が多いので音量注意、ヘッドホン推奨。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/above-xx-city/&quot;&gt;〇〇県✕✕市 上空&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;（11/19 追記）さらに別の視点を作った。同じ街の上を左へ回りつづけるガンシップ（対地攻撃機）の、赤外線カメラの映像。白黒の温度の絵で、熱いものが白く映る。ブラウン管っぽい走査線も入れた。乗員の声は英語で、何が起きてもずっと冷静。105mm、40mm、25mmの砲を、上から撃ちおろす。あれの体から小さな何かが落ちてきて、ビルの屋根を乗りこえて走り回るので、それも撃つ。弾が届くまで何秒かかかるので、先を読んで撃つのだが、けっこう外れる。&lt;/p&gt;
+&lt;p&gt;音でいちばん手をかけたのは、25mmガトリング砲（GAU-12）。最初は「ブーー」という低い唸りにしていたが、YouTubeで実機の射撃の映像を見たら、まるで違った。夜間工事の発電機みたいな「ボボボボ」で、撃ち終わりに「プシュー」と空気の抜ける音がする。回りはじめの唸りは聞こえない。毎分1800発は1秒に30発で、小さなガソリンエンジンが1秒に爆発する回数とだいたい同じ、というのが Claude の読み。そこで、1発ごとに低い響きを鳴らして、次の発まで消えずに残る作りに変えたら、かなりそれっぽくなった。意外と長く撃ちつづけることもあるようなので、7秒の連射も入れてある。&lt;/p&gt;
+&lt;p&gt;低い音が多いので、ヘッドホン推奨。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/above-xx-city-left-orbit/&quot;&gt;〇〇県✕✕市 上空 左旋回&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;（11/19 追記その2）ガンシップ版を、ゲームにもしてみた。射手になって、あれの体から落ちてくる小さな何かを、囲いの輪の外へ出る前に撃ち止める。あれ本体は、ヘリと砲兵と攻撃機が相手をして勝手に倒れるので、こっちは掃除係に専念する。&lt;/p&gt;
+&lt;p&gt;弾が届くまで2〜4秒（105mmだと11秒）かかるので、相手の行く先を読んで撃つ。スマホだと指でねらうのが難しそうだったので、操作をひと工夫した。画面の左に指を置いてずらすと、ずらしたぶんの速さで、ねらいが動きつづける。本物のセンサーの手もとの棒と同じ考え方で、走る相手に速さを合わせて追いかけて、少し前へ出して撃つ、が親指1本でできる。右下のFIREは押しているあいだ撃つ。外すと、観測が「先すぎる」「後ろすぎる」を英語で淡々と教えてくれる。&lt;/p&gt;
+&lt;p&gt;味方が近いときに撃とうとすると止められる。105mmを本体に当てると、小さいのが余計に落ちてきて自分の仕事が増える。点数は出ない。最後に、数字だけの報告が出る。パソコンならキーボードとマウスでも遊べる。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/above-xx-city-left-orbit-gunner/&quot;&gt;〇〇県✕✕市 上空 左旋回・射手&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;（11/19 追記その3）ヘリのほうも、ゲームにした。前の席の射手になって、機首の機関砲を撃つ。操縦は、後ろの席の操縦士が勝手にやってくれる。ロケット弾も操縦士が撃つ。&lt;/p&gt;
+&lt;p&gt;画面のまんなかの十字が、砲の向き。頭は自動であれを追っているので、そこからのずれを指でなぞって決める。上のボタンでジャイロを入れると、スマホを向けたぶんだけ、ねらいが動く。右下のFIREは、押しているあいだ撃つ。&lt;/p&gt;
+&lt;p&gt;あれの体に、ときどき赤く光るところが開く。そこに撃ちこむと、はじけて、しばらくひるむ。それから、攻撃で近づくたびに、首や腕がこっちへ伸びてくる。届く前に先っぽを撃てば引っこむ。間に合わないと当たる。3回当てられると墜ちる。何もしないで眺めていると、7分ぐらいで墜ちる。&lt;/p&gt;
+&lt;p&gt;砲兵と攻撃機が来るときは、操縦士が離れてしまうので撃てない。あれは、最後は空爆で倒れる。無線は、今回はぜんぶ英語にした。操縦士が「Gunner, weapons free」と言ったら、こっちの番。最後に、数字だけの報告が出る。パソコンならキーボードとマウスでも遊べる。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/above-xx-city-gunner/&quot;&gt;〇〇県✕✕市 上空・射手&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;（11/21 追記）海の側も作った。リエゾンで崖の下に見えていた、あの盛り上がる海。その水面の下で、同じ夜に何が起きていたか。&lt;/p&gt;
+&lt;p&gt;潜水艦のことはよく分からないので、Claude にいろいろ調べてもらった。いまの潜水艦は、魚雷発射管から偵察用の水中ドローンを出して、また回収できるらしい。水の中の音の通信では映像までは送れないそうなので、有線ということにした。潜望鏡も、筒を覗くやつではなくて、カメラとレーザー測距儀のついたマストを海面に出して、艦内のモニターで見るものになっているらしい。そのへんを踏まえて、潜水艦の中から水中ドローンを操作する、わりと現実的なゲームにした。ドローンの速さとか、作り話のところもある。&lt;/p&gt;
+&lt;p&gt;操作卓に座って、大きなモニターでドローンのカメラを見る。わきに小さく、ソナーと聴音。画面をなぞると向きが変わるが、水の中なので、すぐには回らないし、すぐには止まらない。海底を、とてつもなく太い柱のようなものが何本か、岸と並んで進んでいる。枠のついた柱を画面のまんなかに入れて、MARK を押しつづけると、母艦が魚雷を撃つ。当たるまで、同じ柱を捉えつづける。触らなければ乗員が勝手に操ってくれるので、眺めているだけでもいい。&lt;/p&gt;
+&lt;p&gt;柱は、動きだすのも止まるのも遅い。止まろうとしても止まりきれずに、海底を押しながらしばらく進む。そのたびに泥が舞い上がる。灯りに寄ってくる小さなものがいたり、有線が海底に絡んだり、柱がソナーに映らなくなったりもする。魚やカニもいる。乗員は英語で、何が起きても冷静に報告してくる（日本語の字幕つき）。計器の数字がときどきおかしいが、誰も気にしない。&lt;/p&gt;
+&lt;p&gt;最後は、マストを海面に上げて、岸を見る。崖の道を、車が1台走っている。&lt;/p&gt;
+&lt;p&gt;柱が動く音は、ざらついた音を3分の1ぐらいの速さで鳴らして作った。低い音が多いので、ヘッドホン推奨。1周9分ぐらい。パソコンならキーボードとマウスでも遊べる。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/off-xx-village-depth-120/&quot;&gt;〇〇県✕✕村 沖 深度一二〇&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;（11/21 追記その2）地上の側も作った。あの街の大通りを、戦車の砲手の席から。90式を下敷きにしていて、外は、目の前の小さな白黒モニター（熱線映像）ごしにしか見えない。120mm、12.7mm、7.62mm を切りかえて、大通りを這ってくる小さいの（といっても3m以上ある）を撃つ。あれ本体は相手にしない。画面の上に、脚だけが映りこむ。最初の30秒ほどは現地へ向かう移動で、そのあいだに、無線の向こうで先行の小隊が大変なことになる。&lt;/p&gt;
+&lt;p&gt;今回、力を入れたのは、音と、車内のそれっぽさ。&lt;/p&gt;
+&lt;p&gt;車内は、モニターを奥行きのある場所に置いて、車体が揺れると、映像ではなくモニターの縁のほうがずれるようにした。主砲を撃つと、反動でモニターが迫ってくる。路面の凹凸、分離帯の乗りこえ、交差点の継ぎ目で、ごとごと揺れる。壁に下がった札はしばらく揺れつづけるし、大きな衝撃では、ブラウン管の映像が乱れる。&lt;/p&gt;
+&lt;p&gt;音は、主砲の装填にいちばん手がかかった。90式は自動装填で、撃つたびに機械が次の弾を込める。最初にできた音は、モーターの「うぃーん」が入っていて、全体にちょっとかわいかった。YouTube で確認したかぎり、そんな音は聞こえない。そこで、金属が当たる「ガシャン」と、弾を奥へ押しこむ「スー」と、閉鎖機が閉じる「ガシャコン」に作り直した。金属音は、叩きかたが毎回少しずつ違う。Claude は自分で作った音を聞けないので、候補を何種類か出してもらって、こっちが聞いて選ぶ、というやり方になった。&lt;/p&gt;
+&lt;p&gt;無線は日本語で、ときどき英語が入る（字幕つき）。触らなければ、車長が代わりに撃ってくれる。12.7mm をモニターごしに撃てるのは作り話。1周7分ぐらい。ヘッドホン推奨。パソコンならキーボードとマウスでも遊べる。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/xx-city-avenue-gunner/&quot;&gt;〇〇県✕✕市 大通り・砲手&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;（11/29 追記）村の側も作った。あの夜を、高台の固定カメラから。地震のときにテレビで流れる、港を見おろす定点カメラの映像、あれのつもり。&lt;/p&gt;
+&lt;p&gt;今回は操作がない。ただ見ているだけ。夜の漁港があって、沖に漁船の灯りがいくつか見えて、波と虫の音がしている。そのうち、漁船の灯りがひとつずつ消えて、潮が引いて、防災無線のチャイムが鳴る。避難の放送が流れると、家の窓に灯りがついて、車と懐中電灯が高台へ上っていく。午前2時ちょうどに、上がってくる。&lt;/p&gt;
+&lt;p&gt;カメラが動かないので、村はあらかじめ計算しておいて、街灯や窓の灯りをつけたり消したりするだけにした。おかげで、停電が海側から山側へ走っていくのが軽くできた。灯りが消えると、カメラの感度が勝手に上がって、ざらざらの映像になる。そのざらざらの中を、あれが通る。最初は人の形で作ったのだが、もっと巨大で、全体が見えないほうがいいと思って、大きすぎて脚しか映らない、というものに変えた。&lt;/p&gt;
+&lt;p&gt;放送の声は、前に作った声の合成で、その場で作っている。屋外スピーカーは村に何か所かあるので、同じ声が少しずつ遅れて重なって、さらに山に返ってくる。防災無線が聞き取りにくい、あの感じ。遠くから返ってくる声が、ときどき、言っていないことを言う。字幕で分かるようにしてある。&lt;/p&gt;
+&lt;p&gt;冒頭に犬の遠吠えを入れていたのだが、合成の声だと可愛くなりすぎるし、まじめに作ると今度は犬に聞こえない。これは今後の課題ということで、いったん無しにした。&lt;/p&gt;
+&lt;p&gt;崖の道を、車が1台走っている。1周7分ぐらい。ヘッドホン推奨。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/xx-village-bousai-musen/&quot;&gt;〇〇県✕✕村 午前二時・防災無線&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;（11/29 追記その2）同じ日に、もうひとつ作った。こっちは、あの夜とは別の話。夜の大都市を、報道ヘリのカメラで見おろす。&lt;/p&gt;
+&lt;p&gt;11時のニュースの中継のはずが、病院のあたりにパトカーが集まって、そこから停電が広がっていく。車が止まって、あちこちで小さな光がちかちかして、火が出て、煙が上がる。機内の記者と機長は、無線でのんきに話している。「交通事故かな」「カメラのフラッシュですかね」「変電所かな」。地上で何が起きているのかは、だれも言わない。後半になって、さすがにおかしいと気づいて、あちこちに連絡を取りはじめる。&lt;/p&gt;
+&lt;p&gt;軽くてリアルな夜景がほしかったので、街の灯りはぜんぶ点にした。窓も、街灯も、車も、ぜんぶ点。10万個ぐらいあるが、最初に並べたらもう動かさないので軽い。停電は、点ごとに「消える時刻」を持たせておくだけ。ビルはただの黒い箱なのだが、暗いところを高感度で撮ったときのざらざらを強めにかけたら、うまくごまかせた。ピントも、ちょっとあまい。&lt;/p&gt;
+&lt;p&gt;音は、いつものように聞いて選ぶ係。遠くの銃声は、最初にできたのが重すぎて、砲撃みたいだった。低い「どん」を抜いて、乾いた破裂音をこもらせる作りにしたら、それっぽくなった。上空のヘリまで銃声が届くのかを Claude に聞いたら、届きはするが機内がうるさくて聞こえないはず、とのことだった。そこは嘘をついている。&lt;/p&gt;
+&lt;p&gt;1周10分。ヘッドホン推奨。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/march-of-the-dead/&quot;&gt;死者の行進&lt;/a&gt;&lt;/p&gt;
+</content:encoded>
+    </item>
+    <item>
+      <title>某氏 体内にて</title>
+      <link>https://nikki.yokoda.okinawa/posts/2026/11/2026-11-15-001/</link>
+      <guid isPermaLink="true">https://nikki.yokoda.okinawa/posts/2026/11/2026-11-15-001/</guid>
+      <pubDate>Sun, 15 Nov 2026 06:00:00 GMT</pubDate>
+      <description>『はたらく細胞』のリアルバージョンみたいなものを眺めたくて Claude と作った。誰かの血管の中を巡回するマクロファージの一人称。目も耳もないので、映像はずっとにじんでいる。</description>
+      <content:encoded>&lt;h1 id=&quot;某氏-体内にて&quot;&gt;某氏 体内にて&lt;/h1&gt;
+&lt;p&gt;『はたらく細胞』のリアルバージョンみたいなものを眺めたくて、Claude と作った。誰かの血管の中を巡回するマクロファージの一人称で、見つけた異物をひたすら取り込んでいく。&lt;/p&gt;
+&lt;p&gt;細胞には目も耳もないので、映像はずっと歪んでにじんでいる。文字も説明も出ない。何を食べているのかも、正直よく分からない。&lt;/p&gt;
+&lt;p&gt;体の持ち主にも生活があって、中にいると、それがこもった音と光と揺れだけで届く。以下、軽くネタバレ。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;部位&lt;/strong&gt;：心臓、肺、筋肉、腸、皮膚、脳、たまに指先。心臓に近いほど心音がでかい。肺は息に合わせて明るくなる。指先は外の光が透けて明るい。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;一日&lt;/strong&gt;：持ち主は20分で一日を過ごす。寝て、目覚ましが鳴って、歩いて、食べて、働いて、走って、一服して、くつろいで、飲む。外の音は肉ごしなので、全部こもっている。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;蚊&lt;/strong&gt;：皮膚か指先にいると、たまに刺される。壁を破って針が入ってきて、赤血球が吸われていく。叩かれることもある。あとで掻かれる。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;切り傷&lt;/strong&gt;：いきなり壁が裂けて、外の光と音が入ってくる。血小板が塞いでくれるが、菌も入ってくる。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;敗血症&lt;/strong&gt;：切り傷のあと、菌が全身に回ることがある。味方が暴走して、流れが落ちて、外で機械の音が鳴り始める。持ち直すこともあるし、そうでないこともある。そうでないときは、別の誰かの体で始まり直す。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;仲間&lt;/strong&gt;：ほかの免疫細胞もたまに通る。獲物を先に取られたり、ヤバいのが出たときはみんなで囲んだりする。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;どこから始まるかは、開くたびに違う。最初に画面をタップすると音が鳴り始める。ヘッドホン推奨。ドラッグで少し見回せる。&lt;/p&gt;
+&lt;p&gt;正確には、血の中を流れているのは単球で、マクロファージは組織に出てからの姿らしい。そこは気にしないことにした。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/inside-someone/&quot;&gt;某氏 体内にて&lt;/a&gt;&lt;/p&gt;
+</content:encoded>
+    </item>
+    <item>
+      <title>止まらない録画</title>
+      <link>https://nikki.yokoda.okinawa/posts/2026/11/2026-11-12-001/</link>
+      <guid isPermaLink="true">https://nikki.yokoda.okinawa/posts/2026/11/2026-11-12-001/</guid>
+      <pubDate>Thu, 12 Nov 2026 14:30:00 GMT</pubDate>
+      <description>暗い廊下を歩き続ける映像が欲しくて Claude と作った。古い病棟を、ビデオカメラを手に一人称で歩く。カメラのほうが先に何かに気づく。</description>
+      <content:encoded>&lt;h1 id=&quot;止まらない録画&quot;&gt;止まらない録画&lt;/h1&gt;
+&lt;p&gt;暗い廊下をひたすら歩き続ける映像が欲しくて、Claude と作った。古い病棟の廊下を、ライト付きの家庭用ビデオカメラを手に一人称で歩く。廊下は終わらない。&lt;/p&gt;
+&lt;p&gt;怖いものを映すというより、カメラのほうが先に何かに気づく作りになっている。何もない暗がりに顔検出の枠が出て、ピピッと合焦する。非常口の誘導灯はいつも同じ距離にあって、歩いても近づかない。立ち止まると、足音がひとつ多い。&lt;/p&gt;
+&lt;p&gt;ほかにも、近づくと閉まる扉とか、消える蛍光灯とか、濡れた足跡とか、ナースコールとか、いろいろ起きる。左上のカウンターは最初に開いたときからの経過なので、閉じても録画は止まっていない。&lt;/p&gt;
+&lt;p&gt;足音も囁き声も全部その場で合成している。囁き声は前作から切り出したエンジンをそのまま使った。&lt;/p&gt;
+&lt;p&gt;最初に画面をタップすると音が鳴り始める。ヘッドホン推奨。スマホは右下のボタンでジャイロが入って、端末を向けた方向をカメラが向く。ジャイロ中は、振り返るかどうかは自分で決めることになる。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/unstopping-recording/&quot;&gt;止まらない録画&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;（11/14 追記）同じ部品を使い回して、もうひとつ作った。こんどは夜の山道を、運転席から走り続ける。霧が出て、雷雨になって、たまに対向車とすれ違う。助手席には誰もいないのに、車の計器とルームミラーのほうが先に何かに気づく。こちらもヘッドホン推奨。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/somewhere-in-xx-village/&quot;&gt;〇〇県✕✕村 某所&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;（11/14 追記その2）山道のほうを改造して、ル・マンバージョンも作ってみた。車は屋根つきの一人乗りレーシングカーで、エンジンは4ローター。夜のサーキットを、最初の30秒は流しているだけ。そのあとミラーの中に誰かが立っていて、あとは全開で逃げ続ける。コーナーの手前でブレーキを踏むたびに、すぐ後ろまで来ている。チームの無線が早口で何か言っているが、雑音だらけでほとんど聞き取れない。聞き取れないほうがいいのかもしれない。エンジン音が大きいので音量注意。こちらもヘッドホン推奨。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/xx-circuit-2am/&quot;&gt;✕✕サーキット 午前二時&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;（11/15 追記その3）調子に乗って、ラリーカー版も作った。同じサーキットを、こんどは四輪駆動で走る。エンジンは音作りからやり直した直列3気筒ターボで、11000回転まで回って850馬力ぐらい出る計算。車重は1トン。車内にはロールケージが入っていて、座席は4つある。乗っているのは自分ひとりのはずだが。足回りは柔らかめにしたので、踏むと鼻先が上がる。きついコーナーが続く区間では尻を流して、出口からは全開で立ち上がる。アクセルを戻すたびに過給の空気が吹き返して、シュタタタと鳴る。長い直線では、ごくたまに飛ぶ。飛んでいるあいだも、ミラーの中のあれはついてきている。こちらも音量注意、ヘッドホン推奨。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/xx-circuit-2am-4wd/&quot;&gt;✕✕サーキット 午前二時・四駆&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;（11/15 追記その4）ここまで来たらということで、フォーミュラカー版も作った。エンジンは3リッターのV10で、2万回転まで回る。これも音作りからやった。屋根がないので、視点はヘルメットの中。目の高さは路面から60センチほどで、むき出しの前輪が目の前で向きを変える。ダウンフォースが強烈で、時速290キロで5Gぐらいかかる。コーナーは内の端をかすめて抜けていく。足は板のように固くて、車体は細かく震えっぱなしだが、景色のほうは揺らしていないので酔わない。雨はバイザーの真ん中から外へ飛んでいく。ハンドルの液晶に出ている GAP は、うしろとの差。チームの計測には、あれも車として映っているらしい。無線は大きくしたが、相変わらず何を言っているのかわからない。こちらも音量注意、ヘッドホン推奨。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/xx-circuit-2am-v10/&quot;&gt;✕✕サーキット 午前二時・V10&lt;/a&gt;&lt;/p&gt;
+</content:encoded>
+    </item>
+    <item>
+      <title>3Dプリンタを買った</title>
+      <link>https://nikki.yokoda.okinawa/posts/2026/11/2026-11-03-001/</link>
+      <guid isPermaLink="true">https://nikki.yokoda.okinawa/posts/2026/11/2026-11-03-001/</guid>
+      <pubDate>Tue, 03 Nov 2026 10:00:00 GMT</pubDate>
+      <description>Bambu Lab の P2S Combo を買った。ベンダーのクラウドには一度も繋がず、オープンなスライサーで回している。迷路の宝箱とギアの試し刷りが楽しい。</description>
+      <content:encoded>&lt;h1 id=&quot;3dプリンタを買った&quot;&gt;3Dプリンタを買った&lt;/h1&gt;
+&lt;p&gt;Bambu Lab の P2S Combo を買った。先月末に届いて、組み立ててすぐ LAN Only と開発者モードに切り替えた。ベンダーのクラウドにはまだ一度も繋いでいない。&lt;/p&gt;
+&lt;p&gt;スライサーも公式のものは使っていない。オープンなものを別の PC に入れて、そこから印刷している。中身が読めないプログラムを入れなくても、普通に回る。今どきは AI エージェントと一緒に進めれば詰まるところもないので、手順は書かない。&lt;/p&gt;
+&lt;p&gt;最初にちゃんと動いたのは隠し迷路の宝箱。普通の PLA で問題なく、壁はもっと薄くてもよかったらしい。次はこれを倍くらいの大きさにして小物入れにする。&lt;/p&gt;
+&lt;p&gt;ギアの試し刷りも面白い。プラネタリーギアやヘリカルギア、倍力装置あたりを刷って手で回して遊んでいる。これを組み合わせて時計っぽい何かを作っている途中。&lt;/p&gt;
+&lt;p&gt;設計図や使い方はそのうちちゃんとまとめる。&lt;/p&gt;
+</content:encoded>
+    </item>
+    <item>
+      <title>稲光のあいだ</title>
+      <link>https://nikki.yokoda.okinawa/posts/2026/10/2026-10-26-002/</link>
+      <guid isPermaLink="true">https://nikki.yokoda.okinawa/posts/2026/10/2026-10-26-002/</guid>
+      <pubDate>Mon, 26 Oct 2026 14:58:00 GMT</pubDate>
+      <description>宇宙規模が続いたので、今度は日常の寸法の不気味さが欲しくて Claude と作った。雨と雷の夜、城の塔の暗い部屋から窓の外を眺める。</description>
+      <content:encoded>&lt;h1 id=&quot;稲光のあいだ&quot;&gt;稲光のあいだ&lt;/h1&gt;
+&lt;p&gt;太陽、ブラックホールと宇宙規模が続いたので、今度は日常の寸法で不気味なものが欲しくて、Claude と作った。雨と雷の夜、中世の城の塔の高い部屋から窓の外を眺める。&lt;/p&gt;
+&lt;p&gt;夜の窓には暗い部屋が映る。稲光で外が明るくなると映りが消えて、戻るたびに、映りの中の何かが少しずつ近づいている。振り返っても部屋には誰もいない。窓を叩くと、たまに外から叩き返される。&lt;/p&gt;
+&lt;p&gt;雷は雲の中で光るのと、地面に落ちるのと、地平線の向こうで光るのがあって、近い雷鳴は地響きみたいに長く残る。&lt;/p&gt;
+&lt;p&gt;最初に画面をタップすると音が鳴り始める。ヘッドホン推奨。スマホは傾けて見回せる。既定は軽量モードで、羽根のアイコンを押すと高品質になる（重い）。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/between-flashes/&quot;&gt;稲光のあいだ&lt;/a&gt;&lt;/p&gt;
+</content:encoded>
+    </item>
+    <item>
+      <title>不気味なブラックホールを眺める</title>
+      <link>https://nikki.yokoda.okinawa/posts/2026/10/2026-10-26-001/</link>
+      <guid isPermaLink="true">https://nikki.yokoda.okinawa/posts/2026/10/2026-10-26-001/</guid>
+      <pubDate>Sun, 25 Oct 2026 16:35:00 GMT</pubDate>
+      <description>巨大ブラックホールの不気味さを強調した3Dのアートが欲しくて、Claude と作った。落とした灯は地平面の手前で止まって、いつまでも落ちきらない。</description>
+      <content:encoded>&lt;h1 id=&quot;不気味なブラックホールを眺める&quot;&gt;不気味なブラックホールを眺める&lt;/h1&gt;
+&lt;p&gt;見返す太陽に続いて、巨大ブラックホールの不気味さを強調した3Dのアートが欲しくて、Claude と作った。M87* 級の超大質量ブラックホールで、光の曲がり方はちゃんと計算している。&lt;/p&gt;
+&lt;p&gt;タップで灯を落とすと、外からは地平面の手前で止まって見えて、赤く暗くなりながら声だけ低く長くなっていく。ブラックホールは重低音の心音で脈打っていて、たまにガスが渦を巻いて流れ込んでクェーサー化する。星が音もなく呑まれて消えることもある。長押しすると自分が落ちていって、最後は真っ赤になる。&lt;/p&gt;
+&lt;p&gt;最初に画面をタップすると音が鳴り始める。ヘッドホン推奨。重いときは羽根のアイコンで軽量モードにできる。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/unfalling-lanterns/&quot;&gt;落ちきらない灯&lt;/a&gt;&lt;/p&gt;
+</content:encoded>
+    </item>
+    <item>
+      <title>不気味な太陽を眺める</title>
+      <link>https://nikki.yokoda.okinawa/posts/2026/10/2026-10-25-001/</link>
+      <guid isPermaLink="true">https://nikki.yokoda.okinawa/posts/2026/10/2026-10-25-001/</guid>
+      <pubDate>Sun, 25 Oct 2026 12:45:00 GMT</pubDate>
+      <description>SCPっぽい怖さの不気味な太陽を眺めたくて、Claude と作った。黒点がこっちを見返してきて、小さい黒点を捕食して、たまに世界が真っ赤になる。</description>
+      <content:encoded>&lt;h1 id=&quot;不気味な太陽を眺める&quot;&gt;不気味な太陽を眺める&lt;/h1&gt;
+&lt;p&gt;SCPっぽい怖さの、不気味な太陽を眺めたかったので、Claude と作った。&lt;/p&gt;
+&lt;p&gt;黒点がこっちを見てくる。太陽を回して目を逸らさせても、表面を這って戻ってくる。ときどき近くの小さい黒点に這い寄って、糸を伸ばして飲み込む。たまに急に膨れ上がって、画面ごと真っ赤になる。&lt;/p&gt;
+&lt;p&gt;BGMも全部その場で合成していて、心音と弔いの鐘がなかなか怖い。最初に画面をタップすると鳴り始める。全画面で流しておくのがおすすめ。重いときは羽根のアイコンで軽量モードにできる。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/staring-sun/&quot;&gt;見返す太陽&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id=&quot;追記-2026-10-26&quot;&gt;追記（2026-10-26）&lt;/h2&gt;
+&lt;p&gt;改良版を作った。動きをゆっくり重くして、巨大さが出るようにした。心拍に合わせて明るくなるのはやめて、代わりに見ているカメラの露出がうまく決まらずにカクカク揺れる。太陽フレアのあとは画面に白い点や線が降ってきて、ピントも合わなくなる。正面には暗い筋が這うようになった。&lt;/p&gt;
+&lt;p&gt;前の版も気に入っているので、両方残してある。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/staring-sun-v9/&quot;&gt;見返す太陽 v9&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id=&quot;追記-2026-12-04&quot;&gt;追記（2026-12-04）&lt;/h2&gt;
+&lt;p&gt;太陽つながりでもう一つ。X で流れてきた太陽の縁の観測画像の雰囲気をずっと眺めていたくて、Claude と作った。&lt;/p&gt;
+&lt;p&gt;太陽の右の縁を、少しぼやけた観測カメラの映像として映し続ける。緑のループがうねり、縁から竜巻みたいな山が盛り上がって腕を伸ばす。ところどころで黄色っぽい細い触手が伸びて、弧を描いて別の場所へ落ちていく。音は見返す太陽のものを軽くして使い回した。スマホは羽根のアイコンで軽量モードにできる。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/unending-loops/&quot;&gt;やまない環&lt;/a&gt;&lt;/p&gt;
+</content:encoded>
+    </item>
+    <item>
+      <title>世界の伝統ボードゲームを85種類、3Dで遊べるようにした</title>
+      <link>https://nikki.yokoda.okinawa/posts/2026/10/2026-10-21-001/</link>
+      <guid isPermaLink="true">https://nikki.yokoda.okinawa/posts/2026/10/2026-10-21-001/</guid>
+      <pubDate>Wed, 21 Oct 2026 11:10:00 GMT</pubDate>
+      <description>囲碁・チェス・将棋から始めて、マンカラやバックギャモン、古代エジプトのセネトまで、世界の伝統ボードゲーム85種類をCPU相手に遊べるようにした。全部のゲームに図解つきのルール解説も付けた。</description>
+      <content:encoded>&lt;h1 id=&quot;世界の伝統ボードゲームを85種類-3dで遊べるようにした&quot;&gt;世界の伝統ボードゲームを85種類、3Dで遊べるようにした&lt;/h1&gt;
+&lt;p&gt;世界中の伝統的なボードゲームを Claude と作って、1つのページに詰め込んでいる。昨日、囲碁・チェス・将棋の3つから始めて、85種類になったので公開した。&lt;/p&gt;
+&lt;p&gt;盤も駒も3Dで、駒をタップして指す。相手はCPUで、強さは入門から最強まで6段階。&lt;/p&gt;
+&lt;p&gt;中国のシャンチー、朝鮮のチャンギ、タイのマークルック、ガーナのオワリ、マダガスカルのファノロナ、ネパールのバグ・チャル、スカンジナビアのフネファタフル、ヨーロッパ各国のドラフツなど。メソポタミアのウル王朝のゲームや古代エジプトのセネトも入れた。古代のものはルールが残っていないので、復元案の一つで遊ぶことになる。&lt;/p&gt;
+&lt;p&gt;ゲームごとに、歴史とルールと用語の解説を図つきで付けた。図はゲームのプログラムから描いているので、「この駒はここへ動ける」という印がアプリの動きと一致する。&lt;/p&gt;
+&lt;p&gt;真上から見下ろす俯瞰モードにも切り替えられる。チェスの駒は真上からだと形が分からないので、俯瞰のときだけ駒の絵を描いた平たい駒に変わる。&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;/works/world-board-games/&quot;&gt;世界の伝統ボードゲーム&lt;/a&gt;&lt;/p&gt;
+</content:encoded>
+    </item>
+  </channel>
+</rss>
