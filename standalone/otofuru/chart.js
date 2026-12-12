@@ -5,7 +5,7 @@
  *
  *  ノーツの作り方
  *   ・曲の melody のトラックの音符が、ノーツになる（高さが上がれば右のレーンへ、下がれば左へ）。ドラムのトラックを melody にした曲では、キック・スネア・タムがノーツになる
- *   ・やさしい：拍の頭だけ。ふつう：0.145 秒より詰まった音符は間引く。むずかしい：0.078 秒より詰まった音符は間引く
+ *   ・やさしい：拍の頭だけ（曲に easyGrid があれば、その拍数ごと。1拍ごとに音符が並ぶ速い曲のため）。ふつう：0.145 秒より詰まった音符は間引く。むずかしい：0.078 秒より詰まった音符は間引く
  *     曲に tri があれば（3連符で流れる曲）、ふつうでは、3連符のまんなかの音符も間引く（タ・タタ・タタ…の形になる。間引いた音符は、その前のノーツが連れて鳴らす）
  *     （詰まった2つのうち、拍の頭に近いほうを残す。間引いた音符は、その前のノーツが連れて鳴らす）
  *   ・むずかしい：extra のトラック（伴奏）の音符も、ノーツにする
@@ -29,7 +29,7 @@ function build(S,diff){
   cand.sort((a,b)=>a.e.t-b.e.t);
   const K=[];
   for(const c of cand){ const e=c.e, L=K[K.length-1];
-    if(diff==='easy'&&strength(nominal(e))<3) continue;
+    if(diff==='easy'&&(strength(nominal(e))<3||(S.easyGrid&&Math.abs(nominal(e)/S.easyGrid-Math.round(nominal(e)/S.easyGrid))>1e-6))) continue;   // 曲に easyGrid があれば（1拍ごとに音符が並ぶ速い曲）、やさしいでは、その拍数ごとの音符だけ
     if(diff==='normal'&&S.tri){ const f=nominal(e)-Math.floor(nominal(e)+1e-6); if(Math.abs(f-1/3)<0.02) continue }   // 3連符のまんなか
     if(L){ const dt=(e.t-L.e.t)*SPB; if(dt<1e-6) continue;                         // 同じ時刻に2つあれば、先のものだけ
       if(dt<gap){ const LL=K[K.length-2];                                         // 詰まっている：拍の頭に近いほうを残す

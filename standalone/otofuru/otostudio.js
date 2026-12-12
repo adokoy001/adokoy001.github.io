@@ -2043,7 +2043,7 @@ const INSTRUMENTS = {
   bell:'ベル', musicbox:'オルゴール', marimba:'マリンバ', organ:'オルガン', strings:'ストリングス',
   brass:'ブラス', flute:'フルート', choir:'コーラス', pad:'シンセパッド', bass:'シンセベース',
   sub:'サブベース', acid:'アシッドベース', fmbass:'FMベース', reese:'リースベース',
-  piano:'ピアノ', distgtr:'歪みギター（3段）', rockgtr:'ロックギター（5段）', accordion:'アコーディオン', kalimba:'カリンバ', steeldrum:'スチールパン', violin:'バイオリン', violins:'バイオリン合奏', sax:'サックス', voice:'歌声（女）', voicem:'歌声（男）', voiceh:'歌声（男・高）', voicek:'歌声（子供）', drums:'ドラム'
+  piano:'ピアノ', distgtr:'歪みギター（3段）', rockgtr:'ロックギター（5段）', accordion:'アコーディオン', kalimba:'カリンバ', steeldrum:'スチールパン', violin:'バイオリン', violins:'バイオリン合奏', sax:'サックス', sanshin:'三線（オトフル用に足した名前。音は OtoLite の数値だけにある）', voice:'歌声（女）', voicem:'歌声（男）', voiceh:'歌声（男・高）', voicek:'歌声（子供）', drums:'ドラム'
 };
 const DRUM_NAMES = {k:'キック',s:'スネア',p:'リム',c:'クラップ',h:'ハイハット',o:'オープンHH',b:'シェイカー',t:'タム',l:'ロータム',y:'クラッシュ',z:'ライド',g:'ゴング',w:'ウッドブロック',v:'カウベル',q:'コンガ',x:'フィンガースナップ'};
 const DRUM_ROWS = ['g','y','z','o','h','b','x','c','s','p','w','v','q','t','l','k'];
@@ -2133,7 +2133,7 @@ function parse(text){
           case 'pick': isFinite(x)?cur.pick=clamp(x,0,3):bad(); break;                  // ピックの当たる音の強さ
           case 'mute': isFinite(x)?cur.mute=clamp(x,0,1):bad(); break;                  // ? をつけた音のミュートの深さ
           case 'fb': isFinite(x)?cur.fb=clamp(x,0,1):bad(); break;                      // のばした音のフィードバック
-          case 'kit': (v==='chip'||v==='std'||v==='dnb')?cur.kit=v:bad(); break;
+          case 'kit': (v==='chip'||v==='std'||v==='dnb'||v==='eisa')?cur.kit=v:bad(); break;   // eisa：エイサーの太鼓（オトフル用に足した名前。音は OtoLite の数値だけにある）
           case 'breath': isFinite(x)?cur.breath=clamp(x,0,2.5):bad(); break;
           case 'expr': isFinite(x)?cur.expr=clamp(x,0,2):bad(); break;
           case 'reg': (v in OtoSing.REGS)?cur.reg=v:isFinite(x)?cur.reg=clamp(x,0,1):bad(); break;      // 声区：chest / mix / falsetto / auto、または 0〜1
