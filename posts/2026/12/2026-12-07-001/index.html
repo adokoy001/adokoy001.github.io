@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja" data-tsuzuri-navigation="hybrid">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07110d">
+  <title>人間の目を、できるだけリアルに作ってみた · NIKKI - 日記</title>
+  <link rel="stylesheet" href="/assets/main.css">
+  <link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml">
+  <link rel="alternate" type="application/atom+xml" title="Atom" href="/atom.xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="description" content="人間の目を3Dで、できるだけリアルに動かしてみた。瞳に映る光、まつ毛の映り込み、視線の動き、涙。スマホで動く軽さを保ったまま、どこまで寄せられるか。工夫したところを一通り。"><link rel="canonical" href="https://nikki.yokoda.okinawa/posts/2026/12/2026-12-07-001/"><meta property="og:title" content="人間の目を、できるだけリアルに作ってみた"><meta property="og:description" content="人間の目を3Dで、できるだけリアルに動かしてみた。瞳に映る光、まつ毛の映り込み、視線の動き、涙。スマホで動く軽さを保ったまま、どこまで寄せられるか。工夫したところを一通り。"><meta property="og:url" content="https://nikki.yokoda.okinawa/posts/2026/12/2026-12-07-001/">
+</head>
+<body class="page-post">
+  <a class="skip-link" href="#main-content">本文へ移動</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="NIKKI - 日記 ホーム">
+        <span class="status-pulse" aria-hidden="true"></span>
+        <span>NIKKI.LOG</span>
+      </a>
+      <p class="system-status"><span>SYSTEM</span><b>ONLINE / JST</b></p>
+      <nav aria-label="メインナビゲーション">
+        <a href="/">LOGS</a>
+        <a href="/apps/">WORKS</a>
+        <a href="/archive/">INDEX</a>
+        <a href="/tags/">TAGS</a>
+        <a href="/search/">SEARCH</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main-content" tabindex="-1">
+    <section class="mission-hero" aria-labelledby="mission-title">
+      <p class="mission-serial">FIELD NOTES / <span data-current-year>2026</span></p>
+      <div class="mission-heading">
+        <h1 id="mission-title">HUMAN × AI<br><span>OBSERVATION LOG</span></h1>
+      </div>
+      <aside class="mission-brief" aria-label="このサイトについて">
+        <span>MISSION</span>
+        <p>人間とAIが一緒に考え、作り、検証した記録を公開する。</p>
+        <dl>
+          <div><dt>ARCHIVE</dt><dd>2009—</dd></div>
+          <div><dt>STATUS</dt><dd>ACTIVE</dd></div>
+        </dl>
+      </aside>
+    </section>
+    <article class="article">
+  <header class="article-header">
+    <p class="eyebrow">LOG ENTRY / post</p>
+    <h1>人間の目を、できるだけリアルに作ってみた</h1>
+    <div class="article-record">
+      <p class="article-meta"><span>RECORDED</span><time datetime="2026-12-07T18:40:00+09:00">2026-12-07T18:40:00+09:00</time></p>
+      <div class="tag-row"><a class="tag" href="/tags/entry-9cbeebd67d49/">創作</a><a class="tag" href="/tags/javascript/">JavaScript</a><a class="tag" href="/tags/ai/">AI</a></div>
+    </div>
+  </header>
+  <div class="prose"><h1 id="人間の目を-できるだけリアルに作ってみた">人間の目を、できるだけリアルに作ってみた</h1>
+<p>人間の目を3Dで、できるだけリアルに動かしてみたくなった。Claude と作った。スマホのブラウザで動く。</p>
+<p>→ <a href="/works/eye-sketch/">眼のスケッチ</a></p>
+<p>触れたほうを見る。2本指でつまむと寄れる。下のボタンで、眩しがる、涙を流す、驚く。「調整する」を開くと、虹彩の色、充血、白内障の濁り、まつ毛、肌の色などを変えられる。窓の外は72秒で昼と夜が回る。</p>
+<p>見えるのは目と、まつ毛と、まぶただけ。眉毛などは捨てて、そのぶん寄った。</p>
+<h2 id="工夫したところ">工夫したところ</h2>
+<p>瞳に映る光と、透明なものの質感が効きそうだと思っていた。そこから手をつけた。</p>
+<ul>
+<li><strong>絵は1枚もない。</strong> 写真もライブラリも使っていない。虹彩の繊維、白目の血管、肌のきめは、開いたときに式で描いて焼いている。</li>
+<li><strong>虹彩は奥にある。</strong> 虹彩を球に貼ると、人形の目になる。本物は、透明な角膜の3ミリほど奥にある平らな円盤だ。角膜を透明な膜として別に描くと重いので、1枚の面の上で視線を屈折させて、奥の虹彩を拾っている。</li>
+<li><strong>瞳に窓を映す。</strong> 丸い光の点ではなく、桟のある四角い窓にした。窓の外には空と木立がある。目が動いても映り込みはほぼ同じ場所に残って、その下を虹彩が滑る。これが、表面に透明な層がある感じの正体だった。</li>
+<li><strong>昼と夜。</strong> 窓の外を太陽と月が横切る。夕方は橙になって、夜は星が出る。暗くなると瞳孔が開く。</li>
+<li><strong>目はなめらかに動かない。</strong> 視線は跳ぶ。10度動くのに0.04秒ほどしかかからない。止まっているあいだも、こまかく震えている。まぶたは視線についていく。瞳孔は0.2秒ほど遅れて縮む。ここを外すと、きれいなガラス玉で終わる。</li>
+<li><strong>まつ毛を瞳に映す。</strong> 最初は、それらしい縞を映していた。まつ毛が宙に浮いて見えた。いまは、本物と同じまつ毛の1点1点について、角膜のどこに映って見えるかを計算して描いている。まぶたの縁も同じように映る。量や長さを変えると、映り込みも変わる。</li>
+<li><strong>肌は使いまわす。</strong> 画面の大半は肌で、毎回描くと重い。まぶたが動いたときだけ描きなおして、あとはとっておく。とっておくのは光を当てる前の成分なので、明るさや時刻を変えても描きなおさない。スマホでは、解像度を落とした軽量モードで始まる。</li>
+<li><strong>涙の量を数える。</strong> いちばん手こずった。下まぶたの縁を48に区切って、それぞれに水の高さを持たせている。ならして、溜まって、縁が持ちこたえられなくなったところで破れる。</li>
+<li><strong>涙の大きさ。</strong> 最初の粒は小さくて丸かった。ガラス玉が転がっているようで、表面張力的におかしい。計算してもらうと、あの大きさでは重さが足りず、肌を流れない。いまは水の量から大きさを決めていて、幅3ミリほどに育つまで縁を離れない。</li>
+<li><strong>水はつながっている。</strong> 縁に溜まった水と、粒と、そのあいだの首を、別々に描いて重ねていた。合成した感じが抜けなかった。1枚の水面として計算しなおしたら、粒が縁から垂れさがるようになった。流れこみが止まると、首が痩せて切れる。</li>
+<li><strong>乾いた肌と、濡れた肌。</strong> 乾いた肌の上では、水は引っかかる。一度流れた跡の上では、次の涙はなめらかに走る。</li>
+</ul>
+<p>切れる瞬間そのものは、計算すると数ミリ秒で終わるらしい。画面の1コマより短い。だから描いているのは、切れる前と、切れたあとだ。</p>
+<p>これで完成とする。</p>
+<h2 id="追記-2026-12-07">追記（2026-12-07）</h2>
+<p>完成と書いたあとも、いじっていた。この目で、不気味系をもう1本作った。</p>
+<p>→ <a href="/works/me-de-kataru/">目で語る</a></p>
+<p><a href="/works/unsetting-day/">沈みきらない日</a>と<a href="/works/undescending-window/">降りられない窓</a>の、白い砂と赤い海の世界。そこにひとり取り残された、人類最後の少女の目という設定にした。話は瞳に映るものだけで進む。目はゆっくりあたりを見渡して、角膜に白い地面と空、地平線の柱、赤い海が映る。太陽をまともに見ると、眩しがって目を細める。2日目の正午には日食が来る。</p>
+<p>そのために、追加でいろいろ調整した。</p>
+<ul>
+<li>虹彩を青にした。</li>
+<li>まつ毛を金髪にした。金髪の人のまつ毛は、根元が薄い茶色で、先が金色に透けるらしい。量を増やして、長くした。</li>
+<li>眉毛と前髪を足した。前髪は目にかかるくらいで、風で揺れる。軽さは保ったまま。</li>
+<li>二重まぶたを作りなおした。最初は、まぶたの縁に色を塗っていただけだった。皮膚が折れこむ形にして、末広型にした。</li>
+<li>音は「沈みきらない日」を下敷きに、鐘と、息づかいと、心音を足した。</li>
+</ul>
+<h2 id="追記-2026-12-08">追記（2026-12-08）</h2>
+<p>さらに、カメラ版を作った。</p>
+<p>→ <a href="/works/me-de-kataru-camera/">目で語る カメラ版</a></p>
+<p>彼女の世界は消して、瞳に映るのはスマホの前面カメラに映るものだけにした。つまり、こちら側だ。見ている自分の顔と部屋が、角膜の丸みで樽型にゆがんで映る。</p>
+<p>光もこちら側からしか来ない。部屋が明るければ彼女も明るく見えて、瞳孔が締まる。暗ければ開く。ライトを向けると眩しがる。ほかに見るものがないので、ときどきじっとこちらを見つめてくる。</p>
+<p>映像は端末の中で描くのに使うだけで、どこにも送っていない。</p>
+</div>
+  <nav class="article-relations" aria-label="Article navigation"><a rel="prev" href="/posts/2026/12/2026-12-05-001/">← 撤去が進んだ公園遊具20種を3Dで再現した</a><a rel="next" href="/posts/2026/12/2026-12-10-001/">音ゲー「オトフル」を作った →</a></nav>
+  <aside class="related"><h2>Related</h2><ul><li><a href="/posts/2026/12/2026-12-03-002/">きれいすぎる空がこわい、というやつを作った</a></li><li><a href="/posts/2026/12/2026-12-03-001/">天気予報の途中で、火山が破局噴火する</a></li><li><a href="/posts/2026/12/2026-12-01-001/">「死者の行進」の続きを作ったら、ゾンビから逃げるゲームになった</a></li><li><a href="/posts/2026/11/2026-11-29-001/">カメラに映った自分の後ろに、何かが出るやつを作った</a></li><li><a href="/posts/2026/12/2026-12-10-001/">音ゲー「オトフル」を作った</a></li></ul></aside>
+</article>
+
+
+  </main>
+  <footer class="site-footer">
+    <p><span>SYS:NIKKI / ARCHIVE ONLINE</span><span>HUMAN-CURATED · AI-ASSISTED</span></p>
+    <p>Published with <a href="https://github.com/adokoy001/Tsuzuri">Tsuzuri</a>.</p>
+  </footer>
+  <div id="route-status" class="visually-hidden" aria-live="polite"></div>
+  <script type="module" src="/assets/router.js"></script><script type="module" src="/assets/search.js"></script><script type="module">import {bootStaticSearch} from "/assets/search.js";document.addEventListener("tsuzuri:navigation-end",function(){bootStaticSearch()});document.addEventListener("tsuzuri:spa-page",function(){bootStaticSearch()});</script><script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.getRegistration("/").then(function(r){if(!r)return;var w=r.active||r.waiting||r.installing;if(!w)return;var u=new URL(w.scriptURL);if(u.pathname!=="/service-worker.js"||!u.searchParams.has("manifest"))return;r.unregister().then(function(){if("caches" in window)caches.keys().then(function(a){a.forEach(function(n){if(n.indexOf("tsuzuri-static-")===0)caches.delete(n)})})})})})}</script>
+  <script type="module" src="/assets/site.js"></script>
+</body>
+</html>
