@@ -1,4 +1,31 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><script>
+/* ゲームセンターの筐体の画面として動くとき用（単独で開いたときは何もしない）。
+   このページが作った音の出口・3Dの描画・裏方の仕事を覚えておき、筐体から離れるときに、まとめて手放す。
+   ブラウザの後片づけを待たずに、メモリと処理をすぐ空けるため */
+(function () {
+  if (window.parent === window) return;
+  var A = [], G = [], K = [], R = window.__arcRes = { a: A, g: G, w: K, dead: 0 };
+  function wrap(name, list) {
+    var O = window[name]; if (typeof O !== 'function') return;
+    var N = function (a, b) { var o = arguments.length > 1 ? new O(a, b) : arguments.length ? new O(a) : new O(); list.push(o); return o; };
+    N.prototype = O.prototype; try { Object.setPrototypeOf(N, O); } catch (e) { /* 無くても動く */ }
+    try { window[name] = N; } catch (e) { /* 差し替えられない環境では、そのまま */ }
+  }
+  wrap('AudioContext', A); wrap('webkitAudioContext', A); wrap('Worker', K);
+  var gc = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (t) { var c = gc.apply(this, arguments); if (c && /webgl/i.test(String(t)) && G.indexOf(c) < 0) G.push(c); return c; };
+  R.free = function () {
+    if (R.dead) return; R.dead = 1;
+    try { window.requestAnimationFrame = function () { return 0; }; } catch (e) { /* 止められなくても、下の片づけは進める */ }
+    A.forEach(function (c) { try { if (c.state !== 'closed') { var p = c.close(); if (p && p.catch) p.catch(function () {}); } } catch (e) { /* もう閉じている */ } });
+    K.forEach(function (w) { try { w.terminate(); } catch (e) { /* もう止まっている */ } });
+    G.forEach(function (g) { try { var x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { /* もう無い */ } });
+    try { document.querySelectorAll('audio,video').forEach(function (m) { m.pause(); m.removeAttribute('src'); m.load(); }); } catch (e) { /* 無ければ何もしない */ }
+  };
+  addEventListener('pagehide', R.free);
+})();
+</script>
+<meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>オトフル</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=JetBrains+Mono:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700&family=Cinzel+Decorative:wght@900&display=swap">
@@ -1104,7 +1131,7 @@ $('enter').disabled=false; $('enter').textContent='はじめる'; $('pressHint')
 
   function handle(m) {
     if (!m || m.arc !== 1) return;
-    try { if (m.t === 'k') fire(String(m.code), m.d, m.rep); else if (m.t === 'lane') lane(m.i | 0, m.d); else if (m.t === 'drive') drive(m); else if (m.t === 'call' && m.name === 'start') start(); else if (m.t === 'lean') { window.__arcPad = m.on ? 1 : 0; dispatchEvent(new Event('resize')); } } catch (e) { /* このページの都合で受けられない入力は、捨てる */ }
+    try { if (m.t === 'k') fire(String(m.code), m.d, m.rep); else if (m.t === 'lane') lane(m.i | 0, m.d); else if (m.t === 'drive') drive(m); else if (m.t === 'call' && m.name === 'start') start(); else if (m.t === 'bye') { if (window.__arcRes) window.__arcRes.free(); } else if (m.t === 'lean') { window.__arcPad = m.on ? 1 : 0; dispatchEvent(new Event('resize')); } } catch (e) { /* このページの都合で受けられない入力は、捨てる */ }
   }
   window.__arcBridge = handle;
   addEventListener('message', function (e) { if (e.source === window.parent) handle(e.data); });

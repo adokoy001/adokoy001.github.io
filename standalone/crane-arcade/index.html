@@ -42,6 +42,13 @@ button { cursor: pointer; }
 .chips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 100%; }
 .chip { border: 1px solid var(--line); background: rgba(21, 16, 42, .78); color: var(--ink); border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 700; line-height: 1.2; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .chip[aria-pressed="true"] { background: var(--mint); border-color: var(--mint); color: #0c2a25; }
+.chip.ico { display: grid; place-items: center; width: 40px; height: 32px; padding: 0; }
+.chips .chips { flex-wrap: nowrap; }
+.menu-back { position: absolute; inset: 0; z-index: 7; }
+.menu { position: absolute; z-index: 8; width: min(240px, calc(100% - 32px)); max-height: calc(100% - 70px); overflow: auto; display: grid; padding: 6px; border-radius: 14px; background: rgba(21, 16, 42, .97); border: 1px solid var(--line); box-shadow: 0 12px 32px rgba(0, 0, 0, .55); }
+.mi { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; padding: 0 12px; border: 0; border-radius: 9px; background: none; color: var(--ink); font-size: 14px; font-weight: 700; text-align: left; }
+.mi:hover, .mi:focus-visible { background: var(--raise); }
+.mi b { flex: 0 1 auto; min-width: 0; font: 12px var(--f-led); letter-spacing: .08em; color: var(--mint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chip:active { transform: translateY(1px); }
 .info { margin: 0; padding: 7px 10px; background: rgba(11, 8, 23, .86); border: 1px solid var(--line); border-radius: 6px; font: 12px/1.55 var(--f-led); color: var(--lemon); white-space: pre-line; text-align: right; font-variant-numeric: tabular-nums; }
 .deck { min-width: 0; }
@@ -103,6 +110,27 @@ button { cursor: pointer; }
 .card input { width: 100%; padding: 11px 12px; font-size: 16px; background: var(--night-2); border: 1px solid var(--line); border-radius: 10px; }
 .card canvas { display: block; max-width: 100%; margin: 0 auto; border-radius: 6px; cursor: pointer; }
 .note { margin: 0; font-size: 12px; line-height: 1.65; color: var(--dim); }
+.cta.take { white-space: nowrap; padding-inline: 14px; background: radial-gradient(circle at 36% 28%, #fff6c9, var(--lemon) 55%, #d99a16); color: #4a3200; animation: takehop 1.1s ease-in-out infinite; }
+@keyframes takehop { 50% { transform: translateY(-4px); } }
+.pz { position: absolute; inset: 0; z-index: 6; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; padding-block: 10px 14px; padding-left: var(--gut-l); padding-right: var(--gut-r); }
+.pz-stage { width: 100%; min-height: 0; touch-action: none; cursor: grab; display: grid; align-content: start; justify-items: center; }
+.pz-k { margin-top: 8px; font: 400 clamp(22px, 6.4vw, 36px)/1.15 var(--f-display); color: var(--lemon); letter-spacing: .04em; text-shadow: 0 3px 0 var(--candy-deep), 0 0 22px rgba(255, 214, 90, .5); pointer-events: none; }
+.pz-dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 14px; font-size: 13px; line-height: 1.45; }
+.pz-dl dt { color: var(--dim); white-space: nowrap; }
+.pz-dl dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.bag-sum { font: 12px var(--f-led); letter-spacing: .14em; color: var(--mint); }
+.bag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.bag-it { position: relative; display: grid; justify-items: center; align-content: start; gap: 3px; min-width: 0; padding: 6px 4px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--raise); color: var(--ink); font-size: 11px; line-height: 1.3; }
+.bag-it canvas, .bag-it i { width: 64px; height: 64px; }
+.bag-it i { display: grid; place-items: center; font: 400 26px var(--f-display); color: var(--dim); }
+.bag-it span { text-align: center; overflow-wrap: anywhere; }
+.bag-it .sub { color: var(--dim); }
+#bag-card:focus { outline: none; }
+.bag-it b { position: absolute; top: 4px; right: 6px; font: 11px var(--f-led); color: var(--lemon); }
+.bag-it.none { opacity: .5; border-style: dashed; }
+@media (prefers-reduced-motion: reduce) { .cta.take { animation: none; } }
+.lost { position: absolute; z-index: 9; left: 50%; top: 42%; transform: translate(-50%, -50%); width: min(320px, calc(100% - 32px)); display: grid; gap: 12px; padding: 16px; border-radius: 14px; background: rgba(21, 16, 42, .96); border: 1px solid var(--line); text-align: center; }
+.lost p { margin: 0; font-size: 13px; line-height: 1.6; }
 .card .code { margin: 0; }
 .btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .btn { flex: 1 1 auto; border: 1px solid var(--line); background: var(--raise); border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 700; }
@@ -135,19 +163,13 @@ button { cursor: pointer; }
       <div class="led" aria-label="記録"><span><i>PLAY</i><b id="st-play">000</b></span><span><i>GET</i><b id="st-get">000</b></span></div>
     </div>
     <div class="mid">
-      <div class="chips" id="chips-walk">
-        <button class="chip" id="t-map" type="button">マップ</button>
-        <button class="chip" id="t-shop" type="button">店をかえる</button>
-        <button class="chip" id="t-who" type="button">なまえ</button>
-        <button class="chip" id="t-q" type="button">画質</button>
-        <button class="chip" id="t-sound" type="button" aria-pressed="true">音</button>
-        <button class="chip" id="t-info" type="button" aria-pressed="false">描画の内訳</button>
-      </div>
-      <div class="chips" id="chips-dock" hidden>
-        <button class="chip" id="v-front" type="button">正面</button>
-        <button class="chip" id="v-side" type="button">横</button>
-        <button class="chip" id="v-top" type="button">上</button>
-        <button class="chip" id="v-copy" type="button">設定をコピー</button>
+      <div class="chips">
+        <div class="chips" id="chips-dock" hidden>
+          <button class="chip" id="v-front" type="button">正面</button>
+          <button class="chip" id="v-side" type="button">横</button>
+          <button class="chip" id="v-top" type="button">上</button>
+        </div>
+        <button class="chip ico" id="t-menu" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="menu" aria-label="メニュー"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       </div>
       <div class="people" id="who-n" hidden></div>
       <pre class="info" id="info" hidden></pre>
@@ -171,6 +193,7 @@ button { cursor: pointer; }
           <button class="arc num stop" id="b-three" type="button" aria-label="3: 下降中に押すと、その高さで止まる" disabled hidden>③</button>
         </div>
         <div class="center">
+          <button class="cta take" id="b-take" type="button" hidden>取り出す</button>
           <div class="state" id="state">準備OK</div>
           <div class="chips"><button class="chip" id="b-leave" type="button">はなれる</button></div>
         </div>
@@ -179,9 +202,41 @@ button { cursor: pointer; }
     </div>
   </div>
   <div class="get" id="get" aria-hidden="true">GET!</div>
-  <div class="gbar" id="gbar" hidden><b id="g-title"></b><span class="gb"><button class="chip z" id="g-zoom" type="button">寄る</button><button class="chip z" id="g-lv" type="button" hidden>CPU: ふつう</button><button class="chip" id="g-leave" type="button">はなれる</button></span></div>
+  <div class="gbar" id="gbar" hidden><b id="g-title"></b><span class="gb"><button class="chip z ico" id="g-full" type="button" aria-label="全画面" aria-pressed="false" hidden><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 7.5V3h4.5M12.5 3H17v4.5M17 12.5V17h-4.5M7.5 17H3v-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="chip z" id="g-zoom" type="button">寄る</button><button class="chip z" id="g-lv" type="button" hidden>CPU: ふつう</button><button class="chip" id="g-leave" type="button">はなれる</button></span></div>
   <div class="gtip" id="gtip" role="status" hidden></div>
   <div class="gwrap" id="gwrap" hidden></div>
+  <div class="lost" id="lost" role="alert" hidden><p>3Dの画面が止まりました。端末のメモリが足りなくなったようです。</p><button class="btn pri" id="lost-reload" type="button">ページを読み直す</button></div>
+  <div class="menu-back" id="menu-back" hidden></div>
+  <div class="menu" id="menu" role="menu" aria-label="メニュー" hidden>
+    <button class="mi" id="t-map" type="button" role="menuitem"><span>マップ</span></button>
+    <button class="mi" id="t-bag" type="button" role="menuitem"><span>持ち物</span><b id="t-bag-v"></b></button>
+    <button class="mi" id="t-shop" type="button" role="menuitem"><span>店をかえる</span></button>
+    <button class="mi" id="t-who" type="button" role="menuitem"><span>なまえ</span><b id="t-who-v"></b></button>
+    <button class="mi" id="t-q" type="button" role="menuitem" data-stay="1"><span>画質</span><b id="t-q-v"></b></button>
+    <button class="mi" id="t-sound" type="button" role="menuitemcheckbox" aria-checked="true" data-stay="1"><span>音</span><b id="t-sound-v"></b></button>
+    <button class="mi" id="t-full" type="button" role="menuitemcheckbox" aria-checked="false" hidden><span>全画面</span><b id="t-full-v"></b></button>
+    <button class="mi" id="t-info" type="button" role="menuitemcheckbox" aria-checked="false"><span>描画の内訳</span><b id="t-info-v"></b></button>
+    <button class="mi" id="v-copy" type="button" role="menuitem" hidden><span>この台の設定をコピー</span></button>
+  </div>
+  <div class="pz" id="pz" role="dialog" aria-label="取り出した景品" hidden>
+    <div class="pz-stage" id="pz-stage"><div class="pz-k" id="pz-k"></div></div>
+    <div class="card" id="pz-card">
+      <h2 id="pz-name"></h2>
+      <dl class="pz-dl" id="pz-dl"></dl>
+      <p class="note" id="pz-note"></p>
+      <div class="btns"><button class="btn" id="pz-bag" type="button">持ち物を見る</button><button class="btn pri" id="pz-ok" type="button">とじる</button></div>
+    </div>
+  </div>
+  <div class="sheet" id="bag" role="dialog" aria-label="持ち物" hidden>
+    <div class="card" id="bag-card" tabindex="-1">
+      <h2>持ち物</h2>
+      <div class="bag-sum" id="bag-sum"></div>
+      <p class="note" id="bag-none">まだ何も持っていません。クレーンゲームで景品を取って、取り出し口から取り出すと、ここに入ります。</p>
+      <div class="bag-grid" id="bag-grid"></div>
+      <p class="note">持ち物は、この端末の中に保存します。景品をえらぶと、くわしく見られます。</p>
+      <div class="btns"><button class="btn" id="bag-close" type="button">とじる</button></div>
+    </div>
+  </div>
   <div class="sheet" id="map" role="dialog" aria-label="店内マップ" hidden>
     <div class="card">
       <h2>店内マップ</h2>
@@ -2379,6 +2434,17 @@ class Machine {
   /* 屋根を外して見る（真上からの視点用）。焼いた立体にも反映する */
   setRoofVisible(v) { if (v === this.roofVis) return; this.roofVis = v; this.roofG.visible = v; this.proxyStale = true; this.dirty = true; }
   clearProxy() { this.proxyG.traverse(o => { if (o.geometry && !o.userData.keepGeo) o.geometry.dispose(); }); this.proxyG.clear(); this.proxySign = false; }
+  /* 遠くへ離れた台の、細かい形と絵を GPU から降ろす。データは手元に残るので、近づけば自動で載り直す（待機用の粗い立体が借りているものは残す） */
+  freeGpu() {
+    const keepG = new Set(), keepT = new Set();
+    this.proxyG.traverse(o => { if (o.geometry) keepG.add(o.geometry); const m = o.material; if (m && m.map) keepT.add(m.map); });
+    const big = x => { if (x && x.isTexture && !keepT.has(x) && x.image && x.image.width * x.image.height >= 65536) x.dispose(); };      // 大きい絵（看板など）だけ降ろす。小さい絵は多くの台で共有しているので残す
+    this.fullG.traverse(o => {
+      if (o.geometry && !o.userData.keepGeo && !keepG.has(o.geometry)) o.geometry.dispose();
+      const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) { big(m.map); big(m.emissiveMap); }
+    });
+    for (const L of [this.disp, this.cdisp, this.tdisp]) for (const d of L) if (d.isTexture && !keepT.has(d)) d.dispose();
+  }
   buildProxy() {
     this.clearProxy(); this.proxyStale = false;
     const lvl = this.lod, bk = new Baker(), pg = this.proxyG, fx = this.fx;
@@ -2514,7 +2580,22 @@ class Machine {
   }
 }
 
-CS.View = { Machine, Baker, THEMES, FUR, BAKE, M, KINDS, PLUSH, std, tex, texQ: TEXQ, flushTex, onTex: null, setGL2(v) { GL2 = v; } };
+/* 景品1つだけを、筐体の外で見せる（取り出した景品・持ち物の表示用）。物理は動かさず、置いたままの形で出す。
+   spec = { k: 種類, n: 色や柄の番号, s: 大きさcm（ぬいぐるみ・カプセル）, w,h,d: 箱cm, w,h,t: 袋cm, g: 重さg } */
+function prizeShow(parent, spec, shells) {
+  const k = spec.k, g = (spec.g || 100) / 1000; let b, v;
+  if (k === 'box') b = CS.createBox(cm(spec.w), cm(spec.h), cm(spec.d), g);
+  else if (k === 'bag') b = CS.createBag(cm(spec.w), cm(spec.h), cm(spec.t), g);
+  else b = CS.createBody(k, cm(spec.s), g);
+  CS.placeBody(b, 0, 0, 0, [0, 0, 0, 1]);
+  if (k === 'box') v = new BoxView(b, parent, spec.n); else if (k === 'bag') v = new BagView(b, parent, spec.n); else if (k === 'ball') v = new BallView(b, parent, spec.n);
+  else v = new PlushView(b, parent, PALS[spec.n % PALS.length], shells);
+  v.sync();
+  const span = k === 'box' ? Math.hypot(cm(spec.w), cm(spec.h), cm(spec.d)) : k === 'bag' ? Math.hypot(cm(spec.w), cm(spec.h)) : cm(spec.s) * 1.25;
+  return { b, v, span, dispose() { v.dispose(); } };
+}
+const ART = { pals: PALS.length, box: BOX_ART.map(a => a[3]), bag: BAG_ART.map(a => a[2]) };
+CS.View = { Machine, Baker, THEMES, FUR, BAKE, M, KINDS, PLUSH, std, tex, texQ: TEXQ, flushTex, prizeShow, ART, onTex: null, setGL2(v) { GL2 = v; } };
 })();
 
 </script>
@@ -3364,7 +3445,7 @@ const LS = 'crane-arcade-v1', DEFAULT_NAME = 'クレーンパーク 星町店';
 let saved = {}; try { saved = JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { saved = {}; }
 let qKey = QUAL[saved.q] ? saved.q : (coarse ? 'lite' : 'std'), soundOn = saved.sound !== false;
 Q = QUAL[qKey];
-function save() { try { localStorage.setItem(LS, JSON.stringify({ name: shop ? shop.name : saved.name, q: qKey, sound: soundOn, hk: typeof hkLv === 'number' ? hkLv : 1 })); } catch (e) { /* 保存できなくても動く */ } }
+function save() { try { localStorage.setItem(LS, JSON.stringify({ name: shop ? shop.name : saved.name, q: qKey, sound: soundOn, hk: typeof hkLv === 'number' ? hkLv : 1, bag })); } catch (e) { /* 保存できなくても動く */ } }
 
 /* ---------------- three.js の土台 ---------------- */
 const canvas = $('#gl'), app = $('#app'), loadEl = $('#load');
@@ -3373,6 +3454,11 @@ try { renderer = new T3.WebGLRenderer({ canvas, antialias: !coarse, alpha: true,
 catch (e) { $('#ld-msg').textContent = 'この端末では3D表示（WebGL）が使えないようです。'; return; }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.pr));
 renderer.toneMapping = T3.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+/* 3Dの描画先を端末に取り上げられたとき（メモリが足りないときなど）。戻れば描き直し、3秒たっても戻らなければ読み直しを案内する（止まったままにしない） */
+let lostT = 0;
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); clearTimeout(lostT); lostT = setTimeout(() => { $('#lost').hidden = false; }, 3000); });
+canvas.addEventListener('webglcontextrestored', () => { clearTimeout(lostT); $('#lost').hidden = true; renderer.shadowMap.needsUpdate = true; for (const m of machines) m.mc.dirty = true; dirty = true; });
+$('#lost-reload').addEventListener('click', () => location.reload());
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = T3.PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
 V.setGL2(renderer.capabilities.isWebGL2 !== false);
 const scene = new T3.Scene(), camera = new T3.PerspectiveCamera(60, 1, 0.06, 170);
@@ -3391,13 +3477,15 @@ V.onTex = invalidate;
 
 /* ---------------- 音（遊んでいる台だけ鳴らす） ---------------- */
 const Snd = {
-  ctx: null, out: null, noise: null,
+  ctx: null, out: null, noise: null, resting: false, restT: 0,
   init() {
     if (this.ctx || !soundOn) return;
     try { const C = this.ctx = new (window.AudioContext || window.webkitAudioContext)(); this.out = C.createGain(); this.out.gain.value = 0.5; this.out.connect(C.destination);
       const nb = C.createBuffer(1, C.sampleRate * 0.5, C.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.noise = nb; } catch (e) { this.ctx = null; }
   },
-  ok() { if (!soundOn || !this.ctx) return false; if (this.ctx.state === 'suspended') this.ctx.resume(); return true; },
+  ok() { if (!soundOn || !this.ctx) return false; if (this.resting) return false; if (this.ctx.state === 'suspended') this.ctx.resume(); return true; },
+  /* 画面つきのゲームで遊んでいる間は、店内側の音の出口を休ませる（音を作る仕事を、ゲームの側だけにする） */
+  rest(on) { this.resting = on; clearTimeout(this.restT); if (!this.ctx) return; if (on) this.restT = setTimeout(() => { if (this.resting && this.ctx.state === 'running') this.ctx.suspend(); }, 1800); else if (soundOn && this.ctx.state === 'suspended') this.ctx.resume(); },
   thud(v, type) {
     if (!this.ok()) return; const C = this.ctx, t = C.currentTime, a = clamp(v / 2.2, 0.05, 1), hard = type === 'box' || type === 'ball', bag = type === 'bag';
     const s = C.createBufferSource(); s.buffer = this.noise; const f = C.createBiquadFilter(); f.type = bag ? 'highpass' : 'lowpass'; f.frequency.value = bag ? 2600 : hard ? 900 + a * 900 : 180 + a * 380; const g = C.createGain();
@@ -3470,7 +3558,7 @@ const STATE_JA = { idle: '準備OK', move: '移動中', auto: 'オート移動',
 const stateEl = $('#state'), getEl = $('#get'), stickEl = $('#stick'), promptEl = $('#prompt'), hintEl = $('#hint');
 const HINT = coarse ? 'ドラッグで見回す　台をタップで遊ぶ' : 'WASD・矢印キーで歩く　ドラッグで見回す　台をクリックで遊ぶ';
 let shop = null, room = null, machines = [], solids = [], mode = 'load', cur = null, ready = false, loadTok = 0, focus = null;
-let scr = null, live = null, dwellU = null, dwellT = 0;            // scr: いま遊んでいる画面つきの筐体 / live: ページを起こしてある筐体（同時に1台だけ）
+let scr = null, live = null;            // scr: いま遊んでいる画面つきの筐体 / live: ページを起こしてある筐体（遊んでいる間の1台だけ）
 let pending = 0, bgM = null, toastTxt = '', toastUntil = 0;            // pending: 景品をまだ並べ終えていない台の数
 const awake = new Set(), stats = { plays: 0, gets: 0 };
 const EYE = 1.52, walk = { x: 0, z: 0, yaw: 0, pitch: -0.05 }, dock = { az: 0, el: 0.16, zoom: 1, fit: 2.6, by: 0.4, goal: null };
@@ -3487,7 +3575,7 @@ function endAttempt(m, cancel) { if (m.attempt && !cancel) { stats.plays++; if (
 
 /* ---------------- 筐体を1台置く ---------------- */
 function makeMachine(i) {
-  const g = shop.ms[i], s = shop.lay.slots[i], m = { i, g, cfg: g.cfg, x: s.x, z: s.z, yaw: s.yaw, attempt: null, sim: 0, d: 0, want: 3, hide: false };
+  const g = shop.ms[i], s = shop.lay.slots[i], m = { i, g, cfg: g.cfg, x: s.x, z: s.z, yaw: s.yaw, attempt: null, sim: 0, d: 0, want: 3, hide: false, tray: [] };            // tray: 取り出し口に入っている景品
   const mc = m.mc = new V.Machine(() => m.cfg, {
     rnd: rngOf(shop.name + '|並び' + i), lazy: true,
     onState(st) {
@@ -3497,7 +3585,7 @@ function makeMachine(i) {
     },
     onCycleEnd() { endAttempt(m, false); }, onCancel() { endAttempt(m, true); },
     onDrop() { if (cur === m) Snd.tone(880, 0.08, 'square', 0.07); },
-    onWin() { if (!ready) return; if (m.attempt) { m.attempt.won = true; stats.gets++; showStats(); } if (cur === m) celebrate(); },
+    onWin(b) { if (!ready) return; if (m.attempt) { m.attempt.won = true; stats.gets++; showStats(); } const sp = prizeSpec(m, b); if (sp && m.tray.length < 30) m.tray.push(sp); if (cur === m) { celebrate(); syncTake(); } },
     onImpact(b, dv) { if (ready && cur === m) Snd.thud(dv * (0.6 + b.mass * 2.5), b.type); }
   });
   const by = cm(m.cfg.cabinet.baseH); mc.group.position.set(s.x, by, s.z); mc.group.rotation.y = s.yaw;
@@ -3527,7 +3615,7 @@ const raf = () => new Promise(r => requestAnimationFrame(r));
 const bg = new T3.Color();
 async function openShop(name) {
   name = normName(name) || DEFAULT_NAME; const tok = ++loadTok;
-  mode = 'load'; ready = false; cur = null; scr = null; dropCtl(); dropHockey(); gp.clear(); sleepLive(); focus = null; hintEl.textContent = HINT; awake.clear(); syncHud(); Bgm.sync();
+  mode = 'load'; ready = false; cur = null; scr = null; dropCtl(); dropHockey(); gp.clear(); sleepLive(); Snd.rest(false); focus = null; hintEl.textContent = HINT; awake.clear(); syncHud(); Bgm.sync();
   loadEl.hidden = false; $('#ld-name').textContent = name; $('#ld-code').textContent = '店コード ' + shopCode(name); $('#ld-bar').style.setProperty('--p', '0%'); $('#ld-msg').textContent = '店の図面を引いています';
   await raf(); await raf(); if (tok !== loadTok) return;
   for (const m of machines) m.mc.dispose(); machines = []; solids = []; pending = 0; bgM = null; if (room) room.dispose(); room = null; V.flushTex('sign|');
@@ -3565,6 +3653,8 @@ function lodPass(ms) {
     else m.want = m.d < Q.far * (l === 1 || l === 2 ? k : 1) ? 2 : 3;
   }
   for (const m of order) if (m.want !== m.mc.lod) { m.mc.setLod(m.want); m.mc.sync(); dirty = true; if (ms && performance.now() - t0 > ms) break; }      // 1コマで使う時間に上限をつけ、近い台から順に
+  // 近くで見た台は、細かい形と絵が GPU に載る。遠くなって12秒たったら降ろす（歩き回るほどメモリが増えつづけるのを防ぐ。近づけば載り直す）
+  for (const m of machines) { const l = m.mc.lod; if (l <= 1) { m.gpu = 1; m.farT = 0; } else if (m.gpu !== l + 1) { if (!m.farT) m.farT = t0; else if (t0 - m.farT > 12000) { m.mc.freeGpu(); m.gpu = l + 1; m.farT = 0; } } }      // 遠・超遠のそれぞれで1回ずつ（超遠では看板の絵も降ろせる）
 }
 
 /* ---------------- 視点 ---------------- */
@@ -3609,7 +3699,7 @@ function placeCamera() {
 function startFly() { fly.p.copy(camera.position); fly.q.copy(camera.quaternion); fly.fov = camera.fov; fly.ox = view.ax; fly.oy = view.ay; fly.t = 0; dirty = true; }
 function resize() {
   const r = app.getBoundingClientRect(); stW = Math.max(1, r.width); stH = Math.max(1, r.height);
-  renderer.setSize(stW, stH, false); camera.aspect = stW / stH; camera.updateProjectionMatrix(); if (cur) fitDock(); if (live) { if (scr) { if (!canZoom()) play.z = play.zT = 0; gzoom.hidden = !canZoom(); } sizeLive(); if (scr) { placeCamera(); camera.updateMatrixWorld(); renderer.render(scene, camera); updateLive(); } } dirty = true;
+  renderer.setSize(stW, stH, false); camera.aspect = stW / stH; camera.updateProjectionMatrix(); fitShow(); if (cur) fitDock(); if (live) { if (scr) { if (!canZoom()) play.z = play.zT = 0; gzoom.hidden = !canZoom(); } sizeLive(); if (scr) { placeCamera(); camera.updateMatrixWorld(); renderer.render(scene, camera); updateLive(); } } dirty = true;
 }
 new ResizeObserver(resize).observe(app);
 
@@ -3628,14 +3718,14 @@ function release(m) { m.mc.ctlStick(0, 0); for (const id of ['b1', 'b2', 'b3', '
 function standAt(m) { const d = m.zf + 1.15; walk.x = m.x + m.sn * d; walk.z = m.z + m.cs * d; walk.yaw = m.yaw; walk.pitch = -0.12; collide(); }
 function leave() {
   if (!cur) return; const m = cur; release(m); standAt(m); cur = null; mode = 'walk'; keys.x = keys.z = padDir.x = padDir.z = 0; Bgm.sync();
-  syncHud(); startFly(); placeCamera(); lodT = 1;
+  syncHud(); startFly(); placeCamera(); lodT = 1; if (m.tray.length) toast('取り出し口に景品が残っています（この台にもどると取り出せます）');
 }
 
 /* ---------------- 画面つきのゲーム（音ゲー・レース・ビデオゲーム） ----------------
    ゲームは別ファイルのページ。筐体の画面の四すみを毎コマ画面上の点に直し、ページをその四角形にぴったり変形して置く。
    ページは3Dの絵の後ろに敷き、3D側は画面のところだけ透かす。だから手前の台にはちゃんと隠れ、歩いても画面に貼りついて見える。
    遊ぶときは、筐体の前に立った（座った）人の目の位置から見る。ページは筐体の画面の大きさのまま。手元にはそのゲームの操作部品があり、さわると動いて、ゲームに入力として伝わる。
-   軽くする工夫: ふだんは絵を1枚貼っただけ。前で立ち止まった1台だけページを起こし、離れたら寝かせる。遊んでいる間は店内の動きを止め、操作部品や視点が動いたときだけ描き直す。 */
+   軽くする工夫: ふだんは絵を1枚貼っただけ。ページを起こすのは遊ぶ1台だけで、離れたらすぐ片づける（同時に動くゲームは、いつも1つまで）。遊んでいる間は店内の動きを止め、操作部品や視点が動いたときだけ描き直す。 */
 const gwrap = $('#gwrap'), gbar = $('#gbar'), gtip = $('#gtip'), gzoom = $('#g-zoom'), _p2 = new T3.Vector3();
 const blackQ = new T3.Mesh(new T3.PlaneGeometry(1, 1), new T3.MeshBasicMaterial({ color: 0x000000, fog: false, toneMapped: false }));
 const holeQ = new T3.Mesh(blackQ.geometry, new T3.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, blending: T3.NoBlending, fog: false, toneMapped: false }));
@@ -3661,9 +3751,15 @@ function sizeLive() {
 function wake(u) {
   sleepLive(); const f = document.createElement('iframe'); f.title = u.title; f.setAttribute('allow', 'autoplay; fullscreen; gamepad; accelerometer; gyroscope'); f.src = GAMES[u.game].src;
   f.addEventListener('load', () => { if (live && live.f === f && scr) { live.lean = -1; sendLean(); } });
-  gwrap.appendChild(f); live = { u, f, W: 0, H: 0, lean: -1, seen: performance.now() }; sizeLive(); gwrap.hidden = false; gwrap.style.visibility = 'hidden'; blackQ.visible = holeQ.visible = true; dirty = true;
+  gwrap.appendChild(f); live = { u, f, W: 0, H: 0, lean: -1 }; sizeLive(); gwrap.hidden = false; gwrap.style.visibility = 'hidden'; blackQ.visible = holeQ.visible = true; dirty = true;
 }
-function sleepLive() { if (!live) return; gwrap.textContent = ''; gwrap.hidden = true; gwrap.classList.remove('play'); blackQ.visible = holeQ.visible = false; live = null; dirty = true; }
+/* ページを片づける。まずページ自身に、音の出口・3Dの描画・裏方の仕事を手放してもらい（ブラウザの後片づけを待たずに空く）、中身を空にしてから取り除く */
+function sleepLive() {
+  if (!live) return; const f = live.f; send({ t: 'bye' }); f.style.display = 'none';
+  try { f.src = 'about:blank'; } catch (e) { /* 空にできなくても、下で取り除く */ }
+  setTimeout(() => f.remove(), 300);
+  gwrap.hidden = true; gwrap.classList.remove('play'); blackQ.visible = holeQ.visible = false; live = null; dirty = true;
+}
 /* 4点から、四角形をその4点へ写す変形（CSS の matrix3d）を作る */
 const adj3 = m => [m[4] * m[8] - m[5] * m[7], m[2] * m[7] - m[1] * m[8], m[1] * m[5] - m[2] * m[4], m[5] * m[6] - m[3] * m[8], m[0] * m[8] - m[2] * m[6], m[2] * m[3] - m[0] * m[5], m[3] * m[7] - m[4] * m[6], m[1] * m[6] - m[0] * m[7], m[0] * m[4] - m[1] * m[3]];
 const mul3 = (a, b) => { const c = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) c.push(a[3 * i] * b[j] + a[3 * i + 1] * b[3 + j] + a[3 * i + 2] * b[6 + j]); return c; };
@@ -3802,14 +3898,14 @@ let tipT = 0;
 function tip(t) { gtip.textContent = t; gtip.hidden = false; clearTimeout(tipT); tipT = setTimeout(() => { gtip.hidden = true; }, 4200); }
 function playUnit(u) {
   if (mode === 'load' || scr || !u || !u.game) return; Snd.init(); if (cur) leave();
-  if (!live || live.u !== u) wake(u);
-  scr = u; mode = 'game'; focus = null; Bgm.sync(); mv.kf = mv.ks = mv.kt = mv.x = mv.z = 0; play.z = play.zT = zoom0(u); play.yaw = play.pit = 0; play.look = false; play.sizeT = 0; gp.clear();
+  wake(u);
+  scr = u; mode = 'game'; focus = null; Bgm.sync(); Snd.rest(true); mv.kf = mv.ks = mv.kt = mv.x = mv.z = 0; play.z = play.zT = zoom0(u); play.yaw = play.pit = 0; play.look = false; play.sizeT = 0; gp.clear();
   buildCtl(u); sizeLive(); $('#g-title').textContent = u.title + '　' + kindJa(u); gzoom.textContent = play.zT > 0.5 ? '引く' : '寄る'; gzoom.hidden = !canZoom(); syncHud(); startFly(); placeCamera(); lodT = 1;
   tip(!u.parts.length ? '筐体の画面に、じかにさわって遊びます' : coarse ? (play.zT > 0.5 ? '画面にさわって操作　「引く」で筐体のボタンとレバーが出ます' : '筐体のボタン・レバーにさわって操作（画面もさわれます）') : '筐体のボタンをクリック、またはキーボードで操作　ホイールで寄る・引く');
 }
 function leaveUnit() {
-  if (!scr) return; const u = scr; dropCtl(); gp.clear(); scr = null; mode = 'walk'; gwrap.classList.remove('play'); gtip.hidden = true;
-  standAt(u); if (live) live.seen = performance.now(); syncHud(); startFly(); placeCamera(); lodT = 1; dirty = true; Bgm.sync();
+  if (!scr) return; const u = scr; dropCtl(); gp.clear(); scr = null; mode = 'walk'; sleepLive(); gtip.hidden = true; Snd.rest(false);
+  standAt(u); syncHud(); startFly(); placeCamera(); lodT = 1; dirty = true; Bgm.sync();
   try { canvas.focus({ preventScroll: true }); } catch (e) { /* キーボードの行き先を店内へ戻せなくても、歩くことはできる */ }
 }
 const refocus = () => { if (live && scr) { try { live.f.focus(); } catch (e) { /* なくても遊べる */ } } };
@@ -4080,15 +4176,19 @@ function syncDeck() {
   $('#b-go').disabled = busy; document.querySelectorAll('[data-dir]').forEach(b => { b.disabled = busy; });
   $('#b-one').disabled = busy || m.mc.phase !== 0; $('#b-two').disabled = busy || m.mc.phase !== 1; $('#b-three').disabled = cr.state !== 'descend';
   if (busy) padDir.x = padDir.z = 0;
+  syncTake();
 }
 function syncHud() {
   const d = !!cur, ld = mode === 'load';
-  $('#hud').hidden = ld || !!scr || !!hk; gbar.hidden = !scr && !hk; glv.hidden = !hk; if (hk) gzoom.hidden = true; $('#chips-walk').hidden = d; $('#chips-dock').hidden = !d; $('#deck-walk').hidden = d; $('#deck-dock').hidden = !d;
+  $('#hud').hidden = ld || !!scr || !!hk || !$('#pz').hidden; gbar.hidden = !scr && !hk; glv.hidden = !hk; if (hk) gzoom.hidden = true; $('#chips-dock').hidden = !d; closeMenu(); $('#deck-walk').hidden = d; $('#deck-dock').hidden = !d;
   promptEl.hidden = d || !focus; if (shop) $('#shop-code').textContent = d ? cur.title + '・' + ARCH[cur.g.arch].ja : shop.code;
   if (d) syncDeck();
 }
 window.addEventListener('keydown', e => {
   if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || mode === 'load') return; const k = e.key;
+  if (!menuEl.hidden) { if (k === 'Escape') { closeMenu(); tMenu.focus({ preventScroll: true }); e.preventDefault(); } return; }
+  if (Show.cur) { if (k === 'Escape') { hidePrize(); e.preventDefault(); } return; }
+  if (!bagEl.hidden) { if (k === 'Escape') { bagEl.hidden = true; Show.q.length = 0; e.preventDefault(); } return; }
   if (hk) {            // エアホッケー: 矢印キーでもマレットを動かせる
     const c = k.length === 1 ? k.toLowerCase() : k; if (k === 'Escape') { leaveHockey(); return; }
     if (c === 'ArrowLeft' || c === 'a') hk.kx = -1; else if (c === 'ArrowRight' || c === 'd') hk.kx = 1; else if (c === 'ArrowUp' || c === 'w') hk.kz = -1; else if (c === 'ArrowDown' || c === 's') hk.kz = 1;
@@ -4124,6 +4224,119 @@ window.addEventListener('keyup', e => {
 });
 window.addEventListener('blur', () => { keys.x = keys.z = padDir.x = padDir.z = mv.kf = mv.ks = mv.kt = 0; if (cur) release(cur); for (const k in fwd) if (fwd[k]) { fwd[k] = 0; sendKey(k, 0); mirrorKey(k, 0); } });
 
+/* ---------------- 景品を取り出す・持ち物 ----------------
+   取った景品は、いったんその台の取り出し口に入る。「景品を取り出す」で手に取ると、名前・大きさ・重さなどを確かめられて、持ち物に入る。
+   持ち物は種類ごと（形 × 色・柄）にまとめて、この端末に保存する。
+   手に取った景品は、店内とは別の小さな舞台に1つだけ置いて描く（そのあいだ店内は描かないので、軽い）。持ち物の一覧の絵も、同じ舞台で1コマに1枚ずつ描く。 */
+const PALJA = ['クリーム', 'ブラウン', 'ピンク', 'ミント', 'そらいろ', 'ラベンダー', 'しろ', 'きいろ', 'グレー'];
+const PKJA = { maru: 'ぬいぐるみ', kuma: 'ぬいぐるみ', nesoberi: 'ぬいぐるみ', ball: 'カプセル', box: '箱もの', bag: 'おかし' }, PNJA = { maru: 'まるぬい', kuma: 'くまぬい', nesoberi: 'ねそべりぬい', ball: 'カプセル' };
+const pVar = k => k === 'box' ? V.ART.box.length : k === 'bag' ? V.ART.bag.length : V.ART.pals;
+const pId = s => s.k + (s.n % pVar(s.k));
+const pParts = s => s.k === 'box' ? ['箱', V.ART.box[s.n % pVar('box')]] : s.k === 'bag' ? ['おかしの袋', V.ART.bag[s.n % pVar('bag')]] : [PNJA[s.k], PALJA[s.n % pVar(s.k)] || '色' + (s.n % pVar(s.k) + 1)];      // [形, 色・柄]
+const pName = s => { const a = pParts(s); return s.k === 'box' || s.k === 'bag' ? a[0] + '「' + a[1] + '」' : a[0] + '（' + a[1] + '）'; };
+const PTYPES = []; for (const k of ['maru', 'kuma', 'nesoberi', 'ball', 'box', 'bag']) for (let n = 0; n < pVar(k); n++) PTYPES.push({ k, n });
+const pNum = (v, lo, hi, d) => { v = +v; return isFinite(v) ? clamp(v, lo, hi) : d; };
+/* 保存してあった中身は、形を確かめてから使う（おかしな値で立体を作らない） */
+function cleanSpec(p) {
+  if (!p || !PKJA[p.k]) return null; const s = { k: p.k, n: (pNum(p.n, 0, 999, 0) | 0) % pVar(p.k), g: pNum(p.g, 1, 5000, 100) };
+  if (p.k === 'box') { s.w = pNum(p.w, 2, 60, 12); s.h = pNum(p.h, 2, 60, 16); s.d = pNum(p.d, 2, 60, 8); }
+  else if (p.k === 'bag') { s.w = pNum(p.w, 4, 60, 16); s.h = pNum(p.h, 4, 60, 22); s.t = pNum(p.t, 1, 20, 4); }
+  else { s.s = pNum(p.s, 2, 60, 12); if (p.k !== 'ball') s.soft = pNum(p.soft, 0, 100, 50); }
+  return s;
+}
+const bag = {};
+try { for (const id in (saved.bag || {})) { const e = saved.bag[id], p = cleanSpec(e && e.p); if (p && pId(p) === id && e.c > 0) bag[id] = { c: Math.min(9999, e.c | 0), t0: +e.t0 || 0, t1: +e.t1 || 0, s: String(e.s || '').slice(0, 24), m: String(e.m || '').slice(0, 48), p }; } } catch (e) { /* 読めなければ、空から */ }
+/* 台の中の景品1つから、あとで同じ立体を作り直せるだけの中身を写す */
+function prizeSpec(m, b) {
+  const r = m.mc.prizes.get(b.id); if (!r) return null; const P = m.cfg.prize, k = r.kind;
+  return cleanSpec(k === 'box' ? { k, n: r.n, w: P.boxW, h: P.boxH, d: P.boxD, g: P.boxMass } : k === 'bag' ? { k, n: r.n, w: P.bagW, h: P.bagH, t: P.bagT, g: P.bagMass } : k === 'ball' ? { k, n: r.n, s: P.ballD, g: P.ballMass } : { k, n: r.n, s: P.size, g: P.mass, soft: P.soft });
+}
+const bagCount = () => { let n = 0, kinds = 0; for (const id in bag) { n += bag[id].c; kinds++; } return { n, kinds }; };
+const tBag = $('#t-bag'), bTake = $('#b-take'), pzEl = $('#pz'), bagEl = $('#bag');
+function syncBag() { const c = bagCount(); $('#t-bag-v').textContent = c.n ? c.n + ' 個' : ''; }
+function syncTake() { const n = cur ? cur.tray.length : 0; bTake.hidden = !n; bTake.textContent = n > 1 ? '取り出す ×' + n : '取り出す'; bTake.setAttribute('aria-label', '取り出し口の景品を取り出す（' + n + '個）'); }
+function bagAdd(sp, m) {
+  const id = pId(sp), now = Date.now(), e = bag[id] || (bag[id] = { c: 0, t0: now, t1: now, s: '', m: '', p: sp });
+  e.c = Math.min(9999, e.c + 1); e.t1 = now; e.s = shop.name; e.m = m.title + '・' + ARCH[m.g.arch].ja; e.p = sp; save(); syncBag(); return e;
+}
+
+/* ---- 景品を1つだけ置く舞台 ---- */
+const Show = { scene: new T3.Scene(), cam: new T3.PerspectiveCamera(28, 1, 0.01, 40), tcam: new T3.PerspectiveCamera(28, 1, 0.01, 40), pivot: new T3.Group(), tp: new T3.Group(), cur: null, spec: null, yaw: 0.5, pit: 0.2, t: 0, grab: null, from: '', q: [], thumbs: new Map(), bg: new T3.Color(0x0e0a1e) };
+{
+  const S = Show.scene, k = new T3.DirectionalLight(0xfff5ea, 2.3), r = new T3.DirectionalLight(0x9a8cff, 0.9);
+  k.position.set(0.6, 1.2, 1); r.position.set(-0.8, 0.4, -1); S.add(new T3.HemisphereLight(0xfff3fa, 0x5a4a8a, 1.25), k, r, Show.pivot, Show.tp);
+  const gt = V.tex(128, 128, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(255, 214, 90, .55)'); g.addColorStop(0.45, 'rgba(255, 92, 157, .22)'); g.addColorStop(1, 'rgba(255, 92, 157, 0)'); c.clearRect(0, 0, w, h); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+  Show.glow = new T3.Mesh(new T3.PlaneGeometry(1, 1), new T3.MeshBasicMaterial({ map: gt, transparent: true, depthWrite: false, toneMapped: false, fog: false })); Show.glow.visible = false; S.add(Show.glow);
+  Show.tp.rotation.set(0.22, 0.62, 0);
+}
+/* 景品を置く。袋は寝かせた形で作られるので、絵のある面がこちらを向くように立てる */
+function showPut(parent, sp) { const g = new T3.Group(), h = V.prizeShow(g, sp, Q.shells); if (sp.k === 'bag') g.rotation.x = PI / 2; else if (sp.k === 'nesoberi') g.rotation.y = -PI / 2; parent.add(g); return { g, h, span: h.span, dispose() { parent.remove(g); h.dispose(); } }; }
+function fitShow() {
+  if (!Show.cur) return; const free = Math.max(120, $('#pz-card').getBoundingClientRect().top - app.getBoundingClientRect().top), cy = Math.min(free * 0.56, stH * 0.5), px = 0.6 * Math.min(free, stW * 0.92), c = Show.cam;
+  const D = Show.cur.span * (stH / 2) / (Math.tan(c.fov * PI / 360) * px);
+  c.aspect = stW / stH; c.position.set(0, 0, D); c.near = D * 0.05; c.far = D * 6; c.setViewOffset(stW, stH, 0, stH / 2 - cy, stW, stH); c.updateProjectionMatrix();
+  Show.glow.position.set(0, 0, -Show.cur.span * 1.2); Show.glow.scale.setScalar(Show.cur.span * 3.4);
+}
+const dateJa = t => { if (!t) return '—'; const d = new Date(t); return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日'; };
+const n1 = v => String(Math.round(v * 10) / 10);
+function showPrize(sp, e, from) {
+  hidePrize(true); Show.cur = showPut(Show.pivot, sp); Show.spec = sp; Show.from = from; Show.yaw = 0.5; Show.pit = 0.2; Show.t = 0; Show.grab = null; Show.glow.visible = true; Show.scene.background = Show.bg;
+  const rows = [['種類', PKJA[sp.k]], ['大きさ', sp.k === 'box' ? n1(sp.w) + ' × ' + n1(sp.h) + ' × ' + n1(sp.d) + ' cm' : sp.k === 'bag' ? n1(sp.w) + ' × ' + n1(sp.h) + ' cm（厚さ ' + n1(sp.t) + ' cm）' : n1(sp.s) + ' cm'], ['重さ', n1(sp.g) + ' g']];
+  if (sp.soft != null) rows.push(['さわりごこち', sp.soft < 34 ? 'かため' : sp.soft < 67 ? 'ふつう' : 'やわらかめ']);
+  if (e) rows.push(['取った店', e.s || '—'], ['取った台', e.m || '—'], ['取った日', dateJa(e.t1)], ['持っている数', e.c + ' 個' + (e.c > 1 ? '（はじめては ' + dateJa(e.t0) + '）' : '')]);
+  const dl = $('#pz-dl'); dl.textContent = ''; for (const [a, b] of rows) { dl.appendChild(el('dt', '', a)); dl.appendChild(el('dd', '', b)); }
+  const fresh = from === 'take', more = fresh && cur ? cur.tray.length : 0;
+  $('#pz-k').textContent = fresh ? (e && e.c === 1 ? 'はじめての景品！' : '景品ゲット！') : ''; $('#pz-name').textContent = pName(sp);
+  $('#pz-note').textContent = fresh ? '持ち物に入れました。ドラッグで回して見られます。' : 'ドラッグで回して見られます。'; $('#pz-bag').hidden = !fresh;
+  $('#pz-ok').textContent = more ? 'つぎの景品を取り出す（あと ' + more + '）' : fresh ? 'とじる' : '一覧へもどる';
+  pzEl.hidden = false; syncHud(); fitShow(); dirty = true; $('#pz-ok').focus({ preventScroll: true });
+  if (fresh) { Snd.tone(784, 0.09, 'triangle', 0.09); setTimeout(() => Snd.tone(1175, 0.16, 'triangle', 0.09), 110); }
+}
+function hidePrize(quiet) { if (Show.cur) { Show.cur.dispose(); Show.cur = null; } Show.glow.visible = false; pzEl.hidden = true; syncHud(); dirty = true; if (!quiet && Show.from === 'bag') openBag(); }
+function takeOut() { if (!cur || !cur.tray.length) return; Snd.init(); const sp = cur.tray.shift(), e = bagAdd(sp, cur); syncTake(); showPrize(sp, e, 'take'); }
+function stepShow(dt) {
+  Show.t += dt; if (!Show.grab && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) Show.yaw += dt * 0.55;
+  const k = Math.min(1, Show.t / 0.32), s = 0.6 + 0.4 * (1 - (1 - k) * (1 - k)); Show.pivot.rotation.set(Show.pit, Show.yaw, 0); Show.pivot.scale.setScalar(s);
+  renderer.render(Show.scene, Show.cam);
+}
+{
+  const st = $('#pz-stage');
+  st.addEventListener('pointerdown', e => { Show.grab = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: Show.yaw, pit: Show.pit }; try { st.setPointerCapture(e.pointerId); } catch (x) { /* つかめなくても回せる */ } });
+  st.addEventListener('pointermove', e => { const g = Show.grab; if (!g || g.id !== e.pointerId) return; Show.yaw = g.yaw + (e.clientX - g.x) * 0.012; Show.pit = clamp(g.pit + (e.clientY - g.y) * 0.008, -0.7, 0.9); });
+  const up = e => { if (Show.grab && Show.grab.id === e.pointerId) Show.grab = null; }; st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+}
+bTake.addEventListener('click', takeOut);
+$('#pz-ok').addEventListener('click', () => { if (Show.from === 'take' && cur && cur.tray.length) takeOut(); else hidePrize(); });
+$('#pz-bag').addEventListener('click', () => { hidePrize(true); openBag(); });
+
+/* ---- 持ち物の一覧 ---- */
+function openBag() {
+  const c = bagCount(), grid = $('#bag-grid'); grid.textContent = ''; Show.q.length = 0;
+  $('#bag-sum').textContent = c.n + ' 個　' + c.kinds + ' / ' + PTYPES.length + ' 種類';
+  for (const t of PTYPES) {
+    const id = pId(t), e = bag[id];
+    if (!e) { const d = el('div', 'bag-it none'); d.appendChild(el('i', '', '？')); d.appendChild(el('span', '', PNJA[t.k] || (t.k === 'box' ? '箱' : 'おかしの袋'))); grid.appendChild(d); continue; }
+    const b = el('button', 'bag-it'); b.type = 'button'; let cv = Show.thumbs.get(id);
+    if (!cv) { cv = document.createElement('canvas'); cv.width = cv.height = 128; Show.thumbs.set(id, cv); Show.q.push({ sp: e.p, cv }); }
+    const nm = pParts(e.p); b.appendChild(cv); b.appendChild(el('span', '', nm[0])); b.appendChild(el('span', 'sub', nm[1])); b.appendChild(el('b', '', '×' + e.c)); b.setAttribute('aria-label', pName(e.p) + '、' + e.c + '個');
+    b.addEventListener('click', () => { bagEl.hidden = true; showPrize(e.p, e, 'bag'); }); grid.appendChild(b);
+  }
+  $('#bag-none').hidden = c.n > 0; bagEl.hidden = false; dirty = true; const card = $('#bag-card'); card.scrollTop = 0; card.focus({ preventScroll: true });
+}
+/* 一覧の絵を1枚描く：景品を舞台に置いて、画面のすみの小さな四角に描き、絵として写し取る（このあと同じコマで、店内をふつうに描き直す） */
+function thumbOne() {
+  const j = Show.q.shift(), T = 128, pr = renderer.getPixelRatio(), v = showPut(Show.tp, j.sp), c = Show.tcam, bgc = Show.scene.background;
+  const D = v.span / (2 * Math.tan(c.fov * PI / 360) * 0.74); c.position.set(0, 0, D); c.near = D * 0.05; c.far = D * 6; c.updateProjectionMatrix();
+  Show.scene.background = null; Show.pivot.visible = false; Show.glow.visible = false;
+  renderer.setViewport(0, 0, T / pr, T / pr); renderer.setScissor(0, 0, T / pr, T / pr); renderer.setScissorTest(true);
+  renderer.render(Show.scene, c);
+  try { const g = j.cv.getContext('2d'); g.clearRect(0, 0, T, T); g.drawImage(canvas, 0, canvas.height - T, T, T, 0, 0, T, T); } catch (e) { /* 写し取れなければ、絵なしで並べる */ }
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, stW, stH); Show.scene.background = bgc; Show.pivot.visible = true; v.dispose();
+}
+tBag.addEventListener('click', openBag);
+$('#bag-close').addEventListener('click', () => { bagEl.hidden = true; Show.q.length = 0; });
+syncBag();
+
 /* ---------------- 上のボタン類 ---------------- */
 const sideAz = () => (cur.mc.F.side < 0 ? 1 : -1) * 1.52;
 const viewTo = (az, elv) => { dock.goal = { az, el: elv, zoom: 1 }; dirty = true; };
@@ -4135,7 +4348,38 @@ $('#v-copy').addEventListener('click', () => {
   try { navigator.clipboard.writeText(txt).then(() => done(true), () => done(false)); } catch (e) { done(false); }
 });
 const tSound = $('#t-sound'), tQ = $('#t-q'), tInfo = $('#t-info'), infoEl = $('#info');
-function syncChips() { tSound.setAttribute('aria-pressed', String(soundOn)); tQ.textContent = '画質: ' + Q.ja; tInfo.setAttribute('aria-pressed', String(!infoEl.hidden)); }
+function syncChips() { tSound.setAttribute('aria-checked', String(soundOn)); $('#t-sound-v').textContent = soundOn ? 'オン' : 'オフ'; $('#t-q-v').textContent = Q.ja; tInfo.setAttribute('aria-checked', String(!infoEl.hidden)); $('#t-info-v').textContent = infoEl.hidden ? 'オフ' : 'オン'; }
+
+/* ---------------- メニュー（右上の ☰）と全画面 ----------------
+   ふだん画面に出しておくのは ☰ だけ（台で遊んでいるときは、視点の「正面・横・上」も）。ほかはメニューの中に入れる */
+const menuEl = $('#menu'), menuBack = $('#menu-back'), tMenu = $('#t-menu');
+function openMenu() {
+  const r = tMenu.getBoundingClientRect(), a = app.getBoundingClientRect();
+  menuEl.style.top = Math.round(r.bottom - a.top + 6) + 'px'; menuEl.style.right = Math.round(a.right - r.right) + 'px';
+  $('#v-copy').hidden = !cur; $('#t-who-v').textContent = ME.name; syncChips(); syncBag(); syncFull();
+  menuEl.hidden = menuBack.hidden = false; tMenu.setAttribute('aria-expanded', 'true'); const f = menuEl.querySelector('button:not([hidden])'); if (f) f.focus({ preventScroll: true });
+}
+function closeMenu() { if (menuEl.hidden) return; menuEl.hidden = menuBack.hidden = true; tMenu.setAttribute('aria-expanded', 'false'); }
+tMenu.addEventListener('click', () => { if (menuEl.hidden) openMenu(); else closeMenu(); });
+menuBack.addEventListener('pointerdown', e => { e.preventDefault(); closeMenu(); });
+menuEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.dataset.stay) closeMenu(); });
+menuEl.addEventListener('keydown', e => {            // 上下の矢印で項目を移る
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return; const L = [...menuEl.querySelectorAll('button:not([hidden])')], i = L.indexOf(document.activeElement);
+  L[(i + (e.key === 'ArrowDown' ? 1 : L.length - 1)) % L.length].focus(); e.preventDefault(); e.stopPropagation();
+});
+/* 全画面。使えない端末（iPhone のブラウザなど）では、項目そのものを出さない */
+const fsNow = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+const fsOk = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+function syncFull() { const on = !!fsNow(); $('#t-full').setAttribute('aria-checked', String(on)); $('#t-full-v').textContent = on ? 'オン' : 'オフ'; $('#g-full').setAttribute('aria-pressed', String(on)); }
+function toggleFull() {
+  const fail = () => { const m = '全画面にできませんでした'; if (cur) stateEl.textContent = m; else toast(m); };
+  try {
+    if (fsNow()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else { const d = document.documentElement, p = (d.requestFullscreen || d.webkitRequestFullscreen).call(d); if (p && p.catch) p.catch(fail); }
+  } catch (e) { fail(); }
+}
+$('#t-full').hidden = $('#g-full').hidden = !fsOk; $('#t-full').addEventListener('click', toggleFull); $('#g-full').addEventListener('click', toggleFull);
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { syncFull(); resize(); if (scr) refocus(); });
 tSound.addEventListener('click', () => { soundOn = !soundOn; if (soundOn) { Snd.init(); Bgm.prep(); } Bgm.sync(); syncChips(); save(); });
 tQ.addEventListener('click', () => {
   const ks = Object.keys(QUAL); qKey = ks[(ks.indexOf(qKey) + 1) % ks.length]; Q = QUAL[qKey]; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.pr)); resize();
@@ -4203,11 +4447,7 @@ function frame(now) {
   // 画面つきのゲーム: 着いたら、ページを3Dの絵の前へ出す（画面をじかにさわれるように）。目の位置から見て画面の前には何も重ならないので、見た目は変わらない
   const arrived = (!!scr || !!hk) && fly.t >= 1, front = !!scr && arrived;
   if (front !== gwrap.classList.contains('play')) { gwrap.classList.toggle('play', front); if (front) { refocus(); if (live) live.lean = -1; sendLean(); } }
-  // 前で立ち止まった筐体だけ、ページを起こす。離れてしばらくしたら寝かせる
-  const want = scr || (focus && focus.game ? focus : null);
-  if (want !== dwellU) { dwellU = want; dwellT = now; }
-  if (want) { if (live && live.u === want) live.seen = now; else if (scr || now - dwellT > 500) wake(want); }
-  if (live && !scr && now - live.seen > 3500) sleepLive();
+  if (Show.cur) { stepShow(dt); dirty = true; return; }            // 景品を手に取って見ている間は、その舞台だけを描く（店内は止める）
   if (scr) stepPlay(dt, now);
   if (hk) stepHockey(dt);
   stepPeople(dt, now);
@@ -4245,6 +4485,7 @@ function frame(now) {
   // 画面に入っている台だけを描く。見た目が変わった台があるときだけ描き直す
   let need = dirty;
   for (const m of machines) { const v = !m.hide && !m.cull && frustum.intersectsSphere(m.sph); m.mc.group.visible = v; if (v && m.mc.dirty) { m.mc.sync(); need = true; } }
+  if (Show.q.length && !bagEl.hidden) { thumbOne(); need = true; }
   if (!need) return;
   dirty = false;
   renderer.render(scene, camera); updateLive();
@@ -4270,7 +4511,7 @@ function signature() {
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ name: shop ? shop.name : '', stats }));
 if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
-window.__arcade = { Bgm, Snd, get shop() { return shop; }, get machines() { return machines; }, get mode() { return mode; }, get cur() { return cur; }, get Q() { return Q; }, get draws() { return [draws, tris]; }, walk, dock, stats, renderer, camera, openShop: open, dockTo, get pending() { return pending; }, get scr() { return scr; }, get live() { return live; }, play, ctl, playFit, send, playUnit, leaveUnit, playHockey, leaveHockey, get hk() { return hk; }, HK, lodPass, NET, ME, others, roomId, settleAll() { for (const m of machines) while (!m.ok) settleSome(m, 1000); }, leave, signature, shopCode, genShop, invalidate };
+window.__arcade = { Bgm, Snd, Show, bag, takeOut, openBag, showPrize, hidePrize, PTYPES, get shop() { return shop; }, get machines() { return machines; }, get mode() { return mode; }, get cur() { return cur; }, get Q() { return Q; }, get draws() { return [draws, tris]; }, walk, dock, stats, renderer, camera, openShop: open, dockTo, get pending() { return pending; }, get scr() { return scr; }, get live() { return live; }, play, ctl, playFit, send, playUnit, leaveUnit, playHockey, leaveHockey, get hk() { return hk; }, HK, lodPass, NET, ME, others, roomId, settleAll() { for (const m of machines) while (!m.ok) settleSome(m, 1000); }, leave, signature, shopCode, genShop, invalidate };
 })();
 
 </script>
