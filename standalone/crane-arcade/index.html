@@ -6,7 +6,7 @@
 <meta name="description" content="店の名前を入れると、その名前から毎回同じ店ができる3階建ての3Dゲームセンター。クレーンゲームや音ゲー、ビリヤード、ボードゲーム、ピンボール、ボウリング、メダルゲームまで、台の前に立ってその場で遊べる。">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>クレーンゲームセンター</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=DotGothic16&family=Shippori+Mincho:wght@700&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=DotGothic16&family=Shippori+Mincho:wght@700&family=Yomogi&family=Zen+Maru+Gothic:wght@500;700&display=swap">
 <style>
 /* layout: 画面いっぱいが店内。上に店名と記録、右上に小さな道具、下に「歩く／遊ぶ」の操作。設定の板は必要なときだけ重ねる */
 :root {
@@ -49,6 +49,9 @@ button { cursor: pointer; }
 .mi { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; padding: 0 12px; border: 0; border-radius: 9px; background: none; color: var(--ink); font-size: 14px; font-weight: 700; text-align: left; }
 .mi:hover, .mi:focus-visible { background: var(--raise); }
 .mi.st { cursor: default; } .mi.st:hover { background: none; }
+.deck { position: relative; }
+.pa { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); width: max-content; max-width: min(100%, 520px); margin-bottom: 4px; color: rgba(255, 253, 246, .82); font-size: 11px; font-weight: 500; line-height: 1.45; text-align: center; text-wrap: balance; text-shadow: 0 0 6px rgba(11, 8, 23, .95), 0 0 2px rgba(11, 8, 23, .95), 0 1px 1px rgba(11, 8, 23, .9); pointer-events: none; }
+.pa::before { content: '♪ '; opacity: .7; }
 .mgrp { margin-bottom: 4px; padding-bottom: 2px; border-bottom: 1px solid var(--line); }
 .mi-sub { padding: 0 12px 8px; margin-top: -6px; font-size: 11px; line-height: 1.5; color: var(--dim); }
 .mi b { flex: 0 1 auto; min-width: 0; font: 12px var(--f-led); letter-spacing: .08em; color: var(--mint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -108,6 +111,7 @@ button { cursor: pointer; }
 .ngpan { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(21, 16, 42, .86); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ngpan b { color: var(--lemon); font: 400 17px var(--f-display); }
 .ngpan small { color: var(--dim); font-size: 11px; }
+.ngpan.wrap { flex-direction: column; align-items: flex-start; gap: 2px; white-space: normal; max-width: min(560px, 100%); line-height: 1.45; }
 .ngbtn { min-width: 64px; min-height: 48px; border-radius: 14px; border: 1px solid var(--line); background: var(--raise); color: var(--ink); font-size: 15px; font-weight: 700; padding: 8px 16px; touch-action: manipulation; }
 .ngbtn.pri { background: var(--candy); border-color: var(--candy); color: #3d0820; min-width: 150px; font: 400 18px var(--f-display); letter-spacing: .04em; }
 .ngbtn:disabled { opacity: .45; }
@@ -266,6 +270,7 @@ button { cursor: pointer; }
       <pre class="info" id="info" hidden></pre>
     </div>
     <div class="deck">
+      <div class="pa" id="pa" role="status" hidden><span></span></div>
       <div class="dk" id="deck-walk">
         <div class="stick" id="stick" role="group" aria-label="歩く（スティック）"><i></i></div>
         <div class="center"><button class="cta" id="prompt" type="button" hidden>この台であそぶ</button><div class="hint" id="hint"></div></div>
@@ -1687,7 +1692,8 @@ function lowBag() {
 const ROLE = { main: 0, light: 1, pink: 2, eye: 3, nose: 4 };
 const PALS = [
   ['#f6dfb8', '#fff7e6', '#ff9db8'], ['#b98253', '#f3dfc1', '#f2a48b'], ['#ffa3c4', '#ffe9f1', '#ff6a9c'], ['#8fe3cb', '#ecfff9', '#ff9db8'], ['#9ecbff', '#f0f7ff', '#ff9db8'],
-  ['#c7aef7', '#f4edff', '#ff9db8'], ['#f8f5f0', '#ffffff', '#ffa9c0'], ['#ffe07c', '#fff8d6', '#ff9a8f'], ['#aab2c5', '#eef1f6', '#ff9db8']
+  ['#c7aef7', '#f4edff', '#ff9db8'], ['#f8f5f0', '#ffffff', '#ffa9c0'], ['#ffe07c', '#fff8d6', '#ff9a8f'], ['#aab2c5', '#eef1f6', '#ff9db8'],
+  ['#2f2f38', '#f4f4f6', '#ff9db8'], ['#ff8a3c', '#fff1dc', '#ff6a6a'], ['#6fbf5a', '#f1ffd9', '#ff9db8'], ['#e8554e', '#ffe6df', '#ffb0a0'], ['#3d6bd6', '#e6eeff', '#ff9db8'], ['#7a5cc8', '#efe6ff', '#ff9db8'], ['#f2c14e', '#fff6cf', '#ff8a6a']
 ].map(p => p.concat(['#0d0c12', '#3a2530']).map(h => new T3.Color(h)));
 const FUR = { len: { value: 0.005 }, shells: { value: 10 }, lite: { value: 4 }, density: { value: 520 } };
 function mkFur(shellsU) {
@@ -1879,7 +1885,19 @@ class PlushView {
 }
 
 /* ---------------- 袋（お菓子の袋ふう） ---------------- */
-const BAG_ART = [['#ff5c6c', '#ffd65a', 'CHIPS', '#fff'], ['#2fbf9f', '#fff7d6', 'SNACK', '#ff5c9d'], ['#5b7bff', '#ffe07c', 'CANDY', '#fff'], ['#ff9a3c', '#fff', 'POTATO', '#e23b3b']];
+const BAG_ART = [['#ff5c6c', '#ffd65a', 'CHIPS', '#fff'], ['#2fbf9f', '#fff7d6', 'SNACK', '#ff5c9d'], ['#5b7bff', '#ffe07c', 'CANDY', '#fff'], ['#ff9a3c', '#fff', 'POTATO', '#e23b3b'],
+  ['#7a4a2a', '#f3dfc1', 'CHOCO', '#ffd65a', 'bar'], ['#ff7ab0', '#ffffff', 'GUMMY', '#fff', 'bears'], ['#e23b3b', '#fff7d6', 'POPCORN', '#ffe44a', 'pop'], ['#57c7ff', '#f0fbff', 'RAMUNE', '#fff', 'dots'],
+  ['#c98a3c', '#fff1d6', 'SENBEI', '#fff', 'rounds'], ['#b06a2c', '#ffe9c8', 'COOKIE', '#fff', 'rounds'], ['#8a5cf6', '#ffffff', 'MARSH', '#fff', 'pop'], ['#3fb86e', '#f4ffe0', 'MATCHA', '#fff', 'bar']];
+/* 袋のまん中の絵（中身のようす） */
+function bagMotif(g, w, h, A) {
+  const cx = w / 2, cy = h * 0.56, m = A[4]; g.fillStyle = A[1]; g.beginPath(); g.ellipse(cx, cy, 86, 74, 0, 0, PI * 2); g.fill(); g.fillStyle = A[0];
+  if (m === 'bar') { for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) { rrect(g, cx - 62 + c * 32, cy - 44 + r * 30, 28, 26, 5); g.fill(); } }
+  else if (m === 'bears') { for (let k = 0; k < 5; k++) { const x = cx - 52 + (k % 3) * 52 - (k > 2 ? -26 : 0), y = cy - 22 + (k > 2 ? 44 : 0); g.globalAlpha = 0.55 + 0.1 * k; g.beginPath(); g.arc(x, y, 17, 0, PI * 2); g.arc(x - 13, y - 14, 7, 0, PI * 2); g.arc(x + 13, y - 14, 7, 0, PI * 2); g.fill(); } g.globalAlpha = 1; }
+  else if (m === 'pop') { for (let k = 0; k < 7; k++) { const x = cx - 54 + (k * 37) % 110, y = cy - 30 + (k * 53) % 62; g.globalAlpha = 0.5 + (k % 3) * 0.2; for (let j = 0; j < 4; j++) { g.beginPath(); g.arc(x + (j % 2) * 13 - 6, y + (j > 1 ? 11 : 0) - 5, 10, 0, PI * 2); g.fill(); } } g.globalAlpha = 1; }
+  else if (m === 'dots') { for (let k = 0; k < 14; k++) { g.globalAlpha = 0.35 + (k % 4) * 0.18; g.beginPath(); g.arc(cx - 62 + (k * 41) % 124, cy - 48 + (k * 29) % 96, 7 + (k % 3) * 3, 0, PI * 2); g.fill(); } g.globalAlpha = 1; }
+  else if (m === 'rounds') { for (let k = 0; k < 4; k++) { const x = cx - 38 + (k % 2) * 76, y = cy - 28 + (k > 1 ? 56 : 0); g.beginPath(); g.arc(x, y, 27, 0, PI * 2); g.fill(); g.fillStyle = A[1]; for (let j = 0; j < 5; j++) { g.beginPath(); g.arc(x + Math.cos(j * 1.3) * 13, y + Math.sin(j * 1.3) * 13, 3.2, 0, PI * 2); g.fill(); } g.fillStyle = A[0]; } }
+  else for (let k = 0; k < 5; k++) { g.beginPath(); g.ellipse(cx - 44 + k * 22, cy + (k % 2 ? 14 : -12), 19, 12, k * 0.7, 0, PI * 2); g.fill(); }
+}
 const bagMats = [], BAG_COL = BAG_ART.map(A => [new T3.Color(A[0]), new T3.Color(A[0]).lerp(new T3.Color(A[1]), 0.8)]);
 function bagMat(i) {
   i %= BAG_ART.length;
@@ -1890,9 +1908,8 @@ function bagMat(i) {
       g.fillStyle = 'rgba(255,255,255,.16)'; for (let k = -4; k < 10; k++) { g.beginPath(); g.moveTo(k * 40, 0); g.lineTo(k * 40 + 18, 0); g.lineTo(k * 40 + 138, h); g.lineTo(k * 40 + 120, h); g.fill(); }
       g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(0, 0, w, 20); g.fillRect(0, h - 20, w, 20);
       g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; for (let y = 4; y < 20; y += 5) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.moveTo(0, h - y); g.lineTo(w, h - y); g.stroke(); }
-      g.fillStyle = A[1]; g.beginPath(); g.ellipse(w / 2, h * 0.56, 86, 74, 0, 0, PI * 2); g.fill();
-      g.fillStyle = A[0]; for (let k = 0; k < 5; k++) { g.beginPath(); g.ellipse(w / 2 - 44 + k * 22, h * 0.56 + (k % 2 ? 14 : -12), 19, 12, k * 0.7, 0, PI * 2); g.fill(); }
-      g.font = '900 50px "Dela Gothic One", "Arial Black", sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = 'rgba(40,20,60,.85)'; g.strokeText(A[2], w / 2, 86); g.fillStyle = A[3]; g.fillText(A[2], w / 2, 86);
+      bagMotif(g, w, h, A);
+      g.font = '900 ' + (A[2].length > 6 ? 40 : 50) + 'px "Dela Gothic One", "Arial Black", sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = 'rgba(40,20,60,.85)'; g.strokeText(A[2], w / 2, 86); g.fillStyle = A[3]; g.fillText(A[2], w / 2, 86);
     });
     bagMats[i] = new T3.MeshStandardMaterial({ map: t, metalness: 0.45, roughness: 0.34, envMapIntensity: 1.5 });
   }
@@ -1930,7 +1947,22 @@ class BagView {
 }
 
 /* ---------------- 箱 ---------------- */
-const BOX_ART = [['#ff5c9d', '#fff1f7', '#ffd65a', 'PRIZE'], ['#3d7bff', '#eef4ff', '#ff5c9d', 'FIGURE'], ['#22b89a', '#f0fff9', '#ffd65a', 'KAWAII'], ['#8a5cf6', '#f6f0ff', '#57e2c6', 'LIMITED']];
+const BOX_ART = [['#ff5c9d', '#fff1f7', '#ffd65a', 'PRIZE'], ['#3d7bff', '#eef4ff', '#ff5c9d', 'FIGURE'], ['#22b89a', '#f0fff9', '#ffd65a', 'KAWAII'], ['#8a5cf6', '#f6f0ff', '#57e2c6', 'LIMITED'],
+  ['#e23b3b', '#fff4ec', '#ffd65a', 'ROBO', 'robot'], ['#1f8fd6', '#eaf6ff', '#ffe44a', 'RACER', 'car'], ['#2b2350', '#f2efff', '#ff5c9d', 'ROCKET', 'rocket'], ['#ff9a3c', '#fff6e8', '#3d7bff', 'NYAN', 'cat'],
+  ['#3fb86e', '#f1ffe9', '#ff6a3a', 'DINO', 'dino'], ['#12a3a8', '#ecffff', '#ff5c9d', 'GAME', 'game'], ['#c9a227', '#fffbe8', '#8a5cf6', 'WATCH', 'watch'], ['#1a2030', '#eef1f6', '#57e2c6', 'SOUND', 'phones']];
+/* 箱の表の絵（中身の商品）。まん中は (w/2, 204)、白い枠の中 */
+function boxMotif(g, w, A) {
+  const cx = w / 2, cy = 204, m = A[4], ink = '#241a3c', C = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, PI * 2); g.fill(); }; g.fillStyle = A[0];
+  if (m === 'robot') { rrect(g, cx - 44, cy - 62, 88, 64, 12); g.fill(); rrect(g, cx - 34, cy + 8, 68, 62, 10); g.fill(); g.fillRect(cx - 3, cy - 82, 6, 22); C(cx, cy - 86, 8); g.fillRect(cx - 62, cy + 14, 22, 12); g.fillRect(cx + 40, cy + 14, 22, 12); g.fillStyle = '#fff'; C(cx - 18, cy - 32, 11); C(cx + 18, cy - 32, 11); g.fillStyle = ink; C(cx - 18, cy - 32, 5); C(cx + 18, cy - 32, 5); g.fillStyle = A[2]; g.fillRect(cx - 20, cy + 24, 40, 12); }
+  else if (m === 'car') { rrect(g, cx - 76, cy - 6, 152, 44, 16); g.fill(); rrect(g, cx - 42, cy - 44, 84, 46, 16); g.fill(); g.fillStyle = '#cfeeff'; rrect(g, cx - 32, cy - 36, 28, 26, 6); g.fill(); rrect(g, cx + 4, cy - 36, 28, 26, 6); g.fill(); g.fillStyle = ink; C(cx - 44, cy + 40, 20); C(cx + 44, cy + 40, 20); g.fillStyle = '#d8dcea'; C(cx - 44, cy + 40, 9); C(cx + 44, cy + 40, 9); g.fillStyle = A[2]; g.fillRect(cx - 76, cy + 8, 152, 7); }
+  else if (m === 'rocket') { g.beginPath(); g.ellipse(cx, cy - 8, 34, 78, 0, 0, PI * 2); g.fill(); g.beginPath(); g.moveTo(cx - 30, cy + 26); g.lineTo(cx - 62, cy + 72); g.lineTo(cx - 20, cy + 58); g.moveTo(cx + 30, cy + 26); g.lineTo(cx + 62, cy + 72); g.lineTo(cx + 20, cy + 58); g.fill(); g.fillStyle = '#cfeeff'; C(cx, cy - 28, 16); g.fillStyle = A[2]; g.beginPath(); g.moveTo(cx - 16, cy + 68); g.lineTo(cx, cy + 104); g.lineTo(cx + 16, cy + 68); g.fill(); }
+  else if (m === 'cat') { C(cx, cy + 8, 60); g.beginPath(); g.moveTo(cx - 56, cy - 14); g.lineTo(cx - 46, cy - 72); g.lineTo(cx - 12, cy - 44); g.moveTo(cx + 56, cy - 14); g.lineTo(cx + 46, cy - 72); g.lineTo(cx + 12, cy - 44); g.fill(); g.fillStyle = ink; C(cx - 22, cy, 7); C(cx + 22, cy, 7); g.beginPath(); g.moveTo(cx - 6, cy + 16); g.lineTo(cx + 6, cy + 16); g.lineTo(cx, cy + 24); g.fill(); g.strokeStyle = ink; g.lineWidth = 3; for (const sd of [-1, 1]) for (const dy of [-4, 8]) { g.beginPath(); g.moveTo(cx + sd * 16, cy + 22); g.lineTo(cx + sd * 54, cy + 18 + dy); g.stroke(); } }
+  else if (m === 'dino') { g.beginPath(); g.ellipse(cx - 6, cy + 22, 58, 40, 0, 0, PI * 2); g.fill(); g.beginPath(); g.ellipse(cx + 42, cy - 36, 30, 24, -0.3, 0, PI * 2); g.fill(); g.fillRect(cx + 22, cy - 30, 26, 44); g.beginPath(); g.moveTo(cx - 58, cy + 22); g.lineTo(cx - 92, cy - 4); g.lineTo(cx - 44, cy + 2); g.fill(); g.fillRect(cx - 34, cy + 50, 18, 26); g.fillRect(cx + 10, cy + 50, 18, 26); g.fillStyle = A[2]; for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(cx - 50 + k * 20, cy - 12); g.lineTo(cx - 40 + k * 20, cy - 34); g.lineTo(cx - 30 + k * 20, cy - 12); g.fill(); } g.fillStyle = ink; C(cx + 50, cy - 42, 5); }
+  else if (m === 'game') { rrect(g, cx - 74, cy - 46, 148, 92, 22); g.fill(); g.fillStyle = '#cfeeff'; rrect(g, cx - 30, cy - 32, 60, 46, 6); g.fill(); g.fillStyle = ink; g.fillRect(cx - 62, cy - 6, 24, 8); g.fillRect(cx - 54, cy - 14, 8, 24); g.fillStyle = A[2]; C(cx + 44, cy - 10, 7); C(cx + 58, cy + 4, 7); g.fillStyle = '#fff'; g.fillRect(cx - 16, cy + 24, 32, 6); }
+  else if (m === 'watch') { g.fillRect(cx - 22, cy - 96, 44, 192); C(cx, cy, 56); g.fillStyle = '#fff'; C(cx, cy, 44); g.strokeStyle = ink; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx, cy - 28); g.moveTo(cx, cy); g.lineTo(cx + 20, cy + 10); g.stroke(); g.fillStyle = A[2]; C(cx, cy, 6); }
+  else if (m === 'phones') { g.strokeStyle = A[0]; g.lineWidth = 16; g.beginPath(); g.arc(cx, cy, 58, PI, PI * 2); g.stroke(); rrect(g, cx - 78, cy - 6, 34, 66, 14); g.fill(); rrect(g, cx + 44, cy - 6, 34, 66, 14); g.fill(); g.fillStyle = A[2]; rrect(g, cx - 72, cy + 6, 10, 42, 5); g.fill(); rrect(g, cx + 62, cy + 6, 10, 42, 5); g.fill(); }
+  else { g.globalAlpha = 0.9; g.beginPath(); g.arc(cx, 216, 58, 0, PI * 2); g.arc(cx - 46, 160, 22, 0, PI * 2); g.arc(cx + 46, 160, 22, 0, PI * 2); g.fill(); g.globalAlpha = 1; g.fillStyle = ink; g.beginPath(); g.arc(cx - 20, 208, 7, 0, PI * 2); g.arc(cx + 20, 208, 7, 0, PI * 2); g.fill(); g.beginPath(); g.ellipse(cx, 228, 8, 5, 0, 0, PI * 2); g.fill(); }
+}
 const boxMats = [], boxGeos = new Map(), BOX_COL = BOX_ART.map(A => [new T3.Color(A[0]), new T3.Color(A[1])]);
 function boxMat(i) {
   i %= BOX_ART.length;
@@ -1940,8 +1972,7 @@ function boxMat(i) {
       g.fillStyle = A[0]; g.fillRect(0, 0, w, h);
       g.fillStyle = 'rgba(255,255,255,.2)'; for (let k = 0; k < 14; k++) star(g, (k * 97) % w, 20 + (k * 131) % (h - 40), 7 + (k % 3) * 4, 4);
       g.fillStyle = A[1]; rrect(g, 28, 96, w - 56, 216, 26); g.fill();
-      g.fillStyle = A[0]; g.globalAlpha = 0.9; g.beginPath(); g.arc(w / 2, 216, 58, 0, PI * 2); g.arc(w / 2 - 46, 160, 22, 0, PI * 2); g.arc(w / 2 + 46, 160, 22, 0, PI * 2); g.fill(); g.globalAlpha = 1;
-      g.fillStyle = '#241a3c'; g.beginPath(); g.arc(w / 2 - 20, 208, 7, 0, PI * 2); g.arc(w / 2 + 20, 208, 7, 0, PI * 2); g.fill(); g.beginPath(); g.ellipse(w / 2, 228, 8, 5, 0, 0, PI * 2); g.fill();
+      boxMotif(g, w, A);
       g.font = '900 46px "Dela Gothic One", "Arial Black", sans-serif'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = '#241a3c'; g.strokeText(A[3], w / 2, 68); g.fillStyle = '#fff'; g.fillText(A[3], w / 2, 68);
       g.fillStyle = A[2]; rrect(g, 60, 328, w - 120, 34, 17); g.fill();
     });
@@ -7143,6 +7174,79 @@ function pacGame(P, D) {
   }
 }
 
+/* ---------------- 自動販売機の商品と寸法 ----------------
+   商品は作りものの銘柄。k = 形（can: 350mL 缶 / scan: 小さい缶 / pet: 500mL ペットボトル）、hot = あったかい、c・c2 = ラベルの色、liq = 中身の色。
+   寸法は +z が手前。店内の立体（a1b.js の UNIT.vend）と、買うときの動く部品（g_vend.js）で同じ数を使う。 */
+const DRINKS = [
+  { n: 'クレーンコーラ', t: 'COLA', k: 'can', ml: 350, yen: 130, c: '#c8102e', c2: '#ffffff', liq: '#2a1208', note: 'つかみそこねた日も、強炭酸でしゅわっと。' },
+  { n: '星町サイダー', t: 'CIDER', k: 'can', ml: 350, yen: 130, c: '#57c7ff', c2: '#ffffff', liq: '#eaf8ff', note: '星のつぶのような、こまかい泡。' },
+  { n: 'メロンソーダ', t: 'MELON', k: 'can', ml: 350, yen: 130, c: '#3fb86e', c2: '#fff7a8', liq: '#7be36a', note: 'ゲームセンターといえば、この緑。' },
+  { n: 'ぶどうスカッシュ', t: 'GRAPE', k: 'can', ml: 350, yen: 130, c: '#7a3fd6', c2: '#ffd65a', liq: '#5a2a9a', note: '果汁1%。でも気分は100%。' },
+  { n: 'ネオンレモン', t: 'LEMON', k: 'pet', ml: 500, yen: 150, c: '#ffe44a', c2: '#3fb86e', liq: '#fff6a0', note: '看板のネオンみたいに、すっぱく光る。' },
+  { n: 'アクアラン', t: 'AQUA RUN', k: 'pet', ml: 500, yen: 150, c: '#e9f6ff', c2: '#1f6fd6', liq: '#f2fbff', note: 'ボウリング3ゲームぶんの水分補給に。' },
+  { n: '天然水', t: 'WATER', k: 'pet', ml: 500, yen: 110, c: '#cfeeff', c2: '#3d7bff', liq: '#f4fbff', note: 'なにも足さない。水槽の魚もうらやむ透明度。' },
+  { n: '緑茶「茶々」', t: '緑茶', k: 'pet', ml: 500, yen: 140, c: '#2f7d3a', c2: '#f4ffe0', liq: '#b7c94a', note: 'ひと息つくなら、やっぱりお茶。' },
+  { n: '麦茶', t: '麦茶', k: 'pet', ml: 500, yen: 130, c: '#8a5a2b', c2: '#fff1d6', liq: '#b5762e', note: '香ばしくて、ごくごくいける。' },
+  { n: 'ミルクティー', t: 'MILK TEA', k: 'pet', ml: 500, yen: 150, c: '#d9b38c', c2: '#7a4a2a', liq: '#d8b48e', note: 'あまくて、やさしい。' },
+  { n: '缶コーヒー「夜ふかし」微糖', t: 'COFFEE', k: 'scan', ml: 185, hot: 1, yen: 120, c: '#3a2a1e', c2: '#ffd65a', liq: '#3a2416', note: 'あと1プレイだけ、のおともに。' },
+  { n: 'カフェオレ', t: 'CAFE AU LAIT', k: 'scan', ml: 185, hot: 1, yen: 120, c: '#c9a27a', c2: '#ffffff', liq: '#b98a5c', note: 'ミルクたっぷり、ほっとする味。' },
+  { n: 'コーンポタージュ', t: 'CORN', k: 'scan', ml: 190, hot: 1, yen: 130, c: '#ffd65a', c2: '#c8102e', liq: '#f2d87a', note: 'さいごの1つぶまで飲めたら、あなたの勝ち。' },
+  { n: 'おしるこ', t: 'おしるこ', k: 'scan', ml: 190, hot: 1, yen: 130, c: '#7a1f3a', c2: '#ffd6e0', liq: '#5a2030', note: '冬のゲームセンターの、かくれた定番。' },
+  { n: 'ギガボルト', t: 'GIGAVOLT', k: 'can', ml: 250, yen: 200, c: '#141a2a', c2: '#7dff6a', liq: '#d8ff5a', note: 'パンチングマシンの前に1本。' },
+  { n: 'いちごオレ', t: 'いちごオレ', k: 'pet', ml: 500, yen: 150, c: '#ff7ab0', c2: '#ffffff', liq: '#ffc2d8', note: 'ピンクは正義。' }
+];
+const VD = { Z: 0.372, WX0: -0.45, WX1: 0.19, WY0: 0.74, WY1: 1.64, PORT: [-0.13, 0.33, 0.56, 0.2], COIN: [0.335, 1.22], DISP: [0.335, 1.44, 0.18, 0.1], LEVER: [0.335, 1.04] };
+function vdCell(i) { const cw = (VD.WX1 - VD.WX0) / 5, rh = (VD.WY1 - VD.WY0) / 3; return { x: VD.WX0 + (i % 5 + 0.5) * cw, y0: VD.WY1 - ((i / 5 | 0) + 1) * rh, cw, rh }; }
+/* 台ごとの品ぞろえ（15本）。台の番号が偶数・奇数で、並びをずらす */
+function vdLine(n) { const a = []; for (let i = 0; i < 15; i++) a.push((i + (n % 2) * 9) % DRINKS.length); return a; }
+/* 当たりつきの数字4けた。hit のときは4つそろう */
+function vdLotto(rnd) { const hit = rnd() < 1 / 12, d = []; if (hit) { const v = rnd() < 0.5 ? 7 : Math.floor(rnd() * 10); for (let i = 0; i < 4; i++) d.push(v); } else { for (let i = 0; i < 4; i++) d.push(Math.floor(rnd() * 10)); if (d[0] === d[1] && d[1] === d[2] && d[2] === d[3]) d[3] = (d[3] + 1) % 10; } return { hit, d }; }
+
+/* ---------------- 水槽（各階に1つ）の寸法・魚の種類・魚の並べ方 ----------------
+   もとにしたのは「アクアラボ リーフ」（魚の体形と模様、サンゴ・イソギンチャク・水草の組み合わせ）。店内用に軽くしてある。
+   魚は「道すじの式」を頂点シェーダで解く（CPU は時刻を1つ送るだけ）。距離で、匹数・動かす頻度・描く物を切り替える（g_aqua.js）。
+   寸法は台の中の座標（x: 幅、y: 上、z: 手前が＋）。W・D: 水の幅と奥行き／ Y0: ガラスの底／ WY: 水面／ SAND: 砂の上／ TOP: ふたの上 */
+const AQ = { W: 2.4, D: 0.7, Y0: 0.81, WY: 1.72, Y1: 1.77, SAND: 0.86, TOP: 1.93, uT: { value: 0 } };
+/* 魚の種類。cell: 絵の番号／ len: 全長 m（見やすいよう、実物より少し大きめ）／ h: 絵の高さ ÷ 全長／ w: 体の厚み（片側）÷ 全長 */
+const AQ_SP = {
+  clown: { ja: 'カクレクマノミ', cell: 0, len: 0.135, h: 0.6, w: 0.075 },
+  bluetang: { ja: 'ナンヨウハギ', cell: 1, len: 0.25, h: 0.58, w: 0.05 },
+  yellowtang: { ja: 'キイロハギ', cell: 2, len: 0.21, h: 0.8, w: 0.045 },
+  damsel: { ja: 'ルリスズメダイ', cell: 3, len: 0.11, h: 0.55, w: 0.065 },
+  chromis: { ja: 'デバスズメダイ', cell: 4, len: 0.115, h: 0.52, w: 0.06 },
+  neon: { ja: 'ネオンテトラ', cell: 5, len: 0.082, h: 0.36, w: 0.07 },
+  cardinal: { ja: 'カージナルテトラ', cell: 6, len: 0.086, h: 0.36, w: 0.07 },
+  rummy: { ja: 'ラミーノーズテトラ', cell: 7, len: 0.092, h: 0.4, w: 0.07 }
+};
+/* 階ごとの水槽。fish: [種類, 匹数, 泳ぎ方]。泳ぎ方は home（決まった場所のまわり）・roam（広く回る）・school（群れで同じ道すじ）
+   anem: イソギンチャクの場所（クマノミの家）／ more: 魚のほかに入っているもの（ながめるときの説明に出す） */
+const AQ_TYPES = [
+  { ja: 'サンゴ礁の水槽', sub: 'クマノミとイソギンチャク', reef: true, anem: [0.55, 1.14, -0.02], fish: [['clown', 4, 'home'], ['damsel', 3, 'roam'], ['chromis', 9, 'school']], more: 'センジュイソギンチャク・ミドリイシ・コモンサンゴ・ナガレハナサンゴ・ウミキノコ・スターポリプ' },
+  { ja: '水草の水槽', sub: 'テトラの群れ', reef: false, anem: null, fish: [['neon', 14, 'school'], ['cardinal', 12, 'school'], ['rummy', 9, 'school']], more: '石組みと流木・前景草・ロタラ・バリスネリア' },
+  { ja: 'サンゴ礁の水槽', sub: 'ハギのなかま', reef: true, anem: [-0.8, 1.06, 0.0], fish: [['bluetang', 3, 'roam'], ['yellowtang', 3, 'roam'], ['chromis', 12, 'school'], ['clown', 2, 'home']], more: 'テーブル状のミドリイシ・コモンサンゴ・センジュイソギンチャク・スターポリプ' }
+];
+/* 魚1匹ずつの道すじ。返すのは [{ sp, c: [x,y,z], a: [幅の振れ, 上下, 奥行き], w: 速さ, ph: 位相, id: 個体のゆらぎ }, …]。
+   先頭から何匹かだけ描いても種類がかたよらないよう、種類をまぜた順に並べる */
+function aquaFish(ti) {
+  const T = AQ_TYPES[ti % AQ_TYPES.length], r = seeded('水槽の魚|' + ti), out = [], hx = AQ.W / 2, hz = AQ.D / 2;
+  T.fish.forEach(([k, n, how], gi) => {
+    const S = AQ_SP[k], pad = S.len * 0.6, big = S.len > 0.18;
+    const base = how === 'school' ? { c: [r.range(-0.15, 0.15), T.reef ? r.range(1.42, 1.56) : 1.2 + gi * 0.14, r.range(-0.04, 0.06)], a: [hx - pad - 0.28, 0.1, hz - 0.2], w: r.range(0.26, 0.34), ph: r.range(0, 6.28) } : null;
+    for (let i = 0; i < n; i++) {
+      let c, a, w, ph;
+      if (how === 'home') { const A = T.anem || [0, 1.2, 0]; c = [A[0] + r.range(-0.12, 0.12), A[1] + r.range(0.1, 0.24), A[2] + r.range(-0.04, 0.1)]; a = [r.range(0.1, 0.2), r.range(0.03, 0.07), r.range(0.05, 0.1)]; w = r.range(0.7, 1.1); ph = r.range(0, 6.28); }
+      else if (how === 'roam') { c = [r.range(-0.2, 0.2), big ? r.range(1.28, 1.5) : r.range(1.12, 1.4), r.range(-0.05, 0.08)]; a = [(hx - pad - 0.12) * r.range(big ? 0.8 : 0.35, big ? 0.95 : 0.6) - Math.abs(c[0]) * 0.5, r.range(0.06, 0.14), hz - S.len * 0.5 - 0.1]; if (!big) c[0] += r.range(-0.5, 0.5); w = r.range(big ? 0.24 : 0.4, big ? 0.33 : 0.6); ph = r.range(0, 6.28); }
+      else { c = [base.c[0] + r.range(-0.16, 0.16), base.c[1] + r.range(-0.1, 0.1), base.c[2] + r.range(-0.1, 0.1)]; a = base.a; w = base.w; ph = base.ph - i * 0.085 - r.range(0, 0.05); }
+      out.push({ sp: k, c, a: a.slice(), w, ph, id: r(), rank: (i + 0.5) / n + gi * 0.001 });
+    }
+  });
+  // 水の中に収める
+  for (const f of out) { const S = AQ_SP[f.sp], px = S.len * 0.6; f.a[0] = Math.max(0.04, Math.min(f.a[0], hx - px - 0.03 - Math.abs(f.c[0]))); f.a[2] = Math.max(0.02, Math.min(f.a[2], hz - 0.07 - Math.abs(f.c[2]))); f.c[1] = Math.max(AQ.SAND + 0.14 + f.a[1], Math.min(AQ.WY - 0.1 - f.a[1], f.c[1])); }
+  return out.sort((p, q) => p.rank - q.rank);
+}
+/* いま、その魚がいる場所（シェーダと同じ式。試験と、えさの置き場所を決めるのに使う） */
+function aquaAt(f, t) { const k = t * f.w + f.ph; return [f.c[0] + f.a[0] * Math.sin(k), f.c[1] + f.a[1] * Math.sin(k * 0.63 + f.ph * 1.7), f.c[2] + f.a[2] * Math.sin(k * 1.71 + f.ph * 2.3 + 1)]; }
+
 /* ================================================================
  * 通信（同じ店にいる人どうしをつなぐ）
  *  部屋の名前は「ブログのドメイン｜店コード（店の名前のハッシュ）｜ゲームの種類｜台の番号」から決まる。同じ名前を計算した人どうしが、同じ部屋に入る。
@@ -7352,8 +7456,9 @@ const ZONES = {
   bench: { ja: 'ベンチ', ready: false, col: '#aba0cf', w: 1.6, d: 0.62, h: 0.9 },
   trash: { ja: 'ゴミ箱', ready: false, col: '#aba0cf', w: 0.95, d: 0.42, h: 0.95 },
   plant: { ja: '観葉植物', ready: false, col: '#3fb86e', w: 0.5, d: 0.5, h: 1.5 },
-  wc: { ja: 'トイレ', ready: false, col: '#8fe3ff', w: 2.6, d: 0.24, h: 2.3 },
-  counter: { ja: 'カウンター', ready: false, col: '#aba0cf', w: 3, d: 0.8, h: 1.05 }
+  wc: { ja: 'トイレ', ready: false, col: '#8fe3ff', w: 3.9, d: 0.24, h: 2.3 },
+  counter: { ja: 'カウンター', ready: false, col: '#aba0cf', w: 3, d: 0.8, h: 1.05 },
+  aqua: { ja: '水槽', ready: true, col: '#3fb8e6', w: 2.6, d: 0.84, h: 1.93 }
 };
 /* 筐体の型。eye: 遊ぶ人の目（高さ・前後）。ここから見て、画面と手元の操作盤が重ならないように組んである
    pan: 操作盤の面（中心の高さと前後・傾き・幅・奥行き）／ z0: マウスで遊ぶときの、はじめの寄り具合（指で遊ぶ端末は 0 ＝操作部品がぜんぶ見える） */
@@ -7430,6 +7535,7 @@ const UPK = {
   bigcrane: { ja: '大型クレーン', hw: 1.1, zb: 1.1, zf: 1.45, top: 2.75 },
   billiard: { ja: 'ビリヤード台', hw: 1.45, zb: 0.8, zf: 0.8, top: 1.0, any: 1 },
   board: { ja: 'ボードゲーム卓', hw: 0.5, zb: 1.05, zf: 1.05, top: 1.15, any: 1 },
+  aqua: { ja: '水槽', hw: 1.3, zb: 0.42, zf: 0.42, top: 1.93, solo: 1 },
   basket: { ja: 'バスケットシュート', hw: 0.5, zb: 1.25, zf: 1.25, top: 2.8 },
   punch: { ja: 'パンチングマシン', hw: 0.46, zb: 0.65, zf: 0.65, top: 2.76 },
   pinball: { ja: 'ピンボール', hw: 0.37, zb: 0.7, zf: 0.7, top: 1.95 },
@@ -7450,7 +7556,7 @@ function finUp(us, fl, FH) {
   for (const u of us) {
     const K = UPK[u.kind] || {}; u.yaw = u.q * PI / 2; u.sn = r6(Math.sin(u.yaw)); u.cs = r6(Math.cos(u.yaw));
     u.hw = K.hw || 0.5; u.zb = K.zb || 0.5; u.zf = K.zf || 0.5; u.bot = 0; u.top = K.top || 1; u.fl = fl; u.fy = fl * FH; u.gy = u.fy; u.up = 1;
-    u.n = cnt[u.kind] = (cnt[u.kind] || 0) + 1; u.n--; u.title = (K.ja || u.kind) + ' ' + (u.n + 1);
+    u.n = cnt[u.kind] = (cnt[u.kind] || 0) + 1; u.n--; u.title = (K.ja || u.kind) + (K.solo ? '' : ' ' + (u.n + 1));
     if (K.any) u.any = 1; if (K.ns) u.ns = 1; if (K.np) u.np = 1;
   }
   return us;
@@ -7492,6 +7598,15 @@ function genUp(L, name) {
   if (D >= 11.5) { const zm = (edge - dir * 5.5 + wall + dir * 1.4) / 2, xa2 = -Math.min(6, hw - 6), xb2 = -xa2; row(zm + dir * 0.62, q, xa2, xb2, 1); row(zm - dir * 0.62, q ? 0 : 2, xa2, xb2, 2); }
   const zm2 = { kind: 'medal', x0: f3(-hw + E), x1: f3(hw - E), z0: f3(dir > 0 ? -hd + 0.3 : shal.z0), z1: f3(dir > 0 ? shal.z1 : hd - 0.3), sx: f3(xm), sz: f3(edge - dir * 0.3) };
   const cnt = us => { const c = {}; for (const u of us) if (UP_COUNT[u.kind]) c[u.kind] = (c[u.kind] || 0) + 1; return c; };
+  // 水槽を各階に1つ。左右の壁ぎわで、階段の出入口に近い順に、台とぶつからず、前に立てる所をさがす（乱数は引かない）
+  for (const us of [u2, u3]) {
+    const hit = (b, pad) => us.some(u => u.kind !== 'blane' && b.x0 < u.box.x1 + pad && u.box.x0 < b.x1 + pad && b.z0 < u.box.z1 + pad && u.box.z0 < b.z1 + pad); let done = false;
+    for (const dz of [6.6, -6.6, 9.4, -9.4, 12.2, -12.2, 15, -15]) { for (const s of [1, -1]) {
+      const z = zs + dz, x = s > 0 ? hw - 0.49 : -hw + 0.63; if (Math.abs(z) > hd - 1.7) continue;
+      const a = mk('aqua', x, z, s > 0 ? 3 : 1, 2.6, 0.84, 0), front = { x0: s > 0 ? x - 1.9 : x, x1: s > 0 ? x : x + 1.9, z0: z - 1.3, z1: z + 1.3 };
+      if (hit(a.box, 0.45) || hit(front, 0)) continue; us.push(a); done = true; break;
+    } if (done) break; }
+  }
   finUp(u2, 1, L.st.FH); finUp(u3, 2, L.st.FH);
   return [{ zones: z2, units: u2, bowl: null, count: cnt(u2) }, { zones: [zb, zm2], units: u3, bowl, count: cnt(u3) }];
 }
@@ -7539,7 +7654,8 @@ function genShop(name) {
   // ゴミ箱（自販機のとなり）・観葉植物・トイレの入口（カウンターと反対側の壁）。あとから足したものは、番号がずれないよう後ろに並べる
   const cs = units[units.length - 1].x > xm ? 1 : -1;
   for (const s of [-1, 1]) { units.push(unitAt('trash', xm + s * (4.2 + 3 * 1.12 + 0.12), RD / 2 - 0.3, PI, units.length)); units.push(unitAt('plant', xm + s * (MA / 2 + 2.2), RD / 2 - FR * 0.5, 0, units.length)); units.push(unitAt('plant', s * (RW / 2 - 0.5), -RD / 2 + 0.5, 0, units.length)); }
-  units.push(unitAt('wc', -cs * (RW / 2 - 0.13), RD / 2 - FR * 0.5, cs * PI / 2, units.length)); units.push(unitAt('plant', -cs * (RW / 2 - 0.5), RD / 2 - FR * 0.5 + 1.9, 0, units.length)); units.push(unitAt('trash', -cs * (RW / 2 - 0.3), RD / 2 - FR * 0.5 - 1.95, cs * PI / 2, units.length));
+  units.push(unitAt('wc', -cs * (RW / 2 - 0.13), RD / 2 - FR * 0.5, cs * PI / 2, units.length)); units[units.length - 1].ns = true; units.push(unitAt('plant', -cs * (RW / 2 - 0.5), RD / 2 - FR * 0.5 + 2.45, 0, units.length)); units.push(unitAt('trash', -cs * (RW / 2 - 0.3), RD / 2 - FR * 0.5 - 2.6, cs * PI / 2, units.length));
+  units.push(unitAt('aqua', cs * (RW / 2 - 0.47), RD / 2 - FR * 0.5, -cs * PI / 2, units.length));            // 水槽（トイレの向かいの壁）
   const pal = r.pick(ROOMS), pattern = r.pick(Object.keys(PATTERNS)), count = {}; for (const m of ms) count[m.arch] = (count[m.arch] || 0) + 1;
   // 吹き抜けの階段ホール（左右の壁の外に1つずつ、同じ奥行きの位置）。乱数は別の系列から引く（これまでの1階の並びを変えないため）
   const r2 = seeded(name + '|階段'), st = { W: 9, D: 9, FH, zs: r2.step(-RD * 0.2, RD * 0.04, 0.5) };
@@ -7547,11 +7663,102 @@ function genShop(name) {
   lay.up[0].units = lay.up[0].units.filter(u => { if (u.kind !== 'bigcrane') return true; const i = ms.length; ms.push(genGiant(name, i)); slots[i] = { x: u.x, z: u.z, yaw: u.yaw, fl: 1, fy: st.FH }; return false; });            // 2階の大型クレーンは、本物のクレーンの台にする
   return { name, code: shopCode(name), ms, pal, pattern, count, lay };
 }
+/* ---------------- トイレ（1階の横の壁の外。男女1部屋ずつ） ----------------
+   入口の台（wc）の中の座標で決める。lx: 壁に沿って（男が −、女が ＋）、lz: ホールの中へ ＋（壁の外は −）。部屋どうしは左右対称（下の数は女子の側で書く）。
+   DX・DW・DH: 戸口のまん中・幅・高さ／ WALL: ホールの壁の面／ IN: 部屋の手前の壁／ W・D・H: 部屋の端・奥・天井／ SX: 個室の前の面／ SW: 個室の幅／ CX: 洗面台の前の端 */
+const WC = { DX: 1.3, DW: 1.1, DH: 2.1, WALL: -0.13, IN: -0.25, W: 3.4, D: 4.6, H: 2.6, SX: 1.95, SW: 1.05, CX: 0.62 };
+function wcGeom(L) {
+  const u = L.units.find(m => m.kind === 'wc'); if (!u) return null; if (u.wcg) return u.wcg;
+  const c = u.sn >= 0 ? 1 : -1, S = [];
+  const R = (lx0, lx1, lz0, lz1) => { const xa = u.x + c * lz0, xb = u.x + c * lz1, za = u.z - c * lx0, zb = u.z - c * lx1; return { x0: Math.min(xa, xb), x1: Math.max(xa, xb), z0: Math.min(za, zb), z1: Math.max(za, zb), y0: 0, y1: 0 }; };
+  // 歩ける四角は、壁と設備から 0.3m（人の半径）はなしてある
+  for (const s of [-1, 1]) {
+    const Rs = (a, b, z0, z1) => S.push(R(Math.min(s * a, s * b), Math.max(s * a, s * b), z0, z1));
+    Rs(WC.DX - WC.DW / 2 + 0.3, WC.DX + WC.DW / 2 - 0.3, -0.8, 0.5);
+    Rs(0.4, s < 0 ? 2.72 : 2.5, -1.2, -0.6);
+    if (s < 0) Rs(0.92, 2.72, -2.15, -1.2);
+    Rs(0.92, 1.65, -4.3, -0.55);
+    Rs(1.65, 2.5, -3.2, -2.85);
+  }
+  return u.wcg = { u, c, R, surfs: S, box: R(-WC.W - 0.1, WC.W + 0.1, -WC.D - 0.1, WC.WALL) };
+}
+/* トイレの中。タイルの面（床・壁・天井：絵1枚のくり返し）と、設備（色つきの箱を1つに焼いたもの）の2つの形。返すのは { tile, fix }（どちらもメッシュ） */
+function buildWc(L, keep) {
+  const G = wcGeom(L); if (!G) return null; const u = G.u, P = new T3.Matrix4().makeRotationY(u.yaw).setPosition(u.x, 0, u.z), bk = new V.Baker();
+  const Q = { p: [], n: [], uv: [], c: [], i: [] }, v = new T3.Vector3(), nv = new T3.Vector3();
+  const put = (pts, n, cols) => { const k = Q.p.length / 3; nv.set(n[0], n[1], n[2]).transformDirection(P); pts.forEach((q, j) => { v.set(q[0], q[1], q[2]).applyMatrix4(P); Q.p.push(v.x, v.y, v.z); Q.n.push(nv.x, nv.y, nv.z); Q.uv.push(q[3], q[4]); const c = cols[j]; Q.c.push(c.r, c.g, c.b); }); Q.i.push(k, k + 1, k + 2, k + 2, k + 1, k + 3); };
+  // 壁の面を1枚（a → b、高さ y0〜y1）。(inx, inz) の側を向かせる。ts = タイル1枚の大きさ
+  const wall = (ax, az, bx, bz, y0, y1, inx, inz, c0, c1, ts) => {
+    if ((-(bz - az)) * inx + (bx - ax) * inz < 0) { const tx = ax, tz = az; ax = bx; az = bz; bx = tx; bz = tz; }
+    const len = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / len, nz = (bx - ax) / len;
+    put([[ax, y0, az, 0, y0 / ts], [bx, y0, bz, len / ts, y0 / ts], [ax, y1, az, 0, y1 / ts], [bx, y1, bz, len / ts, y1 / ts]], [nx, 0, nz], [c0, c0, c1, c1]);
+  };
+  const flat = (x0, x1, z0, z1, y, up, c, ts) => { const a = [x0, y, z1, x0 / ts, z1 / ts], b = [x1, y, z1, x1 / ts, z1 / ts], cc = [x0, y, z0, x0 / ts, z0 / ts], d = [x1, y, z0, x1 / ts, z0 / ts]; put(up ? [a, b, cc, d] : [b, a, d, cc], [0, up ? 1 : -1, 0], [c, c, c, c]); };
+  const TW = Cc('#f4f4ee'), TF = Cc('#aab4bd'), TC = Cc('#dcdcd6'), CHROME = Cc('#c9ccd6'), PANEL = Cc('#e6dfd0'), lamp = Cc('#fff6ea'), MIR0 = Cc('#8fa6bc'), MIR1 = Cc('#e2eef8');
+  const B = (w, h, d, x, y, z, c, g) => bk.box(w, h, d, x, y, z, c, g || 0.16, 0, 0, P);
+  for (const s of [-1, 1]) {
+    const band = s < 0 ? Cc('#9cc8ea') : Cc('#f2b3c8'), ac = s < 0 ? Cc('#3d7bff') : Cc('#ff5c9d'), door = s < 0 ? Cc('#8fb7e6') : Cc('#f3a9c2'), X = a => s * a, x0 = Math.min(X(0.1), X(WC.W)), x1 = Math.max(X(0.1), X(WC.W));
+    // 床・天井・四方の壁（腰までは色つきのタイル）
+    flat(x0, x1, -WC.D, WC.IN, 0, true, TF, 0.3); flat(x0, x1, -WC.D, WC.IN, WC.H, false, TC, 0.6);
+    const W2 = (ax, az, bx, bz, inx, inz, y0, y1) => { if (y0 < 1.2) wall(ax, az, bx, bz, y0, Math.min(1.2, y1), inx, inz, band, band, 0.2); if (y1 > 1.2) wall(ax, az, bx, bz, Math.max(1.2, y0), y1, inx, inz, TW, TW, 0.2); };
+    W2(X(0.1), -WC.D, X(WC.W), -WC.D, 0, 1, 0, WC.H);
+    W2(X(0.1), WC.IN, X(WC.DX - WC.DW / 2), WC.IN, 0, -1, 0, WC.H); W2(X(WC.DX + WC.DW / 2), WC.IN, X(WC.W), WC.IN, 0, -1, 0, WC.H); W2(X(WC.DX - WC.DW / 2), WC.IN, X(WC.DX + WC.DW / 2), WC.IN, 0, -1, WC.DH, WC.H);
+    W2(X(0.1), WC.IN, X(0.1), -WC.D, s, 0, 0, WC.H); W2(X(WC.W), WC.IN, X(WC.W), -WC.D, -s, 0, 0, WC.H);
+    B(0.03, 0.05, WC.D - 0.25, X(0.115), 1.2, -(WC.D - WC.IN) / 2 + WC.IN, ac, 0.25); B(0.03, 0.05, WC.D - 0.25, X(WC.W - 0.015), 1.2, -(WC.D - WC.IN) / 2 + WC.IN, ac, 0.25); B(WC.W - 0.1, 0.05, 0.03, X((WC.W + 0.1) / 2), 1.2, -WC.D + 0.015, ac, 0.25);
+    // 天井の明かりと換気口
+    for (const z of [-1.3, -3.3]) { B(0.62, 0.03, 1.24, X(1.3), WC.H - 0.015, z, STEEL); bk.plane(0.5, 1.1, X(1.3), WC.H - 0.032, z, lamp, 2, PI / 2, 0, 0, null, P); }
+    bk.plane(0.4, 0.4, X(2.7), WC.H - 0.004, -2.3, Cc('#8a8fa3'), 0, PI / 2, 0, 0, null, P); for (let i = 0; i < 4; i++) bk.plane(0.34, 0.03, X(2.7), WC.H - 0.006, -2.3 - 0.135 + i * 0.09, DK, 0, PI / 2, 0, 0, null, P);
+    bk.plane(0.14, 0.14, X(1.3), 0.004, -2.4, STEEL, 0, -PI / 2, 0, 0, null, P);
+    // 洗面台（3口）と鏡
+    const cz = -3.0, cl = 2.6;
+    B(WC.CX - 0.1, 0.05, cl, X((WC.CX + 0.1) / 2), 0.8, cz, WH); B(0.03, 0.13, cl, X(WC.CX - 0.015), 0.71, cz, GREY); B(WC.CX - 0.2, 0.66, cl - 0.1, X((WC.CX + 0.1) / 2 - 0.04), 0.33, cz, PANEL);
+    for (const z of [-2.2, -3.0, -3.8]) { putG(bk, CYL, P, X(0.4), 0.828, z, 0.32, 0.006, 0.44, Cc('#c3ced6'), 0); putG(bk, CYL, P, X(0.4), 0.832, z, 0.05, 0.004, 0.05, DK, 0); B(0.035, 0.13, 0.035, X(0.19), 0.89, z, CHROME); B(0.13, 0.028, 0.035, X(0.245), 0.945, z, CHROME); B(0.05, 0.11, 0.07, X(0.15), 0.9, z + 0.3, WH); B(0.03, 0.02, 0.03, X(0.185), 0.86, z + 0.3, ac, 0.4); }
+    B(0.02, 0.86, 2.58, X(0.112), 1.64, cz, STEEL); bk.plane(2.5, 0.78, X(0.1235), 1.64, cz, MIR0, 0.3, 0, s * PI / 2, 0, MIR1, P);
+    for (const [z, w] of [[-2.35, 0.07], [-2.5, 0.025], [-3.7, 0.05]]) bk.plane(w, 0.7, X(0.1245), 1.64, z, Cc('#f4f8fc'), 0.4, 0, s * PI / 2, 0.42, null, P);
+    B(0.05, 0.06, 2.3, X(0.14), 2.1, cz, lamp, 2);
+    putG(bk, CYL, P, X(0.3), 0.29, -1.52, 0.28, 0.58, 0.28, Cc('#8a8fa3'), 0); putG(bk, CYL, P, X(0.3), 0.585, -1.52, 0.2, 0.012, 0.2, DK, 0);
+    // 手を乾かす機械（手前の壁）
+    B(0.28, 0.32, 0.12, X(0.42), 1.15, WC.IN - 0.06, WH); B(0.22, 0.035, 0.09, X(0.42), 1.0, WC.IN - 0.06, DK); B(0.03, 0.03, 0.012, X(0.51), 1.25, WC.IN - 0.122, NEON[1], 1.5);
+    // 個室（奥から SW ずつ）。男は2つ・女は3つ。まん中の z = -3.025 の個室だけ、戸が開いている
+    const ns = s < 0 ? 2 : 3, zEnd = -WC.D + ns * WC.SW, dw = 0.62, pw = (WC.SW - dw) / 2;
+    for (let k = 0; k < ns; k++) {
+      const za = -WC.D + k * WC.SW, zc = za + WC.SW / 2, open = k === 1;
+      B(WC.W - WC.SX, 1.85, 0.03, X((WC.W + WC.SX) / 2), 1.075, za + WC.SW, PANEL);
+      for (const e of [-1, 1]) B(0.03, 1.85, pw, X(WC.SX), 1.075, zc + e * (dw / 2 + pw / 2), PANEL);
+      if (open) { B(dw, 1.75, 0.025, X(WC.SX + dw / 2 + 0.01), 1.075, zc + WC.SW / 2 - 0.04, door); B(0.012, 0.035, 0.06, X(WC.SX - 0.02), 1.05, zc + dw / 2 + 0.06, NEON[1], 1.2); }
+      else { B(0.025, 1.75, dw, X(WC.SX), 1.075, zc, door); B(0.012, 0.035, 0.06, X(WC.SX - 0.02), 1.05, zc + dw / 2 - 0.07, RED, 1.2); B(0.02, 0.1, 0.02, X(WC.SX - 0.025), 0.98, zc + dw / 2 - 0.07, CHROME); }
+      if (!open) continue;
+      // 便器（開いている個室だけ作る。閉まっている個室の中は見えない）
+      B(0.2, 0.42, 0.44, X(WC.W - 0.11), 0.72, zc, WH); B(0.5, 0.34, 0.36, X(WC.W - 0.5), 0.19, zc, WH); putG(bk, CYL, P, X(WC.W - 0.52), 0.385, zc, 0.52, 0.035, 0.4, WH, 0); putG(bk, CYL, P, X(WC.W - 0.54), 0.405, zc, 0.3, 0.004, 0.22, Cc('#cfe2ee'), 0);
+      B(0.035, 0.44, 0.38, X(WC.W - 0.235), 0.62, zc, WH); B(0.06, 0.03, 0.05, X(WC.W - 0.11), 0.945, zc + 0.12, CHROME);
+      B(0.3, 0.04, 0.09, X(WC.W - 0.55), 0.47, zc - 0.25, Cc('#eceef2')); for (let i = 0; i < 3; i++) B(0.035, 0.012, 0.035, X(WC.W - 0.64 + i * 0.07), 0.494, zc - 0.25, [NEON[4], ac, NEON[2]][i], 0.6);
+      B(0.13, 0.11, 0.11, X(WC.W - 0.72), 0.72, zc - WC.SW / 2 + 0.075, WH); B(0.15, 0.015, 0.13, X(WC.W - 0.72), 0.785, zc - WC.SW / 2 + 0.08, CHROME);
+      B(0.02, 0.05, 0.05, X(WC.SX + 0.25), 1.55, zc - WC.SW / 2 + 0.03, CHROME);
+    }
+    B(0.04, 0.05, ns * WC.SW, X(WC.SX), 2.025, -WC.D + ns * WC.SW / 2, STEEL);
+    if (s < 0) {            // 男子：小便器を3つ（外の壁）と、あいだの仕切り
+      for (let k = 0; k < 3; k++) {
+        const z = -0.75 - k * 0.65; B(0.06, 0.92, 0.42, X(WC.W - 0.03), 0.86, z, WH); B(0.3, 0.4, 0.36, X(WC.W - 0.2), 0.56, z, WH); B(0.35, 0.07, 0.38, X(WC.W - 0.215), 0.345, z, WH); B(0.02, 0.3, 0.26, X(WC.W - 0.36), 0.62, z, Cc('#d5dde3'));
+        B(0.03, 0.16, 0.03, X(WC.W - 0.05), 1.4, z, CHROME); B(0.012, 0.06, 0.06, X(WC.W - 0.066), 1.26, z, DK); B(0.008, 0.016, 0.016, X(WC.W - 0.073), 1.26, z, RED, 1.5);
+        if (k < 2) B(0.42, 0.95, 0.025, X(WC.W - 0.21), 0.95, z - 0.325, PANEL);
+      }
+    } else {            // 女子：入口よこに、小さな化粧台と鏡
+      B(0.4, 0.04, 0.9, X(WC.W - 0.2), 0.84, -0.85, WH); B(0.03, 0.2, 0.86, X(WC.W - 0.03), 0.73, -0.85, GREY); B(0.02, 0.7, 0.74, X(WC.W - 0.012), 1.45, -0.85, STEEL); bk.plane(0.68, 0.64, X(WC.W - 0.0235), 1.45, -0.85, MIR0, 0.3, 0, -s * PI / 2, 0, MIR1, P);
+      bk.plane(0.04, 0.56, X(WC.W - 0.0245), 1.45, -0.7, Cc('#ffffff'), 0.55, 0, -s * PI / 2, 0.42, null, P); B(0.04, 0.05, 0.7, X(WC.W - 0.04), 1.86, -0.85, lamp, 2);
+      putG(bk, CYL, P, X(WC.W - 0.2), 0.23, -0.85, 0.3, 0.46, 0.3, ac, 0); putG(bk, CYL, P, X(WC.W - 0.2), 0.47, -0.85, 0.32, 0.03, 0.32, WH, 0);
+    }
+  }
+  const tt = keep(V.tex(64, 64, (c, w, h) => { c.fillStyle = '#c9c9c4'; c.fillRect(0, 0, w, h); const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#eeeeea'); c.fillStyle = g; c.fillRect(1.5, 1.5, w - 3, h - 3); })); tt.wrapS = tt.wrapT = T3.RepeatWrapping;
+  const tg = keep(new T3.BufferGeometry()); tg.setAttribute('position', new T3.Float32BufferAttribute(Q.p, 3)); tg.setAttribute('normal', new T3.Float32BufferAttribute(Q.n, 3)); tg.setAttribute('uv', new T3.Float32BufferAttribute(Q.uv, 2)); tg.setAttribute('color', new T3.Float32BufferAttribute(Q.c, 3)); tg.setIndex(Q.i);
+  const tile = new T3.Mesh(tg, keep(new T3.MeshLambertMaterial({ map: tt, vertexColors: true, emissive: 0x66666c, emissiveMap: tt }))), fix = bk.mesh(); keep(fix.geometry);
+  return { tile, fix, tris: (Q.i.length + bk.i.length) / 3 };
+}
 /* 歩ける面の一覧（四角ごとに高さを持つ。階段は、z の端から端へ高さが変わる）。
    1階のホール・階段ホールの床、折り返し階段と踊り場、各階の回廊と橋、2階・3階の床。pad は、頭がつかえるかを見るときだけ広げる幅（階段の実物の幅） */
 function walkSurfs(L) {
   const S = [], st = L.st, hw = L.RW / 2, hd = L.RD / 2, F = st.FH;
   S.push({ x0: -hw + 0.3, x1: hw - 0.3, z0: -hd + 0.3, z1: hd - 0.3, y0: 0, y1: 0 });
+  const wcg = L.units ? wcGeom(L) : null; if (wcg) for (const q of wcg.surfs) S.push(q);
   for (let k = 1; k <= 2; k++) S.push({ x0: -hw + 0.3, x1: hw - 0.3, z0: -hd + 0.3, z1: hd - 0.3, y0: k * F, y1: k * F });
   for (const s of [-1, 1]) {
     const add = (u0, u1, v0, v1, y0, y1, pad) => S.push({ x0: s > 0 ? hw + u0 : -hw - u1, x1: s > 0 ? hw + u1 : -hw - u0, z0: st.zs + v0, z1: st.zs + v1, y0, y1: y1 == null ? y0 : y1, ax: y1 != null && y1 !== y0 ? 1 : 0, pad: pad || 0 });
@@ -7724,16 +7931,17 @@ const UNIT = {
     bk.box(1.4, 0.22, 0.22, 0, 1.84, 0, DK, 0, 0, 0, P); hkDraw(bc, at(P, r.range(-0.35, 0.35), Y, r.range(-0.5, 0.5)).clone(), 'puck');
   },
   /* 自動販売機: 光る商品の窓（3段の棚に缶とボトル）・段ごとの押しボタン・右にお金の口・下に取り出し口・上に光る銘板 */
-  vend(bk, bc, P, r) {
-    const body = r.pick([WH, RED, NAVY2, Cc('#1f8f6a'), Cc('#f0a020')]), Z = 0.372, dr = [RED, NEON[1], NEON[2], Cc('#3d9bff'), WH, NEON[5], Cc('#7a4a2a'), NEON[0]];
-    bk.box(1, 1.85, 0.74, 0, 0.925, 0, body, 0, 0, 0, P); bk.box(1.02, 0.1, 0.76, 0, 0.05, 0, DK, 0, 0, 0, P); bk.box(0.92, 0.15, 0.02, 0, 1.73, Z, WH, 2, 0, 0, P);
-    bk.plane(0.68, 1.02, -0.12, 1.12, Z + 0.002, Cc('#cfe9fb'), 2, 0, 0, 0, Cc('#f4fbff'), P);
-    for (let j = 0; j < 3; j++) {
-      const y = 1.36 - j * 0.33; bk.box(0.68, 0.02, 0.03, -0.12, y - 0.11, Z + 0.01, GREY, 0, 0, 0, P);
-      for (let i = 0; i < 6; i++) { const x = -0.4 + i * 0.112, c = r.pick(dr), tall = j === 0; bk.box(0.062, tall ? 0.19 : 0.13, 0.02, x, y - (tall ? 0 : 0.03), Z + 0.012, c, 0.9, 0, 0, P); if (tall) bk.box(0.03, 0.03, 0.02, x, y + 0.11, Z + 0.012, WH, 0.9, 0, 0, P); bk.box(0.05, 0.022, 0.012, x, y - 0.135, Z + 0.016, r.chance(0.15) ? RED : NEON[4], 2, 0, 0, P); }
-    }
-    bk.box(0.2, 1.02, 0.014, 0.37, 1.12, Z + 0.002, DK, 0, 0, 0, P); bk.box(0.12, 0.05, 0.01, 0.37, 1.5, Z + 0.012, RED, 2, 0, 0, P); bk.box(0.02, 0.06, 0.01, 0.4, 1.36, Z + 0.012, GREY, 0, 0, 0, P); bk.box(0.11, 0.018, 0.01, 0.37, 1.24, Z + 0.012, NEON[1], 2, 0, 0, P); bk.box(0.07, 0.07, 0.012, 0.37, 1.06, Z + 0.012, GREY, 0, 0, 0, P);
-    bk.box(0.84, 0.26, 0.02, 0, 0.36, Z, DK, 0, 0, 0, P); bk.box(0.6, 0.15, 0.012, -0.08, 0.36, Z + 0.012, STEEL, 0, 0, 0, P); bk.box(0.12, 0.08, 0.012, 0.36, 0.36, Z + 0.012, GREY, 0, 0, 0, P);
+  /* 自動販売機：見本の並ぶ窓（絵は vendPlanes の板）、見本ごとのボタン、右の操作盤（硬貨の口・数字の窓・おつりのレバー）、取り出し口。
+     寸法は l_vend.js の VD。色の乱数は、これまでと同じ回数だけ引く（うしろの置き物の見た目を変えないため） */
+  vend(bk, bc, P, r, n) {
+    const body = r.pick([WH, RED, NAVY2, Cc('#1f8f6a'), Cc('#f0a020')]), Z = VD.Z, dr = [0, 1, 2, 3, 4, 5, 6, 7]; for (let i = 0; i < 18; i++) { r.pick(dr); r.chance(0.15); }
+    const B = (w, h, d, x, y, z, c, g) => bk.box(w, h, d, x, y, z, c, g || 0, 0, 0, P), F = (w, h, x, y, z, c, g) => bk.plane(w, h, x, y, z, c, g || 0, 0, 0, 0, null, P), dark = body.clone().multiplyScalar(0.55), line = vdLine(n || 0);
+    B(1, 1.85, 0.74, 0, 0.925, 0, body); B(1.02, 0.1, 0.76, 0, 0.05, 0, DK); B(0.96, 0.04, 0.7, 0, 1.87, 0, dark); B(0.92, 0.15, 0.02, 0, 1.745, Z, WH, 2);
+    B(0.68, 0.94, 0.016, (VD.WX0 + VD.WX1) / 2, (VD.WY0 + VD.WY1) / 2, Z, DK); B(0.24, 0.94, 0.016, 0.335, (VD.WY0 + VD.WY1) / 2, Z, Cc('#2b2350'));
+    for (let i = 0; i < 15; i++) { const c = vdCell(i), hot = DRINKS[line[i]].hot; F(0.07, 0.022, c.x, c.y0 + 0.034, Z + 0.0125, hot ? Cc('#ff5a4a') : Cc('#4aa8ff'), 1.1); }
+    B(0.012, 0.05, 0.012, VD.COIN[0] + 0.03, VD.COIN[1], Z + 0.012, STEEL); B(0.07, 0.012, 0.012, VD.COIN[0] - 0.04, VD.COIN[1] - 0.1, Z + 0.012, STEEL); B(0.05, 0.05, 0.03, VD.LEVER[0], VD.LEVER[1], Z + 0.018, STEEL); B(0.1, 0.06, 0.02, 0.335, 0.86, Z + 0.006, DK);
+    B(0.6, 0.24, 0.02, VD.PORT[0], VD.PORT[1], Z, DK); B(0.56, 0.2, 0.012, VD.PORT[0], VD.PORT[1], Z + 0.004, Cc('#0c0a16')); B(0.56, 0.03, 0.02, VD.PORT[0], VD.PORT[1] + 0.1, Z + 0.01, STEEL); B(0.58, 0.012, 0.085, VD.PORT[0], VD.PORT[1] - 0.1, Z + 0.042, STEEL); for (const sd of [-1, 1]) B(0.012, 0.05, 0.085, VD.PORT[0] + sd * 0.284, VD.PORT[1] - 0.075, Z + 0.042, STEEL);
+    B(0.94, 0.07, 0.012, 0, 0.14, Z, STEEL); for (const sd of [-1, 1]) B(0.012, 1.6, 0.5, sd * 0.502, 0.95, 0, dark);
   },
   /* ベンチ: 木の座面と背もたれ・金属の脚とひじかけ */
   bench(bk, bc, P) {
@@ -7752,10 +7960,16 @@ const UNIT = {
     for (let i = 0; i < 8; i++) { const a = i * 2.4, rr = 0.1 + (i % 3) * 0.06; bk.box(0.34, 0.05, 0.13, Math.cos(a) * rr, 0.7 + (i % 4) * 0.2, Math.sin(a) * rr, Cc(i % 2 ? '#2e9d5b' : '#3fb86e'), 0.2, 0.5, a, P); }
   },
   /* トイレの入口: 壁に2つのドア（男・女）と足元のマット。上の案内の札は、絵を貼った板（buildRoom で足す） */
+  /* トイレの入口：壁に戸口を2つ（男 −x・女 ＋x）。戸はなく、枠と色の帯だけ（中は buildWc） */
   wc(bk, bc, P) {
-    bk.box(2.5, 2.3, 0.06, 0, 1.15, -0.06, Cc('#e9e4ff'), 0, 0, 0, P);
-    for (const s of [-1, 1]) { const c = s < 0 ? Cc('#3d7bff') : Cc('#ff5c9d'); bk.box(0.96, 2.1, 0.03, s * 0.62, 1.05, -0.02, DK, 0, 0, 0, P); bk.box(0.86, 2, 0.04, s * 0.62, 1, 0, c, 0.15, 0, 0, P); bk.box(0.05, 0.14, 0.03, s * 0.62 + 0.33, 1.02, 0.03, GREY, 0, 0, 0, P); bk.box(0.86, 0.24, 0.012, s * 0.62, 0.14, 0.022, STEEL, 0, 0, 0, P); bk.box(0.9, 0.012, 0.5, s * 0.62, 0.006, 0.34, DK, 0, 0, 0, P); }
+    for (const s of [-1, 1]) {
+      const c = s < 0 ? Cc('#3d7bff') : Cc('#ff5c9d'), x = s * WC.DX, hw = WC.DW / 2;
+      for (const k of [-1, 1]) bk.box(0.09, WC.DH + 0.05, 0.3, x + k * (hw + 0.045), (WC.DH + 0.05) / 2, -0.12, WH, 0, 0, 0, P);
+      bk.box(WC.DW + 0.18, 0.1, 0.3, x, WC.DH + 0.05, -0.12, WH, 0, 0, 0, P); bk.box(WC.DW + 0.18, 0.16, 0.02, x, WC.DH + 0.2, -0.105, c, 0.5, 0, 0, P); bk.box(WC.DW, 0.012, 0.3, x, 0.006, -0.12, STEEL, 0, 0, 0, P);
+      bk.box(0.3, 0.3, 0.016, s * (WC.DX - hw - 0.34), 1.55, -0.12, c, 0.45, 0, 0, P);
+    }
   },
+  aqua(bk, bc, P) { aquaStatic(bk, P, 0); },
   counter(bk, bc, P) { bk.box(3, 1, 0.7, 0, 0.5, 0, BODY[1], 0, 0, 0, P); bk.box(3.1, 0.06, 0.8, 0, 1.03, 0, WH, 0, 0, 0, P); bk.box(2.8, 0.08, 0.02, 0, 0.6, 0.355, NEON[0], 2, 0, 0, P); }
 };
 
@@ -7850,9 +8064,18 @@ function buildRoom(shop, onTex) {
   let WT = WQ;            // いま壁紙の面をためている先（上の階は、階ごとに別のメッシュにする）
   const wq = (ax, az, bx, bz, y0, y1, ca, cb) => { const k = WT.p.length / 3, dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz); for (const [x, z, y, u, c] of [[ax, az, y0, 0, ca], [bx, bz, y0, len, ca], [ax, az, y1, 0, cb], [bx, bz, y1, len, cb]]) { WT.p.push(x, y, z); WT.n.push(-dz / len, 0, dx / len); WT.uv.push(u, y); WT.c.push(c.r, c.g, c.b); } WT.i.push(k, k + 1, k + 2, k + 2, k + 1, k + 3); };
   const wface = (ax, az, bx, bz, h, tint, top) => { wq(ax, az, bx, bz, 0, 0.9, tint.clone().multiplyScalar(0.55), tint.clone().multiplyScalar(0.6)); wq(ax, az, bx, bz, 0.9, h, tint, top || tint); };
-  wface(-RW / 2, -RD / 2, RW / 2, -RD / 2, CH, c1, cTop); wface(RW / 2, RD / 2, -RW / 2, RD / 2, CH, c1, cTop); wface(-RW / 2, RD / 2, -RW / 2, oB, CH, c1, cTop); wface(-RW / 2, oA, -RW / 2, -RD / 2, CH, c1, cTop); wface(RW / 2, -RD / 2, RW / 2, oA, CH, c1, cTop); wface(RW / 2, oB, RW / 2, RD / 2, CH, c1, cTop);            // 左右の壁は、階段ホールへの開口（oA〜oB）をあける
+  wface(-RW / 2, -RD / 2, RW / 2, -RD / 2, CH, c1, cTop); wface(RW / 2, RD / 2, -RW / 2, RD / 2, CH, c1, cTop);
+  // 左右の壁は、階段ホールへの開口（oA〜oB）をあける。トイレのある側は、戸口も2つあける（戸口の上は、天井まで壁）
+  const wcg = wcGeom(L), wcS = wcg ? (wcg.u.x < 0 ? -1 : 1) : 0, wcH = wcg ? [-1, 1].map(k => [wcg.u.z + k * WC.DX - WC.DW / 2, wcg.u.z + k * WC.DX + WC.DW / 2]) : [];
+  const wside = (s, z0, z1) => {
+    const x = s * RW / 2, cuts = s === wcS ? wcH.filter(q => q[0] > z0 && q[1] < z1) : [], seg = (a, b) => { if (b - a < 1e-3) return; if (s < 0) wface(x, b, x, a, CH, c1, cTop); else wface(x, a, x, b, CH, c1, cTop); }; let z = z0;
+    for (const q of cuts) { seg(z, q[0]); const cm = c1.clone().lerp(cTop, (WC.DH - 0.9) / (CH - 0.9)); if (s < 0) wq(x, q[1], x, q[0], WC.DH, CH, cm, cTop); else wq(x, q[0], x, q[1], WC.DH, CH, cm, cTop); z = q[1]; }
+    seg(z, z1);
+  };
+  for (const s of [-1, 1]) { wside(s, -hd, oA); wside(s, oB, hd); }
   const sideSeg = [[oA + hd, (oA - hd) / 2], [hd - oB, (oB + hd) / 2]];            // 左右の壁の、開口の手前と奥（長さ, まん中の z）
-  for (const [w, d, x, z] of [[RW, 0.03, 0, -RD / 2 + 0.015], [RW, 0.03, 0, RD / 2 - 0.015]].concat(...[-1, 1].map(s => sideSeg.map(q => [0.03, q[0], s * (RW / 2 - 0.015), q[1]])))) { bk.box(w, 0.1, d, x, 0.05, z, DK); bk.box(w, 0.05, d + 0.01, x, 0.9, z, Cc(p.wall).multiplyScalar(0.5)); }      // 巾木と、腰壁の見切り
+  const baseSeg = s => { if (s !== wcS) return sideSeg; const o = [sideSeg[0]]; let z = oB; for (const q of wcH) { if (q[0] - 0.09 - z > 0.01) o.push([q[0] - 0.09 - z, (z + q[0] - 0.09) / 2]); z = q[1] + 0.09; } if (hd - z > 0.01) o.push([hd - z, (z + hd) / 2]); return o; };            // 巾木と見切りは、戸口と枠のところを抜く
+  for (const [w, d, x, z] of [[RW, 0.03, 0, -RD / 2 + 0.015], [RW, 0.03, 0, RD / 2 - 0.015]].concat(...[-1, 1].map(s => baseSeg(s).map(q => [0.03, q[0], s * (RW / 2 - 0.015), q[1]])))) { bk.box(w, 0.1, d, x, 0.05, z, DK); bk.box(w, 0.05, d + 0.01, x, 0.9, z, Cc(p.wall).multiplyScalar(0.5)); }      // 巾木と、腰壁の見切り
   bk.plane(RW, RD, 0, CH, 0, ceil, 0, PI / 2);
   for (const [y, c] of [[2.9, n1], [3.02, n2]]) {
     bk.box(RW - 0.3, 0.04, 0.03, 0, y, -RD / 2 + 0.03, c, 2); bk.box(RW - 0.3, 0.04, 0.03, 0, y, RD / 2 - 0.03, c, 2);
@@ -7878,6 +8101,17 @@ function buildRoom(shop, onTex) {
   const wallMat = keep(new T3.MeshLambertMaterial({ map: wpT, vertexColors: true, emissive: 0x2c2a3a, emissiveMap: wpT }));
   g.add(new T3.Mesh(wg, wallMat));
   for (const u of L.units) if (u.kind === 'wc') { const t = keep(V.tex(384, 128, drawWc)), me = new T3.Mesh(keep(new T3.PlaneGeometry(1.5, 0.5)), keep(new T3.MeshBasicMaterial({ map: t, toneMapped: false, fog: false }))); me.position.set(u.x + 0.02 * u.sn, 2.62, u.z + 0.02 * u.cs); me.rotation.y = u.yaw; g.add(me); }
+  { // 自動販売機の絵（見本の窓・操作盤・上の看板・下の札）。1階ぜんぶの台を、絵1枚・形1つで
+    const vs = L.units.filter(u => u.kind === 'vend'); if (vs.length) {
+      const at = keep(V.tex(VDA.W, VDA.H, c => vdAtlasDraw(c))); if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('40px "Dela Gothic One"', VD_TEXT), document.fonts.load('700 20px "Zen Maru Gothic"', VD_TEXT)]).then(() => { if (disp.indexOf(at) >= 0) { at.userData.redraw(); onTex(); } }).catch(() => {});
+      const Pp = [], N = [], UV = [], I = [], v = new T3.Vector3(), nv = new T3.Vector3();
+      const face = (M, cell, x, yc, z, w, h) => { const n0 = Pp.length / 3; for (const q of [[-w / 2, h / 2], [w / 2, h / 2], [w / 2, -h / 2], [-w / 2, -h / 2]]) { v.set(x + q[0], yc + q[1], z).applyMatrix4(M); Pp.push(v.x, v.y, v.z); } nv.set(0, 0, 1).transformDirection(M); for (let i = 0; i < 4; i++) N.push(nv.x, nv.y, nv.z); const u0 = cell[0] / VDA.W, u1 = (cell[0] + cell[2]) / VDA.W, v1 = 1 - cell[1] / VDA.H, v0 = 1 - (cell[1] + cell[3]) / VDA.H; UV.push(u0, v1, u1, v1, u1, v0, u0, v0); I.push(n0, n0 + 2, n0 + 1, n0, n0 + 3, n0 + 2); };
+      for (const u of vs) { const M = new T3.Matrix4().makeRotationY(u.yaw).setPosition(u.x, 0, u.z), Z = VD.Z + 0.0095; face(M, VDA.win[u.n % 2], (VD.WX0 + VD.WX1) / 2, (VD.WY0 + VD.WY1) / 2, Z, VD.WX1 - VD.WX0, VD.WY1 - VD.WY0); face(M, VDA.panel, 0.335, (VD.WY0 + VD.WY1) / 2, Z, 0.225, 0.9); face(M, VDA.head, 0, 1.745, VD.Z + 0.0115, 0.9, 0.1477); face(M, VDA.plate, VD.PORT[0], 0.585, VD.Z + 0.002, 0.56, 0.168); }
+      const geo = keep(new T3.BufferGeometry()); geo.setAttribute('position', new T3.Float32BufferAttribute(Pp, 3)); geo.setAttribute('normal', new T3.Float32BufferAttribute(N, 3)); geo.setAttribute('uv', new T3.Float32BufferAttribute(UV, 2)); geo.setIndex(I);
+      g.add(new T3.Mesh(geo, keep(new T3.MeshBasicMaterial({ map: at, toneMapped: false }))));
+    }
+  }
+  const wcM = buildWc(L, keep); if (wcM) { g.add(wcM.tile); g.add(wcM.fix); }
   const ctl = bc.nv ? bc.mesh() : null, nCtl = bc.i.length; if (ctl) { ctl.material = [ctl.material]; ctl.geometry.addGroup(0, nCtl, 0); g.add(ctl); }
   const hideCtl = u => { if (!ctl) return; const G = ctl.geometry; G.clearGroups(); if (u && u.cr && u.cr[1]) { if (u.cr[0]) G.addGroup(0, u.cr[0], 0); const e = u.cr[0] + u.cr[1]; if (e < nCtl) G.addGroup(e, nCtl - e, 0); } else G.addGroup(0, nCtl, 0); };
   // 看板と画面のタイトル: ゲームごとに絵を1枚ずつ作り、同じ絵の板は1つのメッシュで描く
@@ -8138,6 +8372,7 @@ function buildRoom(shop, onTex) {
     /* ボウリングのボールが戻ってくる台、待つ人の長椅子 */
     bret(bk, P, u) { const B = mkB(bk, P); B(1.6, 0.42, 0.5, 0, 0.21, 0, navy); B(1.0, 0.06, 0.4, 0.2, 0.47, 0, STEEL); for (let i = 0; i < 3; i++) putG(bk, BALL, P, -0.15 + i * 0.3, 0.6, 0, 0.22, 0.22, 0.22, NEON[(u.v + i * 2) % NEON.length], 0); },
     bseat(bk, P, u) { const B = mkB(bk, P), c = NEON[(u.v + 3) % NEON.length].clone().multiplyScalar(0.7); B(0.5, 0.42, 2.6, 0, 0.21, 0, c); B(0.1, 0.5, 2.6, 0.25, 0.62, 0, c); B(0.5, 1.0, 0.4, -0.9, 0.5, 0, navy); B(0.03, 0.3, 0.36, -1.14, 1.12, 0, NEON[4], 2); },
+    aqua(bk, P, u) { aquaStatic(bk, P, u.fl || 0); },
     lanes() {},
     blane() {}
   };
@@ -8317,7 +8552,12 @@ function buildRoom(shop, onTex) {
   const bakeUnit = (u, bk, P, live) => { if (UM[u.kind]) UM[u.kind](bk, P, u, live || false); };
   const bakeHoop = (bk, P, x) => basketHoop(bk, P, x), bakePin = (bk, P, k) => pinField(bk, P, k), pinPF = PF;
   const setFloors = (one, f2, f3) => { g1.visible = one; gF[0].visible = f2; gF[1].visible = f3; };            // 1階・2階・3階を、それぞれ描くかどうか
-  return { g, hideCtl, setFloors, hideUp, bakeUnit, bakeHoop, bakePin, pinPF, upG: k => gF[k - 1], dispose() { for (const m of stairMs.concat(upM)) m.geometry.dispose(); shell.geometry.dispose(); for (const m of bms) if (m) m.geometry.dispose(); if (ctl) ctl.geometry.dispose(); for (const d of disp) d.dispose(); if (g.parent) g.parent.remove(g); } };
+  // 水槽の動く物（魚・ゆれる物・泡・光のゆらぎ・ガラス）。階ごとの仲間に入れる
+  Aqua.clear(); for (const u of L.units) if (u.kind === 'aqua') { const T = aquaBuild(u, 0); g1.add(T.g); Aqua.tanks.push(T); }
+  L.up.forEach((F, k) => { for (const u of F.units) if (u.kind === 'aqua') { const T = aquaBuild(u, k + 1); gF[k].add(T.g); Aqua.tanks.push(T); } });
+  /* 近くにいるときだけ描くもの（トイレの設備・水槽の中身）。x・z はいる場所、fl はいる階（0〜2）、all は階段ホールにいて全部の階が見えるとき */
+  const near = (x, z, fl, all) => { let ch = false; if (wcM) { const b = wcg.box, d = Math.hypot(x - clamp(x, b.x0, b.x1), z - clamp(z, b.z0, b.z1)), v = (fl === 0 || all) && d < 17; if (wcM.fix.visible !== v) { wcM.fix.visible = v; ch = true; } } if (Aqua.lod(x, z, fl, all)) ch = true; return ch; };
+  return { g, near, wc: wcM, hideCtl, setFloors, hideUp, bakeUnit, bakeHoop, bakePin, pinPF, upG: k => gF[k - 1], dispose() { for (const m of stairMs.concat(upM)) m.geometry.dispose(); shell.geometry.dispose(); for (const m of bms) if (m) m.geometry.dispose(); if (ctl) ctl.geometry.dispose(); for (const d of disp) d.dispose(); if (g.parent) g.parent.remove(g); } };
 }
 
 /* ================================================================
@@ -8531,7 +8771,7 @@ async function openShop(name) {
   mode = 'load'; ready = false; cur = null; scr = null; dropCtl(); dropHockey(); dropNG(); gp.clear(); sleepLive(); Snd.rest(false); focus = null; hintEl.textContent = HINT; awake.clear(); syncHud(); Bgm.sync();
   loadEl.hidden = false; $('#ld-name').textContent = name; $('#ld-code').textContent = '店コード ' + shopCode(name); $('#ld-bar').style.setProperty('--p', '0%'); $('#ld-msg').textContent = '店の図面を引いています';
   await raf(); await raf(); if (tok !== loadTok) return;
-  for (const m of machines) m.mc.dispose(); machines = []; solids = []; pending = 0; bgM = null; bowlClose(); if (room) room.dispose(); room = null; V.flushTex('sign|');
+  for (const m of machines) m.mc.dispose(); machines = []; solids = []; pending = 0; bgM = null; bowlClose(); if (room) room.dispose(); room = null; Aqua.clear(); V.flushTex('sign|');
   V.texQ.k = Q.tex; shop = genShop(name); room = buildRoom(shop, invalidate); scene.add(room.g); bowlOpen(); surfs = walkSurfs(shop.lay);
   bg.set(shop.pal.wall).multiplyScalar(0.28); scene.background = bg; scene.fog = new T3.Fog(bg.getHex(), 28, 95);
   $('#shop-name').textContent = shop.name; $('#shop-code').textContent = shop.code;
@@ -8548,7 +8788,7 @@ async function openShop(name) {
   upSets = shop.lay.up.map((U, k) => U.units.concat(machines.filter(m => m.fl === k + 1)));
   walk.x = sx; walk.z = sz; walk.yaw = sp0 ? sp0.a : 0; walk.pitch = -0.05; walk.y = walk.cy = sp0 ? sp0.y : 0;
   if (sp0) { collide(); const g = groundAt(surfs, walk.x, walk.z, walk.y); if (g == null) { walk.x = ex; walk.z = ez; walk.yaw = 0; walk.y = walk.cy = 0; } else walk.y = walk.cy = g; }            // 台の中に入っていたら押し出す。それで歩けない所へ出たら入口から
-  fly.t = 1; mode = 'walk'; ready = true; syncFloors(); posLast = ''; savePos();
+  fly.t = 1; mode = 'walk'; ready = true; syncFloors(); posLast = ''; savePos(); Amb.shop();
   resize(); placeCamera(); lodPass(0); renderer.shadowMap.needsUpdate = true;
   loadEl.hidden = true; syncHud(); showStats(); drawInfo(); save(); netOpenShop(); setTimeout(() => Bgm.prep(), 1200);
   try { const h = '#shop-' + Array.from(new TextEncoder().encode(shop.name)).map(b => b.toString(16).padStart(2, '0')).join(''); if (location.hash !== h) location.hash = h; } catch (e) { /* 共有リンクに店名を載せられなくても動く */ }
@@ -8990,7 +9230,7 @@ function stepHockey(dt) {
 }
 glv.addEventListener('click', () => { if (ng) { if (ng.lv) ng.lv(); return; } hkLv = (hkLv + 1) % 3; glv.textContent = 'CPU: ' + HK.LVJA[hkLv]; if (hk) hk.S.setLv(hkLv); save(); });
 const kindJa = u => (u.game && GAMES[u.game].cab === 'touch' ? 'タッチパネル' : ZONES[u.kind].ja);
-const enter = m => { if (m && m.mc) dockTo(m); else if (m && m.kind === 'hockey') playHockey(m); else if (m && m.up) playNG(m); else playUnit(m); };
+const enter = m => { if (m && m.mc) dockTo(m); else if (m && m.kind === 'hockey') playHockey(m); else if (m && (m.up || NGK[m.kind])) playNG(m); else playUnit(m); };
 
 /* ---------------- 歩く ---------------- */
 const keys = { x: 0, z: 0 }, padDir = { x: 0, z: 0 }, mv = { x: 0, z: 0, kf: 0, ks: 0, kt: 0 };
@@ -9023,7 +9263,7 @@ function walkStep(dt) {
    階段ホール（とその出入口）からは、開口ごしにどの階も見えるので、全部描く */
 const FLOOR_SAY = ['1F', '2F　大型クレーン・ビリヤード・ボードゲーム・バスケット・パンチング・ピンボール', '3F　ボウリング・メダルゲーム'];
 function syncFloors() {
-  if (!shop || !room) return; const L = shop.lay, st = L.st, inHall = Math.abs(walk.x) > L.RW / 2 - 1.0;
+  if (!shop || !room) return; const L = shop.lay, st = L.st, inHall = Math.abs(walk.x) > L.RW / 2 - 1.0 && Math.abs(walk.z - st.zs) < st.D / 2 + 2.5;            // 階段ホールとその出入口（横の壁ぎわでも、トイレのあたりは別）
   const f = walk.y > st.FH * 1.5 ? 2 : walk.y > st.FH * 0.5 ? 1 : 0, one = inHall || f === 0;
   room.setFloors(one, inHall || f === 1, inHall || f === 2);
   if (hide1 !== !one) { hide1 = !one; dirty = true; }
@@ -9031,7 +9271,7 @@ function syncFloors() {
 }
 /* いる階の、選べる物の一覧（階段の途中では空） */
 function pickSetAt(y) { if (!shop) return []; const F = shop.lay.st.FH; if (y < 0.6) return solids; for (let k = 1; k <= 2; k++) if (Math.abs(y - k * F) < 0.6) return upSets[k - 1] || []; return []; }
-const canPlay = m => !!(m && (m.mc || m.game || m.kind === 'hockey' || (m.up && NGK[m.kind] && (!NGK[m.kind].ok || NGK[m.kind].ok(m)))));
+const canPlay = m => !!(m && (m.mc || m.game || m.kind === 'hockey' || (NGK[m.kind] && (!NGK[m.kind].ok || NGK[m.kind].ok(m)))));
 /* 画面のまん中あたりにある、すぐ遊べる台をさがす。any の台（卓・丸い台）は、どの向きからでもよい */
 function findFocus() {
   let best = null, bd = 2.9; const fx = -Math.sin(walk.yaw), fz = -Math.cos(walk.yaw);
@@ -9041,9 +9281,9 @@ function findFocus() {
     if ((dx * fx + dz * fz) / d < (m.any ? 0.55 : 0.8) || (!m.any && (-dx * m.sn - dz * m.cs) < 0.25)) continue;          // 視線の先にあって、こちらが台の正面側にいる
     best = m; bd = r;
   }
-  if (best !== focus) { focus = best; promptEl.hidden = !best; }
+  if (best !== focus) { focus = best; promptEl.hidden = !best; promptEl.textContent = (best && NGK[best.kind] && NGK[best.kind].act) || 'この台であそぶ'; }
   let t = HINT;
-  if (best) t = best.up ? best.title + (NGK[best.kind] && NGK[best.kind].say ? '・' + NGK[best.kind].say(best) : '') : best.kind === 'hockey' ? best.title + '（CPUと対戦）' : best.title + '・' + (best.mc ? archJa(best.g.arch) : kindJa(best));
+  if (best) t = best.up || NGK[best.kind] ? best.title + (NGK[best.kind] && NGK[best.kind].say ? '・' + NGK[best.kind].say(best) : '') : best.kind === 'hockey' ? best.title + '（CPUと対戦）' : best.title + '・' + (best.mc ? archJa(best.g.arch) : kindJa(best));
   else if (floorNow && shop) { const U = shop.lay.up[floorNow - 1]; for (const zn of U.zones) if (walk.x > zn.x0 - 0.6 && walk.x < zn.x1 + 0.6 && walk.z > zn.z0 - 0.6 && walk.z < zn.z1 + 0.6) { t = UPZ[zn.kind].ja + (upReady(zn.kind) ? (zn.kind === 'medal' ? '・持ちメダル ' + medalW().n + '枚' : '') : '（準備中・まだ遊べません）'); break; } }
   const txt = performance.now() < toastUntil ? toastTxt : t; if (hintEl.textContent !== txt) hintEl.textContent = txt;
 }
@@ -9140,7 +9380,7 @@ function syncDeck() {
 }
 function syncHud() {
   const d = !!cur, ld = mode === 'load';
-  $('#hud').hidden = ld || !!scr || !!hk || !!ng || !$('#pz').hidden; gbar.hidden = !scr && !hk && !ng; glv.hidden = !hk && !(ng && ng.lv); if (hk || ng) gzoom.hidden = true; $('#chips-dock').hidden = !d; closeMenu(); $('#deck-walk').hidden = d; $('#deck-dock').hidden = !d;
+  $('#hud').hidden = ld || !!scr || !!hk || !!ng || !$('#pz').hidden; gbar.hidden = (!scr && !hk && !ng) || (!!ng && !$('#pz').hidden); if (ng) { const pzOn = !$('#pz').hidden; ngTop.hidden = pzOn || !ngTop.firstChild; ngUi.hidden = pzOn || !ngUi.firstChild; } glv.hidden = !hk && !(ng && ng.lv); if (hk || ng) gzoom.hidden = true; $('#chips-dock').hidden = !d; closeMenu(); $('#deck-walk').hidden = d; $('#deck-dock').hidden = !d;
   promptEl.hidden = d || !focus; if (shop) $('#shop-code').textContent = d ? cur.title + '・' + archJa(cur.g.arch) : shop.code;
   if (d) syncDeck();
 }
@@ -9190,18 +9430,20 @@ window.addEventListener('blur', () => { keys.x = keys.z = padDir.x = padDir.z = 
    取った景品は、いったんその台の取り出し口に入る。「景品を取り出す」で手に取ると、名前・大きさ・重さなどを確かめられて、持ち物に入る。
    持ち物は種類ごと（形 × 色・柄）にまとめて、この端末に保存する。
    手に取った景品は、店内とは別の小さな舞台に1つだけ置いて描く（そのあいだ店内は描かないので、軽い）。持ち物の一覧の絵も、同じ舞台で1コマに1枚ずつ描く。 */
-const PALJA = ['クリーム', 'ブラウン', 'ピンク', 'ミント', 'そらいろ', 'ラベンダー', 'しろ', 'きいろ', 'グレー'];
-const PKJA = { maru: 'ぬいぐるみ', kuma: 'ぬいぐるみ', nesoberi: 'ぬいぐるみ', ball: 'カプセル', box: '箱もの', bag: 'おかし' }, PNJA = { maru: 'まるぬい', kuma: 'くまぬい', nesoberi: 'ねそべりぬい', ball: 'カプセル' };
-const pVar = k => k === 'box' ? V.ART.box.length : k === 'bag' ? V.ART.bag.length : V.ART.pals;
+const PALJA = ['クリーム', 'ブラウン', 'ピンク', 'ミント', 'そらいろ', 'ラベンダー', 'しろ', 'きいろ', 'グレー', 'くろ', 'オレンジ', 'きみどり', 'あか', 'あお', 'むらさき', 'ゴールド'];
+const PKJA = { maru: 'ぬいぐるみ', kuma: 'ぬいぐるみ', nesoberi: 'ぬいぐるみ', ball: 'カプセル', box: '箱もの', bag: 'おかし', drink: '飲みもの' }, PNJA = { maru: 'まるぬい', kuma: 'くまぬい', nesoberi: 'ねそべりぬい', ball: 'カプセル' };
+const pVar = k => k === 'box' ? V.ART.box.length : k === 'bag' ? V.ART.bag.length : k === 'drink' ? DRINKS.length : V.ART.pals;
 const pBig = s => (s.k === 'maru' || s.k === 'kuma' || s.k === 'nesoberi') && s.s >= 24, pId = s => (pBig(s) ? 'L' : '') + s.k + (s.n % pVar(s.k));
-const pParts = s => s.k === 'box' ? ['箱', V.ART.box[s.n % pVar('box')]] : s.k === 'bag' ? ['おかしの袋', V.ART.bag[s.n % pVar('bag')]] : [(pBig(s) ? '特大' : '') + PNJA[s.k], PALJA[s.n % pVar(s.k)] || '色' + (s.n % pVar(s.k) + 1)];      // [形, 色・柄]
-const pName = s => { const a = pParts(s); return s.k === 'box' || s.k === 'bag' ? a[0] + '「' + a[1] + '」' : a[0] + '（' + a[1] + '）'; };
+const pParts = s => s.k === 'drink' ? [DRINKS[s.n % DRINKS.length].n, (DRINKS[s.n % DRINKS.length].hot ? 'あったか〜い' : 'つめた〜い')] : s.k === 'box' ? ['箱', V.ART.box[s.n % pVar('box')]] : s.k === 'bag' ? ['おかしの袋', V.ART.bag[s.n % pVar('bag')]] : [(pBig(s) ? '特大' : '') + PNJA[s.k], PALJA[s.n % pVar(s.k)] || '色' + (s.n % pVar(s.k) + 1)];      // [形, 色・柄]
+const pName = s => { const a = pParts(s); return s.k === 'drink' ? a[0] : s.k === 'box' || s.k === 'bag' ? a[0] + '「' + a[1] + '」' : a[0] + '（' + a[1] + '）'; };
 const PTYPES = []; for (const k of ['maru', 'kuma', 'nesoberi', 'ball', 'box', 'bag']) for (let n = 0; n < pVar(k); n++) PTYPES.push({ k, n });
 for (const k of ['maru', 'kuma', 'nesoberi']) for (let n = 0; n < pVar(k); n++) PTYPES.push({ k, n, s: 32 });            // 2階の大型クレーンの特大
+for (let n = 0; n < DRINKS.length; n++) PTYPES.push({ k: 'drink', n });            // 自動販売機の飲みもの
 const pNum = (v, lo, hi, d) => { v = +v; return isFinite(v) ? clamp(v, lo, hi) : d; };
 /* 保存してあった中身は、形を確かめてから使う（おかしな値で立体を作らない） */
 function cleanSpec(p) {
   if (!p || !PKJA[p.k]) return null; const s = { k: p.k, n: (pNum(p.n, 0, 999, 0) | 0) % pVar(p.k), g: pNum(p.g, 1, 5000, 100) };
+  if (p.k === 'drink') { s.g = DRINKS[s.n].ml + (DRINKS[s.n].k === 'pet' ? 25 : 18); return s; }
   if (p.k === 'box') { s.w = pNum(p.w, 2, 60, 12); s.h = pNum(p.h, 2, 60, 16); s.d = pNum(p.d, 2, 60, 8); }
   else if (p.k === 'bag') { s.w = pNum(p.w, 4, 60, 16); s.h = pNum(p.h, 4, 60, 22); s.t = pNum(p.t, 1, 20, 4); }
   else { s.s = pNum(p.s, 2, 60, 12); if (p.k !== 'ball') s.soft = pNum(p.soft, 0, 100, 50); }
@@ -9220,7 +9462,7 @@ function syncBag() { const c = bagCount(); $('#t-bag-v').textContent = c.n ? c.n
 function syncTake() { const n = cur ? cur.tray.length : 0; bTake.hidden = !n; bTake.textContent = n > 1 ? '取り出す ×' + n : '取り出す'; bTake.setAttribute('aria-label', '取り出し口の景品を取り出す（' + n + '個）'); }
 function bagAdd(sp, m) {
   const id = pId(sp), now = Date.now(), e = bag[id] || (bag[id] = { c: 0, t0: now, t1: now, s: '', m: '', p: sp });
-  e.c = Math.min(9999, e.c + 1); e.t1 = now; e.s = shop.name; e.m = m.title + '・' + archJa(m.g.arch); e.p = sp; save(); syncBag(); return e;
+  e.c = Math.min(9999, e.c + 1); e.t1 = now; e.s = shop.name; e.m = m.g ? m.title + '・' + archJa(m.g.arch) : m.title; e.p = sp; save(); syncBag(); return e;
 }
 
 /* ---- 景品を1つだけ置く舞台 ---- */
@@ -9233,7 +9475,9 @@ const Show = { scene: new T3.Scene(), cam: new T3.PerspectiveCamera(28, 1, 0.01,
   Show.tp.rotation.set(0.22, 0.62, 0);
 }
 /* 景品を置く。袋は寝かせた形で作られるので、絵のある面がこちらを向くように立てる */
-function showPut(parent, sp) { const g = new T3.Group(), h = V.prizeShow(g, sp, Q.shells); if (sp.k === 'bag') g.rotation.x = PI / 2; else if (sp.k === 'nesoberi') g.rotation.y = -PI / 2; parent.add(g); return { g, h, span: h.span, dispose() { parent.remove(g); h.dispose(); } }; }
+function showPut(parent, sp) {
+  if (sp.k === 'drink') { const o = vdDrink(sp.n); o.g.position.y = -o.h / 2; const gg = new T3.Group(); gg.add(o.g); parent.add(gg); return { g: gg, h: o, span: o.h * 1.5, dispose() { parent.remove(gg); o.dispose(); } }; }
+  const g = new T3.Group(), h = V.prizeShow(g, sp, Q.shells); if (sp.k === 'bag') g.rotation.x = PI / 2; else if (sp.k === 'nesoberi') g.rotation.y = -PI / 2; parent.add(g); return { g, h, span: h.span, dispose() { parent.remove(g); h.dispose(); } }; }
 function fitShow() {
   if (!Show.cur) return; const free = Math.max(120, $('#pz-card').getBoundingClientRect().top - app.getBoundingClientRect().top), cy = Math.min(free * 0.56, stH * 0.5), px = 0.6 * Math.min(free, stW * 0.92), c = Show.cam;
   const D = Show.cur.span * (stH / 2) / (Math.tan(c.fov * PI / 360) * px);
@@ -9244,12 +9488,14 @@ const dateJa = t => { if (!t) return '—'; const d = new Date(t); return d.getF
 const n1 = v => String(Math.round(v * 10) / 10);
 function showPrize(sp, e, from) {
   hidePrize(true); Show.cur = showPut(Show.pivot, sp); Show.spec = sp; Show.from = from; Show.yaw = 0.5; Show.pit = 0.2; Show.t = 0; Show.grab = null; Show.glow.visible = true; Show.scene.background = Show.bg;
-  const rows = [['種類', PKJA[sp.k]], ['大きさ', sp.k === 'box' ? n1(sp.w) + ' × ' + n1(sp.h) + ' × ' + n1(sp.d) + ' cm' : sp.k === 'bag' ? n1(sp.w) + ' × ' + n1(sp.h) + ' cm（厚さ ' + n1(sp.t) + ' cm）' : n1(sp.s) + ' cm'], ['重さ', n1(sp.g) + ' g']];
+  const DR = sp.k === 'drink' ? DRINKS[sp.n] : null;
+  const rows = DR ? [['種類', (DR.hot ? 'あったか〜い' : 'つめた〜い') + '飲みもの'], ['いれもの', (DR.k === 'pet' ? 'ペットボトル ' : '缶 ') + DR.ml + ' mL'], ['ねだん', DR.yen + ' 円'], ['ひとこと', DR.note]] : [['種類', PKJA[sp.k]], ['大きさ', sp.k === 'box' ? n1(sp.w) + ' × ' + n1(sp.h) + ' × ' + n1(sp.d) + ' cm' : sp.k === 'bag' ? n1(sp.w) + ' × ' + n1(sp.h) + ' cm（厚さ ' + n1(sp.t) + ' cm）' : n1(sp.s) + ' cm'], ['重さ', n1(sp.g) + ' g']];
   if (sp.soft != null) rows.push(['さわりごこち', sp.soft < 34 ? 'かため' : sp.soft < 67 ? 'ふつう' : 'やわらかめ']);
-  if (e) rows.push(['取った店', e.s || '—'], ['取った台', e.m || '—'], ['取った日', dateJa(e.t1)], ['持っている数', e.c + ' 個' + (e.c > 1 ? '（はじめては ' + dateJa(e.t0) + '）' : '')]);
+  if (e && DR) rows.push(['買った店', e.s || '—'], ['買った日', dateJa(e.t1)], ['持っている数', e.c + ' 本']);
+  else if (e) rows.push(['取った店', e.s || '—'], ['取った台', e.m || '—'], ['取った日', dateJa(e.t1)], ['持っている数', e.c + ' 個' + (e.c > 1 ? '（はじめては ' + dateJa(e.t0) + '）' : '')]);
   const dl = $('#pz-dl'); dl.textContent = ''; for (const [a, b] of rows) { dl.appendChild(el('dt', '', a)); dl.appendChild(el('dd', '', b)); }
-  const fresh = from === 'take', more = fresh && cur ? cur.tray.length : 0;
-  $('#pz-k').textContent = fresh ? (e && e.c === 1 ? 'はじめての景品！' : '景品ゲット！') : ''; $('#pz-name').textContent = pName(sp);
+  const fresh = from === 'take' || from === 'vend', more = from === 'take' && cur ? cur.tray.length : 0;
+  $('#pz-k').textContent = from === 'vend' ? (e && e.c === 1 ? 'はじめての1本！' : 'お買い上げ！') : fresh ? (e && e.c === 1 ? 'はじめての景品！' : '景品ゲット！') : ''; $('#pz-name').textContent = pName(sp);
   $('#pz-note').textContent = fresh ? '持ち物に入れました。ドラッグで回して見られます。' : 'ドラッグで回して見られます。'; $('#pz-bag').hidden = !fresh;
   $('#pz-ok').textContent = more ? 'つぎの景品を取り出す（あと ' + more + '）' : fresh ? 'とじる' : '一覧へもどる';
   pzEl.hidden = false; syncHud(); fitShow(); dirty = true; $('#pz-ok').focus({ preventScroll: true });
@@ -9278,7 +9524,7 @@ function openBag() {
   $('#bag-sum').textContent = c.n + ' 個　' + c.kinds + ' / ' + PTYPES.length + ' 種類';
   for (const t of PTYPES) {
     const id = pId(t), e = bag[id];
-    if (!e) { const d = el('div', 'bag-it none'); d.appendChild(el('i', '', '？')); d.appendChild(el('span', '', (t.s ? '特大' : '') + (PNJA[t.k] || (t.k === 'box' ? '箱' : 'おかしの袋')))); grid.appendChild(d); continue; }
+    if (!e) { const d = el('div', 'bag-it none'); d.appendChild(el('i', '', '？')); d.appendChild(el('span', '', (t.s ? '特大' : '') + (PNJA[t.k] || (t.k === 'box' ? '箱' : t.k === 'drink' ? '飲みもの' : 'おかしの袋')))); grid.appendChild(d); continue; }
     const b = el('button', 'bag-it'); b.type = 'button'; let cv = Show.thumbs.get(id);
     if (!cv) { cv = document.createElement('canvas'); cv.width = cv.height = 128; Show.thumbs.set(id, cv); Show.q.push({ sp: e.p, cv }); }
     const nm = pParts(e.p); b.appendChild(cv); b.appendChild(el('span', '', nm[0])); b.appendChild(el('span', 'sub', nm[1])); b.appendChild(el('b', '', '×' + e.c)); b.setAttribute('aria-label', pName(e.p) + '、' + e.c + '個');
@@ -9343,7 +9589,7 @@ function toggleFull() {
 }
 $('#t-full').hidden = $('#g-full').hidden = !fsOk; $('#t-full').addEventListener('click', toggleFull); $('#g-full').addEventListener('click', toggleFull);
 for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { syncFull(); resize(); if (scr) refocus(); });
-tSound.addEventListener('click', () => { soundOn = !soundOn; if (soundOn) { Snd.init(); Bgm.prep(); } Bgm.sync(); syncChips(); save(); });
+tSound.addEventListener('click', () => { soundOn = !soundOn; if (soundOn) { Snd.init(); Bgm.prep(); } Bgm.sync(); Amb.sync(); syncChips(); save(); });
 tQ.addEventListener('click', () => {
   const ks = Object.keys(QUAL); qKey = ks[(ks.indexOf(qKey) + 1) % ks.length]; Q = QUAL[qKey]; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.pr)); resize();
   for (const m of machines) { m.cfg.view.shells = Q.shells; m.cfg.standby.fur = Q.fur; m.mc.applyView(); m.mc.refreshLod(); }
@@ -9360,7 +9606,7 @@ function drawInfo() {
 const mapEl = $('#map'), mapCv = $('#map-cv');
 function mapXf() { const L = shop.lay, cw = (mapCv.parentElement.clientWidth || 300) - 32, TW = L.RW + 2 * L.st.W, k = Math.min(cw / (TW + 0.6), Math.max(170, stH - 270) / (L.RD + 0.6)), W = (TW + 0.6) * k, H = (L.RD + 0.6) * k; return { k, W, H, ox: W / 2, oz: H / 2 }; }
 let mapF = 0;            // マップに出している階（0〜2）
-const upCol = k => (UPZ[k] || UPZ[k === 'bret' || k === 'bseat' ? 'bowling' : 'medal']).col;
+const upCol = k => k === 'aqua' ? ZONES.aqua.col : (UPZ[k] || UPZ[k === 'bret' || k === 'bseat' ? 'bowling' : 'medal']).col;
 function drawMap() {
   const L = shop.lay, X = mapXf(), dpr = Math.min(2, window.devicePixelRatio || 1), g = mapCv.getContext('2d'), FHm = L.st.FH;
   const rect = (b, pad) => [X.ox + b.x0 * X.k - (pad || 0), X.oz + b.z0 * X.k - (pad || 0), (b.x1 - b.x0) * X.k + 2 * (pad || 0), (b.z1 - b.z0) * X.k + 2 * (pad || 0)];
@@ -9368,6 +9614,7 @@ function drawMap() {
   for (const b of document.querySelectorAll('#map-fl .chip')) b.setAttribute('aria-pressed', String(+b.dataset.f === mapF));
   const hall = { x0: -L.RW / 2, x1: L.RW / 2, z0: -L.RD / 2, z1: L.RD / 2 }; g.fillStyle = shop.pal.fa; g.strokeStyle = shop.pal.n2; g.lineWidth = 2; g.fillRect(...rect(hall)); g.strokeRect(...rect(hall));
   for (const s of [-1, 1]) { const b = { x0: s > 0 ? L.RW / 2 : -L.RW / 2 - L.st.W, x1: s > 0 ? L.RW / 2 + L.st.W : -L.RW / 2, z0: L.st.zs - L.st.D / 2, z1: L.st.zs + L.st.D / 2 }; g.fillStyle = shop.pal.fb; g.fillRect(...rect(b)); g.strokeRect(...rect(b)); g.font = '700 10px "Zen Maru Gothic", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText('階段', X.ox + (b.x0 + b.x1) / 2 * X.k, X.oz + L.st.zs * X.k); }            // 吹き抜けの階段ホール
+  if (mapF === 0) { const wg = wcGeom(L); if (wg) { g.fillStyle = shop.pal.fb; g.strokeStyle = shop.pal.n2; g.lineWidth = 2; g.fillRect(...rect(wg.box)); g.strokeRect(...rect(wg.box)); g.font = '700 10px "Zen Maru Gothic", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText('トイレ', X.ox + (wg.box.x0 + wg.box.x1) / 2 * X.k, X.oz + (wg.box.z0 + wg.box.z1) / 2 * X.k); } }
   g.textAlign = 'center'; g.textBaseline = 'middle';
   const lab = () => { g.font = '700 ' + clamp(X.k * 1.05, 10, 15).toFixed(0) + 'px "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif'; g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = 'rgba(11,8,23,.85)'; g.fillStyle = '#fff'; };
   if (mapF === 0) {
@@ -9450,6 +9697,8 @@ function frame(now) {
   if (ng) ng.step(dt, now);
   stepPeople(dt, now);
   if (now - posT > 1500) { posT = now; savePos(); }
+  Amb.step(dt, now);
+  Aqua.step(dt, now);
   bowlFrame(dt, now);
   if (!cur && !scr && !hk && !ng && fly.t >= 1) walkStep(dt);
   if (fly.t < 1) { fly.t = Math.min(1, fly.t + dt / 0.55); dirty = true; }
@@ -9470,7 +9719,7 @@ function frame(now) {
   if (dirty) placeCamera();
   // 距離に合わせた段階の切り替え（動いたときと、ときどき）
   lodT += dt; const moved = Math.hypot(tgt.x - lastX, tgt.z - lastZ);
-  if (!arrived && (moved > 0.25 || lodT > 0.4)) { lodT = 0; lastX = tgt.x; lastZ = tgt.z; lodPass(5); Bgm.sync(); }
+  if (!arrived && (moved > 0.25 || lodT > 0.4)) { lodT = 0; lastX = tgt.x; lastZ = tgt.z; lodPass(5); if (room && room.near(tgt.x, tgt.z, floorNow, !hide1 && floorNow > 0)) dirty = true; Bgm.sync(); }
   if (!cur && !scr && !hk && !ng && now - focT > 130) { focT = now; findFocus(); }
   // 待機中の台の電飾（近距離はボタンと電飾、遠距離は看板だけ。超遠距離は動かさない）
   if (!arrived && now - atT > 140) { atT = now; const t = now / 1000; for (const m of machines) if (m.mc.group.visible && (m.mc.lod === 1 || m.mc.lod === 2)) m.mc.attract(t + m.i * 0.37); }
@@ -9614,6 +9863,125 @@ function seatSide(u, tag) {
   if (taken(side)) { if (taken(-side)) return 0; side = -side; }
   return side;
 }
+
+/* ---------------- 店内の音（環境音・遠くのゲームの音・店内放送・響き） ----------------
+   軽く作る：鳴りつづけるのは「空調のうなり＋ごく弱いざわめき」の短い輪1本だけ。あとは数秒に1回、短い音をその場で作って鳴らす。
+   どれも小さめ。サーという高い雑音が出ないよう、輪は 1kHz より上を2段のフィルタで落とし、残響も尾を暗くしてある。
+   響き：作った残響1本（たたみこみ）へ、場所ごとの量で送る。ホール＝中くらい、階段の吹き抜け＝多め、トイレ＝こもらせて少し多め。
+   店内放送：チャイム →「もごもごした声」（言葉にはしない。のこぎり波1本に、口の形のフィルタをかけて動かす）→ チャイム。内容は字幕で出す。
+   どれも Snd.out を通るので、音のオン・オフと、画面つきゲームの間の休み（Snd.rest）にそのまま従う。 */
+const Amb = {
+  ok: false, bedG: null, lp: null, far: null, farLp: null, send: null, pa: null, paSend: null, zone: '', zt: 0, nextEv: 0, nextPa: 0, paEnd: 0, last: -1, tanks: [], el: null, level: 0,
+  ZONE: { hall: { rev: 0.1, lp: 800, bed: 0.25, far: 0.5, flp: 4200 }, stair: { rev: 0.24, lp: 650, bed: 0.17, far: 0.3, flp: 2800 }, wc: { rev: 0.16, lp: 300, bed: 0.13, far: 0.16, flp: 500 } },
+  init() {
+    if (this.ok || !Snd.ctx) return; const C = Snd.ctx, SR = C.sampleRate;
+    try {
+      // 残響：雑音が 1.4秒で消えていく形を作って、たたみこみに使う
+      const n = Math.floor(SR * 1.4), ir = C.createBuffer(2, n, SR); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { const k = 1 - i / n; y += ((Math.random() * 2 - 1) - y) * (0.05 + 0.4 * k * k); d[i] = y * 2.4 * Math.pow(k, 2.6) * Math.min(1, i / (SR * 0.008)); } }            // 尾へ行くほど高い音を落とす（サーという響きにしない）
+      const conv = C.createConvolver(), wet = C.createGain(); conv.buffer = ir; wet.gain.value = 0.8; this.send = C.createGain(); this.send.gain.value = 0.1; Snd.out.connect(this.send); this.send.connect(conv); conv.connect(wet); wet.connect(C.destination);
+      // 空調のうなりと、弱いざわめきの輪（6秒・粗い標本で十分）。雑音を2段ずつの低域フィルタに通して、高い成分（サーという音）を残さない
+      const BR = 22050, bn = BR * 6, bed = C.createBuffer(2, bn, BR);
+      for (let c = 0; c < 2; c++) {
+        const d = bed.getChannelData(c); let r1 = 0, r2 = 0, h1 = 0, h2 = 0, l1 = 0, l2 = 0, e1 = 0.5, t1 = 0.5;
+        for (let i = 0; i < bn; i++) {
+          const w = Math.random() * 2 - 1; if (i % 5200 === 0) t1 = 0.25 + Math.random() * 0.75; e1 += (t1 - e1) * 0.0006;
+          r1 += (w - r1) * 0.02; r2 += (r1 - r2) * 0.02; h1 += (w - h1) * 0.13; h2 += (h1 - h2) * 0.13; l1 += (w - l1) * 0.055; l2 += (l1 - l2) * 0.055;
+          d[i] = r2 * 0.6 + (h2 - l2) * 0.5 * e1;
+        }
+        const X = Math.floor(BR * 0.4); for (let i = 0; i < X; i++) { const k = i / X; d[i] = d[i] * k + d[bn - X + i] * (1 - k); }            // 輪のつなぎ目をなじませる（終わりの 0.4秒を頭に重ねて、そこで切る）
+      }
+      const src = C.createBufferSource(); src.buffer = bed; src.loop = true; src.loopEnd = 6 - 0.4; this.lp = C.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 800; this.lp.Q.value = 0.5; const lp2 = C.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 1100; lp2.Q.value = 0.5; this.bedG = C.createGain(); this.bedG.gain.value = 0;
+      src.connect(this.lp); this.lp.connect(lp2); lp2.connect(this.bedG); this.bedG.connect(Snd.out); src.start();
+      // 遠くのゲームの音の出口と、放送の出口（電話くらいの帯に絞って、残響へ多めに送る）
+      this.far = C.createGain(); this.far.gain.value = 0.5; this.farLp = C.createBiquadFilter(); this.farLp.type = 'lowpass'; this.farLp.frequency.value = 4200; this.far.connect(this.farLp); this.farLp.connect(Snd.out);
+      this.pa = C.createGain(); this.pa.gain.value = 0.3; const bp = C.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 0.6; this.pa.connect(bp); bp.connect(Snd.out); this.paSend = C.createGain(); this.paSend.gain.value = 0.35; bp.connect(this.paSend); this.paSend.connect(conv);
+      this.ok = true; this.zone = ''; document.addEventListener('visibilitychange', () => this.sync());
+    } catch (e) { this.ok = false; }
+  },
+  /* 鳴らす部品。out へ、いまから t 秒後に */
+  tn(out, t, fq, dur, type, vol, fq2) { const C = Snd.ctx, t0 = C.currentTime + t, o = C.createOscillator(), g = C.createGain(); o.type = type || 'triangle'; o.frequency.setValueAtTime(fq, t0); if (fq2) o.frequency.exponentialRampToValueAtTime(fq2, t0 + dur); g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.006); g.gain.exponentialRampToValueAtTime(0.0006, t0 + dur); o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + dur + 0.03); },
+  nz(out, t, dur, fc, kind, vol, up) { vol *= 0.4; const C = Snd.ctx, t0 = C.currentTime + t, s = C.createBufferSource(), f = C.createBiquadFilter(), g = C.createGain(); s.buffer = Snd.noise; s.loop = true; f.type = kind || 'lowpass'; f.frequency.value = fc; g.gain.setValueAtTime(0.0001, t0); if (up) { g.gain.linearRampToValueAtTime(vol, t0 + dur * 0.85); g.gain.linearRampToValueAtTime(0.0001, t0 + dur); } else { g.gain.linearRampToValueAtTime(vol, t0 + 0.005); g.gain.exponentialRampToValueAtTime(0.0006, t0 + dur); } s.connect(f); f.connect(g); g.connect(out); s.start(t0, Math.random() * 0.3); s.stop(t0 + dur + 0.03); },
+  /* 遠くの音を1つ。左右のどこか・小さめに */
+  ev(fn, vol) { const C = Snd.ctx, g = C.createGain(); g.gain.value = (vol || 1) * (0.45 + Math.random() * 0.55); if (C.createStereoPanner) { const p = C.createStereoPanner(); p.pan.value = Math.random() * 1.6 - 0.8; g.connect(p); p.connect(this.far); } else g.connect(this.far); fn(g); setTimeout(() => { try { g.disconnect(); } catch (e) { /* もう切れている */ } }, 3500); },
+  EV: [
+    [   // 1階：クレーンの音楽の切れはし、ゲット、コイン、ホッケーのパック
+      (A, o) => { const S = [523, 587, 659, 784, 880, 1047], n = 4 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) A.tn(o, i * 0.1, S[Math.random() * S.length | 0], 0.09, 'square', 0.035); },
+      (A, o) => { [523, 659, 784, 1047].forEach((f, i) => A.tn(o, i * 0.09, f, 0.22, 'triangle', 0.06)); },
+      (A, o) => { A.tn(o, 0, 1319, 0.05, 'square', 0.03); A.tn(o, 0.06, 1976, 0.12, 'square', 0.03); },
+      (A, o) => { A.nz(o, 0, 0.035, 2400, 'highpass', 0.1); if (Math.random() < 0.5) A.nz(o, 0.18 + Math.random() * 0.2, 0.03, 2400, 'highpass', 0.07); },
+      (A, o) => { const b = 330 + Math.random() * 200; for (let i = 0; i < 6; i++) A.tn(o, i * 0.07, b * (1 + (i % 3) * 0.25), 0.06, 'square', 0.028); }
+    ],
+    [   // 2階：ピンボールのベル、バンパー、ビリヤードの球、バスケットのボール、パンチ
+      (A, o) => { const n = 5 + (Math.random() * 6 | 0); for (let i = 0; i < n; i++) A.tn(o, i * 0.055, 1568 + Math.random() * 1100, 0.12, 'triangle', 0.04); },
+      (A, o) => { A.nz(o, 0, 0.06, 600, 'lowpass', 0.16); A.tn(o, 0, 180, 0.08, 'square', 0.05); },
+      (A, o) => { A.nz(o, 0, 0.025, 2600, 'highpass', 0.12); if (Math.random() < 0.6) A.nz(o, 0.07 + Math.random() * 0.25, 0.02, 2600, 'highpass', 0.07); },
+      (A, o) => { for (let i = 0; i < 3; i++) A.tn(o, i * (0.36 - i * 0.08), 105, 0.13, 'sine', 0.14 - i * 0.03); },
+      (A, o) => { A.nz(o, 0, 0.16, 300, 'lowpass', 0.3); if (Math.random() < 0.3) for (let i = 0; i < 6; i++) A.tn(o, 0.3 + i * 0.16, i % 2 ? 660 : 880, 0.15, 'square', 0.025); }
+    ],
+    [   // 3階：メダルのじゃらじゃら、ボウリングの球とピン、スロットの停止、当たり
+      (A, o) => { const n = 12 + (Math.random() * 16 | 0); for (let i = 0; i < n; i++) A.tn(o, i * 0.035 + Math.random() * 0.02, 3000 + Math.random() * 2400, 0.035, 'sine', 0.02); },
+      (A, o) => { A.nz(o, 0, 1.1, 230, 'lowpass', 0.22, true); A.nz(o, 1.1, 0.3, 1500, 'highpass', 0.16); for (let i = 0; i < 5; i++) A.nz(o, 1.15 + Math.random() * 0.35, 0.05, 900, 'bandpass', 0.1); },
+      (A, o) => { for (let i = 0; i < 3; i++) A.tn(o, i * 0.3, 880, 0.05, 'square', 0.035); },
+      (A, o) => { [784, 988, 1175, 1568].forEach((f, i) => A.tn(o, i * 0.08, f, 0.2, 'triangle', 0.05)); },
+      (A, o) => { const n = 6 + (Math.random() * 8 | 0); for (let i = 0; i < n; i++) A.tn(o, i * 0.05, 3400 + Math.random() * 1600, 0.03, 'sine', 0.018); }
+    ]
+  ],
+  LINES: [
+    s => '本日も「' + s + '」にご来店いただき、まことにありがとうございます。',
+    () => '店内のご案内です。2階は大型クレーンとビリヤード、ボードゲーム。3階はボウリングとメダルゲームのフロアです。',
+    () => 'メダルコーナーからのお知らせです。3階のカウンターで、本日のサービスメダルをお配りしています。',
+    () => 'お客様にお知らせします。取り出し口に景品が残っていないか、お帰りの前にご確認ください。',
+    () => '迷子のお知らせです。赤いリボンのくまのぬいぐるみが、1階のカウンターで、お連れ様をお待ちです。',
+    () => 'のどがかわいたら、1階入口よこの自動販売機をご利用ください。数字がそろえば、もう1本。',
+    () => '各階の水槽では、魚たちが泳いでいます。ガラスはたたかず、そっとごらんください。',
+    () => 'ボウリング場からのお知らせです。ただいま、まん中のレーンがあいています。',
+    () => 'クレーンゲームのコツは、あせらないこと。ねらいを定めて、もう1回。',
+    () => 'お手洗いは、1階入口の近くにございます。'
+  ],
+  /* 店内放送を1本。上りのチャイム → もごもごした声 → 下りのチャイム */
+  announce(text) {
+    if (!this.ok || !Snd.ok()) return 0; const C = Snd.ctx, o = this.pa, bell = (t, f) => { this.tn(o, t, f, 1.1, 'sine', 0.2); this.tn(o, t, f * 2, 0.5, 'sine', 0.05); };
+    [523, 659, 784, 1047].forEach((f, i) => bell(i * 0.36, f));
+    const t0 = C.currentTime + 1.9, osc = C.createOscillator(), fm = C.createBiquadFilter(), g = C.createGain(), VW = [[780, 1.6], [320, 4], [360, 2.4], [520, 2.6], [480, 1.4]]; osc.type = 'sawtooth'; fm.type = 'bandpass'; g.gain.value = 0; osc.connect(fm); fm.connect(g); g.connect(o);
+    let t = t0, k = 0; const N = text.length;
+    for (const ch of text) {
+      k++; if ('、。・「」 　'.indexOf(ch) >= 0) { t += ch === '。' ? 0.34 : ch === '、' ? 0.2 : 0.06; continue; }
+      const v = VW[(ch.charCodeAt(0) * 7 + k) % 5], d = 0.082, pt = 235 - 55 * (k / N) + ((ch.charCodeAt(0) * 13) % 37) - 18;
+      osc.frequency.setValueAtTime(pt, t); fm.frequency.setValueAtTime(v[0] * 1.6, t); fm.Q.setValueAtTime(v[1], t); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.5, t + 0.012); g.gain.setValueAtTime(0.5, t + d * 0.6); g.gain.linearRampToValueAtTime(0.0001, t + d); t += d + 0.006;
+    }
+    osc.start(t0); osc.stop(t + 0.05); const end = t - C.currentTime + 0.25; [1047, 784, 659, 523].forEach((f, i) => bell(end + i * 0.36, f));
+    return end + 2.2;
+  },
+  say(text) {            // 字幕つきで放送する
+    const dur = this.announce(text); if (!dur) return false;
+    if (!this.el) this.el = document.querySelector('#pa');
+    this.el.querySelector('span').textContent = text; this.el.hidden = false; this.paEnd = performance.now() + dur * 1000; return true;
+  },
+  /* 音のオン・オフ、画面が隠れた、店を開いた、のあとで合わせる */
+  sync() { if (!this.ok) return; const on = soundOn && !document.hidden && mode !== 'load'; this.level = on ? 1 : 0; this.bedG.gain.setTargetAtTime(on ? (this.ZONE[this.zone] || this.ZONE.hall).bed * (ng || cur || hk ? 0.6 : 1) : 0, Snd.ctx.currentTime, 0.4); if (!on && this.el) this.el.hidden = true; },
+  shop() { const now = performance.now(); this.tanks = Aqua.tanks; this.nextPa = now + 22000 + Math.random() * 14000; this.nextEv = now + 2500; this.zone = ''; if (this.el) this.el.hidden = true; },
+  step(dt, now) {
+    if (this.el && !this.el.hidden && (now > this.paEnd || cur)) this.el.hidden = true;            // 字幕は、放送が終わるか、クレーンの台に着いたら消す
+    if (!soundOn || !Snd.ctx || !shop || mode === 'load') return; if (!this.ok) { this.init(); if (!this.ok) return; this.shop(); }
+    if (now - this.zt > 300) {            // いる場所（ホール・階段の吹き抜け・トイレ）で、響きとこもりを変える
+      this.zt = now; const L = shop.lay, W = typeof wcGeom === 'function' ? wcGeom(L) : null, inWc = !!(W && walk.y < 1 && walk.x > W.box.x0 && walk.x < W.box.x1 && walk.z > W.box.z0 && walk.z < W.box.z1), z = inWc ? 'wc' : Math.abs(walk.x) > L.RW / 2 + 0.3 ? 'stair' : 'hall';
+      if (z !== this.zone) { this.zone = z; const P = this.ZONE[z], t = Snd.ctx.currentTime; this.send.gain.setTargetAtTime(P.rev, t, 0.3); this.lp.frequency.setTargetAtTime(P.lp, t, 0.3); this.far.gain.setTargetAtTime(P.far, t, 0.3); this.farLp.frequency.setTargetAtTime(P.flp, t, 0.3); }
+      this.sync();
+    }
+    if (!Snd.ok() || document.hidden) return;
+    if (now > this.nextEv) {
+      this.nextEv = now + (this.zone === 'wc' ? 4500 : 2800) + Math.random() * 5200;
+      if (this.zone === 'wc' && Math.random() < 0.5) this.ev(o => { this.tn(o, 0, 1500 + Math.random() * 500, 0.06, 'sine', 0.3, 700); }, 1.2);            // 水のしずく
+      else { const E = this.EV[floorNow] || this.EV[0]; this.ev(o => E[Math.random() * E.length | 0](this, o), ng || cur || hk ? 0.55 : 1); }
+      for (const T of this.tanks) { if (T.fl !== floorNow) continue; const d = Math.hypot(T.x - walk.x, T.z - walk.z); if (d < 6 && Math.random() < 0.8) this.ev(o => { const n = 2 + (Math.random() * 4 | 0); for (let i = 0; i < n; i++) this.tn(o, i * 0.09 + Math.random() * 0.05, 380 + Math.random() * 260, 0.07, 'sine', 0.16 * (1 - d / 6), 900 + Math.random() * 500); }, 1); }            // 水槽のあわ
+    }
+    if (now > this.nextPa) {
+      if (mode !== 'walk' || ng || cur || hk || scr) { this.nextPa = now + 9000; return; }
+      let i = Math.random() * this.LINES.length | 0; if (i === this.last) i = (i + 1) % this.LINES.length; this.last = i;
+      this.say(this.LINES[i](shop.name)); this.nextPa = now + 75000 + Math.random() * 70000;
+    }
+  }
+};
 
 /* ---------------- パンチングマシン（店内での見せ方） ----------------
    正面 2.2m から見る。的が降りてくる → ゲージを3回止める（画面をタップ・スペース・ボタン。柱のメーターも同じ針を映す）
@@ -12597,6 +12965,491 @@ NGK.horse = {
 };
 HRS.T_END = R => Math.max(...R.T) + 2.5;
 
+/* ---------------- 自動販売機（絵・飲みものの立体・買うときの見せ方） ----------------
+   硬貨を入れる → 見本の下のボタンが光る → 押すと取り出し口に落ちてくる → 取り出して持ち物へ。数字が4つそろうと、もう1本。
+   硬貨は何枚でも入れられる（お金は数えない。景品と同じで、集めて眺めるもの）。 */
+const VDA = { W: 1024, H: 1024, win: [[0, 0, 364, 512], [364, 0, 364, 512]], panel: [728, 0, 128, 512], head: [0, 520, 512, 84], plate: [0, 612, 400, 120] };
+const VD_F = { d: '"Dela Gothic One", "Hiragino Kaku Gothic ProN", sans-serif', m: '"Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif' };
+const VD_TEXT = 'STAR DRINK つめた〜いあったか〜い円コイン おつり とりだし口 当たりつき 0123456789' + DRINKS.map(d => d.n + d.t).join('');
+/* 見本1本ぶんの絵（缶・小さい缶・ペットボトルを横から）。(cx, by) が底のまん中、h が高さ */
+function vdSample(c, D, cx, by, h) {
+  const pet = D.k === 'pet', w = pet ? h * 0.36 : D.k === 'scan' ? h * 0.52 : h * 0.5, hh = D.k === 'scan' ? h * 0.78 : h, x = cx - w / 2, y = by - hh, r = w * 0.18;
+  c.save(); c.beginPath();
+  if (pet) { c.moveTo(x + r, by); c.arcTo(x, by, x, by - r, r); c.lineTo(x, y + hh * 0.3); c.quadraticCurveTo(x, y + hh * 0.16, cx - w * 0.17, y + hh * 0.1); c.lineTo(cx - w * 0.17, y + hh * 0.045); c.lineTo(cx + w * 0.17, y + hh * 0.045); c.lineTo(cx + w * 0.17, y + hh * 0.1); c.quadraticCurveTo(x + w, y + hh * 0.16, x + w, y + hh * 0.3); c.lineTo(x + w, by - r); c.arcTo(x + w, by, x + w - r, by, r); }
+  else { c.moveTo(x + r, by); c.arcTo(x, by, x, by - r, r); c.lineTo(x, y + r); c.arcTo(x, y, x + r, y, r); c.lineTo(x + w - r, y); c.arcTo(x + w, y, x + w, y + r, r); c.lineTo(x + w, by - r); c.arcTo(x + w, by, x + w - r, by, r); }
+  c.closePath(); c.fillStyle = pet ? D.liq : D.c; c.fill(); c.clip();
+  if (pet) { c.fillStyle = D.c; c.fillRect(x, y + hh * 0.36, w, hh * 0.36); c.fillStyle = D.c2; c.fillRect(x, y + hh * 0.5, w, hh * 0.09); c.fillStyle = '#f4f4f6'; c.fillRect(cx - w * 0.2, y, w * 0.4, hh * 0.05); }
+  else { c.fillStyle = D.c2; c.fillRect(x, y + hh * 0.4, w, hh * 0.2); c.fillStyle = '#c9ccd6'; c.fillRect(x, y, w, hh * 0.06); c.fillRect(x, by - hh * 0.05, w, hh * 0.05); }
+  const sh = c.createLinearGradient(x, 0, x + w, 0); sh.addColorStop(0, 'rgba(0,0,0,.22)'); sh.addColorStop(0.3, 'rgba(255,255,255,.3)'); sh.addColorStop(0.55, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(0,0,0,.28)'); c.fillStyle = sh; c.fillRect(x, y, w, hh);
+  c.restore(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = pet ? D.c2 : D.c; c.font = '400 ' + Math.round(h * 0.085) + 'px ' + VD_F.d; c.fillText(D.t, cx, y + hh * (pet ? 0.545 : 0.5) + 1, w * 0.92);
+}
+function vdArtWin(c, w, h, k) {
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#f4fbff'); g.addColorStop(1, '#d4ecfb'); c.fillStyle = g; c.fillRect(0, 0, w, h); const line = vdLine(k), cw = w / 5, rh = h / 3;
+  for (let i = 0; i < 15; i++) {
+    const D = DRINKS[line[i]], x = (i % 5) * cw, y = (i / 5 | 0) * rh, cx = x + cw / 2;
+    c.fillStyle = 'rgba(40,60,90,.12)'; c.fillRect(x + 3, y + rh * 0.705, cw - 6, 3); vdSample(c, D, cx, y + rh * 0.7, rh * 0.6);
+    c.fillStyle = D.hot ? '#e23b3b' : '#2f7df0'; c.fillRect(x + 3, y + rh * 0.728, cw - 6, rh * 0.105); c.fillStyle = '#fff'; c.font = '400 ' + Math.round(rh * 0.092) + 'px ' + VD_F.d; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(D.yen), cx - cw * 0.1, y + rh * 0.784, cw * 0.6); c.font = '700 ' + Math.round(rh * 0.055) + 'px ' + VD_F.m; c.fillText('円', cx + cw * 0.32, y + rh * 0.792);
+    c.fillStyle = D.hot ? '#c22a2a' : '#1f5fc0'; c.font = '700 ' + Math.round(rh * 0.052) + 'px ' + VD_F.m; c.fillText(D.hot ? 'あったか〜い' : 'つめた〜い', cx, y + rh * 0.962, cw - 6);
+    c.fillStyle = '#1a1530'; c.fillRect(x + cw * 0.18, y + rh * 0.848, cw * 0.64, rh * 0.075);            // ボタンの受け（光る板は立体のほう）
+    if (i % 5) { c.fillStyle = 'rgba(40,60,90,.1)'; c.fillRect(x, y + 6, 1, rh - 12); }
+  }
+  for (let r = 1; r < 3; r++) { c.fillStyle = '#8f9bb8'; c.fillRect(0, r * rh - 2, w, 4); }
+}
+function vdArtPanel(c, w, h) {
+  c.fillStyle = '#2b2350'; c.fillRect(0, 0, w, h); c.textAlign = 'center'; c.textBaseline = 'middle'; const T = (t, y, px, col) => { c.font = '700 ' + px + 'px ' + VD_F.m; c.fillStyle = col || '#d9d2f5'; c.fillText(t, w / 2, y, w - 8); };
+  c.fillStyle = '#ffd65a'; c.fillRect(8, 14, w - 16, 26); c.fillStyle = '#241a3c'; c.font = '400 15px ' + VD_F.d; c.fillText('当たりつき', w / 2, 28, w - 20);
+  c.fillStyle = '#07050f'; c.fillRect(10, 52, w - 20, 62); c.strokeStyle = '#57e2c6'; c.lineWidth = 2; c.strokeRect(10, 52, w - 20, 62);            // 数字の窓（中身は立体の板）
+  T('数字がそろうと もう1本', 128, 10, '#aba0cf'); T('コイン', 208, 13); c.fillStyle = '#0c0a16'; c.fillRect(w / 2 + 10, 222, 14, 34); T('100円', 268, 11, '#aba0cf');
+  T('おつり', 318, 13); c.fillStyle = '#0c0a16'; c.fillRect(w / 2 - 22, 332, 44, 34); T('お札', 398, 12, '#aba0cf'); c.fillStyle = '#0c0a16'; c.fillRect(22, 410, w - 44, 10);
+  c.fillStyle = '#ff5c9d'; for (let i = 0; i < 3; i++) c.fillRect(20 + i * 32, 470, 22, 8);
+}
+function vdArtHead(c, w, h) {
+  const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#2f7df0'); g.addColorStop(0.5, '#fffdf6'); g.addColorStop(1, '#e23b3b'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.textBaseline = 'middle';
+  c.font = '700 ' + Math.round(h * 0.25) + 'px ' + VD_F.m; c.fillStyle = '#fff'; c.textAlign = 'left'; c.fillText('つめた〜い', 12, h / 2, w * 0.21); c.textAlign = 'right'; c.fillText('あったか〜い', w - 12, h / 2, w * 0.24);
+  c.textAlign = 'center'; c.font = '400 ' + Math.round(h * 0.46) + 'px ' + VD_F.d; c.fillStyle = '#241a3c'; c.fillText('STAR DRINK', w / 2 - w * 0.015, h / 2 + 1, w * 0.42);
+}
+function vdArtPlate(c, w, h) {
+  c.fillStyle = '#1a1530'; c.fillRect(0, 0, w, h); c.strokeStyle = '#57e2c6'; c.lineWidth = 3; c.strokeRect(5, 5, w - 10, h - 10); c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = '400 ' + Math.round(h * 0.4) + 'px ' + VD_F.d; c.fillStyle = '#ffd65a'; c.fillText('STAR DRINK', w / 2, h * 0.4, w * 0.8); c.font = '700 ' + Math.round(h * 0.18) + 'px ' + VD_F.m; c.fillStyle = '#d9d2f5'; c.fillText('▼ とりだし口 ▼', w / 2, h * 0.78);
+}
+function vdAtlasDraw(c) {
+  c.fillStyle = '#0b0817'; c.fillRect(0, 0, VDA.W, VDA.H);
+  const cell = (r, f) => { c.save(); c.beginPath(); c.rect(r[0], r[1], r[2], r[3]); c.clip(); c.translate(r[0], r[1]); try { f(r[2], r[3]); } catch (e) { /* 1枚こけても、ほかは描く */ } c.restore(); };
+  VDA.win.forEach((r, k) => cell(r, (w, h) => vdArtWin(c, w, h, k))); cell(VDA.panel, (w, h) => vdArtPanel(c, w, h)); cell(VDA.head, (w, h) => vdArtHead(c, w, h)); cell(VDA.plate, (w, h) => vdArtPlate(c, w, h));
+}
+
+/* ---- 飲みものの立体（取り出し口に落ちてくるもの・持ち物で眺めるもの）。ラベルは16本ぶんを1枚に ---- */
+let vdLabT = null;
+function vdLabelTex() {
+  if (vdLabT) return vdLabT;
+  vdLabT = V.tex(512, 512, c => { DRINKS.forEach((D, i) => { const x = (i % 4) * 128, y = (i / 4 | 0) * 128; c.fillStyle = D.c; c.fillRect(x, y, 128, 128); c.fillStyle = D.c2; c.fillRect(x, y + 44, 128, 40); c.fillStyle = 'rgba(255,255,255,.18)'; for (let k = 0; k < 5; k++) c.fillRect(x + k * 28, y, 6, 44);
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = D.c; c.font = '400 26px ' + VD_F.d; c.fillText(D.t, x + 64, y + 65, 118); c.fillStyle = D.c2; c.font = '700 13px ' + VD_F.m; c.fillText(D.ml + 'mL', x + 64, y + 106); c.fillText(D.hot ? 'HOT' : 'COLD', x + 64, y + 22); }); });
+  if (document.fonts && document.fonts.load) document.fonts.load('40px "Dela Gothic One"', VD_TEXT).then(() => { vdLabT.userData.redraw(); dirty = true; }).catch(() => {});
+  return vdLabT;
+}
+/* 飲みもの1本。底が y = 0。返すのは { g, h（高さ m）, dispose } */
+function vdDrink(n) {
+  const D = DRINKS[n % DRINKS.length], g = new T3.Group(), ds = [], M = o => { const m = new T3.MeshStandardMaterial(o); ds.push(m); return m; }, lab = vdLabelTex().clone(); lab.needsUpdate = true; lab.repeat.set(0.25, 0.25); lab.offset.set((n % 4) * 0.25, 0.75 - (n / 4 | 0) * 0.25); ds.push(lab);
+  const add = (geo, mat, y) => { const m = new T3.Mesh(geo, mat); m.position.y = y || 0; g.add(m); return m; }, metal = M({ color: 0xd0d4de, metalness: 0.9, roughness: 0.32 }); let h;
+  if (D.k === 'pet') {
+    h = 0.205; const R = 0.033, pf = [[0, 0], [R * 0.9, 0], [R, 0.008], [R, 0.135], [R * 0.86, 0.158], [0.0135, 0.182], [0.0135, 0.192]].map(q => new T3.Vector2(q[0], q[1]));
+    add(new T3.LatheGeometry(pf, 20), M({ color: D.liq, roughness: 0.12, metalness: 0, transparent: true, opacity: 0.86 }), 0); add(new T3.CylinderGeometry(R + 0.0008, R + 0.0008, 0.062, 20, 1, true), M({ map: lab, roughness: 0.55 }), 0.085); add(new T3.CylinderGeometry(0.0155, 0.0155, 0.016, 14), M({ color: D.c2 === '#ffffff' ? D.c : D.c2, roughness: 0.5 }), 0.198);
+  } else {
+    const R = D.k === 'scan' ? 0.0265 : D.ml === 250 ? 0.0265 : 0.033; h = D.k === 'scan' ? 0.104 : D.ml === 250 ? 0.134 : 0.122;
+    add(new T3.CylinderGeometry(R, R, h - 0.012, 22, 1, true), M({ map: lab, metalness: 0.55, roughness: 0.38 }), h / 2); add(new T3.CylinderGeometry(R * 0.86, R, 0.006, 22), metal, h - 0.003); add(new T3.CylinderGeometry(R, R * 0.86, 0.006, 22), metal, 0.003); add(new T3.CylinderGeometry(R * 0.8, R * 0.8, 0.002, 18), metal, h - 0.001);
+  }
+  return { g, h, dispose() { g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); for (const d of ds) d.dispose(); } };
+}
+
+NGK.vend = {
+  say: () => '飲みものを買う', act: 'この自販機で買う',
+  enter(u) {
+    const g = ngGroup(u, 1), G = { title: '自動販売機 STAR DRINK', g, disp: [] }, line = vdLine(u.n), Z = VD.Z, rnd = seeded('vend|' + Date.now() + '|' + u.n);
+    const basic = o => { const m = new T3.MeshBasicMaterial(Object.assign({ toneMapped: false, fog: false }, o)); G.disp.push(m); return m; };
+    const S = { credit: 0, t: 0, sold: -1, dropT: -1, item: null, lot: null, lotT: -1, bonus: 0, digits: [0, 0, 0, 0] };
+    // 光るボタン（見本の下）
+    const btn = new T3.InstancedMesh(new T3.BoxGeometry(0.072, 0.024, 0.01), basic({}), 15), _m = new T3.Matrix4(), _c = new T3.Color(), COLD = new T3.Color('#4aa8ff'), HOT = new T3.Color('#ff5a4a'), LIT = new T3.Color('#ffffff'); btn.frustumCulled = false;
+    for (let i = 0; i < 15; i++) { const c = vdCell(i); btn.setMatrixAt(i, _m.makeTranslation(c.x, c.y0 + 0.034, Z + 0.016)); btn.setColorAt(i, COLD); } g.add(btn); G.disp.push(btn);
+    const paint = () => { for (let i = 0; i < 15; i++) { const hot = DRINKS[line[i]].hot, on = S.credit > 0 || S.bonus > 0, blink = on && Math.floor(S.t * (S.bonus > 0 ? 8 : 2.5) + i * 0.4) % 2 === 0; _c.copy(i === S.sold && S.dropT >= 0 && S.dropT < 0.5 ? LIT : hot ? HOT : COLD).multiplyScalar(on ? (blink ? 1 : 0.72) : 0.28); btn.setColorAt(i, _c); } btn.instanceColor.needsUpdate = true; };
+    // 数字の窓（入れた金額と、当たりの4けた）
+    const dt = V.tex(192, 96, (c, w, h) => { c.fillStyle = '#07050f'; c.fillRect(0, 0, w, h); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '400 46px ' + VD_F.d; c.fillStyle = S.lot && S.lotT > 1.6 && S.lot.hit ? '#ffd65a' : '#ff5a4a'; c.fillText(S.lotT >= 0 ? S.digits.join('') : S.bonus > 0 ? 'FREE' : String(S.credit).padStart(4, ' '), w / 2, h * 0.42, w - 12); c.font = '700 15px ' + VD_F.m; c.fillStyle = '#57e2c6'; c.fillText(S.lotT >= 0 ? (S.lotT > 1.6 ? (S.lot.hit ? '当たり！ もう1本' : 'はずれ') : 'ちゅうせん中…') : S.bonus > 0 ? '好きなボタンを押してね' : S.credit ? 'ボタンを押してね' : 'コインを入れてね', w / 2, h * 0.82, w - 8); });
+    const dm = new T3.Mesh(new T3.PlaneGeometry(VD.DISP[2], VD.DISP[3]), basic({ map: dt })); dm.position.set(VD.DISP[0], VD.DISP[1], Z + 0.0115); g.add(dm); G.disp.push(dt);
+    // 取り出し口のふたと、落ちてくる1本
+    const key = new T3.DirectionalLight(0xffffff, 1.6); key.position.set(0.4, 1.4, 1.6); const tgt = new T3.Object3D(); tgt.position.set(VD.PORT[0], VD.PORT[1], Z); g.add(key, tgt); key.target = tgt;
+    const coin = new T3.Mesh(new T3.CylinderGeometry(0.0113, 0.0113, 0.0017, 18), new T3.MeshStandardMaterial({ color: 0xc9ccd6, metalness: 0.9, roughness: 0.3 })); coin.rotation.z = PI / 2; coin.visible = false; g.add(coin); G.disp.push(coin.material);
+    const pan = ngEl('div', 'ngpan', '<span>投入 <b>0</b>円</span><small></small>', ngTop), panB = pan.querySelector('b'), panS = pan.querySelector('small');
+    const row = ngEl('div', 'ngrow'), bCoin = ngBtn('100円を入れる', 'pri', () => putCoin(), row), bTake = ngBtn('取り出す', '', () => take(), row), bRet = ngBtn('おつり', '', () => refund(), row);
+    const sync = () => { panB.textContent = String(S.credit); panS.textContent = S.item ? '取り出し口に ' + DRINKS[S.item.n].n : S.bonus > 0 ? '当たり！ もう1本えらべます' : S.credit ? '見本の下のボタンを押す' : ''; bTake.disabled = !S.item || S.dropT < 0.55; bRet.disabled = !S.credit; dt.userData.redraw(); paint(); dirty = true; };
+    let coinT = -1;
+    const putCoin = () => { if (S.credit >= 500) { ngTip('500円まで入ります'); return; } if (S.lotT >= 1.6) S.lotT = -1; S.credit += 100; coinT = 0; coin.visible = true; Snd.tone(2100, 0.04, 'square', 0.05); Snd.tone(1400, 0.05, 'triangle', 0.06, 0.09); Snd.thud(0.5, 'ball'); sync(); };
+    const refund = () => { if (!S.credit) return; const n = S.credit / 100; for (let i = 0; i < n; i++) { Snd.tone(1700 + i * 60, 0.05, 'square', 0.04, i * 0.09); } toast('おつり ' + S.credit + '円'); S.credit = 0; sync(); };
+    const buy = i => {
+      const D = DRINKS[line[i]]; if (S.item) { ngTip('さきに、取り出し口の飲みものを取ってね'); return; } if (S.lotT >= 0 && S.lotT < 1.6) return;
+      if (S.bonus > 0) S.bonus--; else if (S.credit >= D.yen) S.credit -= D.yen; else { Snd.tone(220, 0.12, 'square', 0.05); ngTip(S.credit ? 'あと ' + (D.yen - S.credit) + '円 たりません（' + D.n + ' は ' + D.yen + '円）' : D.n + '　' + D.yen + '円（さきにコインを入れてね）'); return; }
+      S.sold = i; S.dropT = 0; S.lotT = -1; if (S.item) S.item.o.dispose(); const o = vdDrink(line[i]); o.g.rotation.z = PI / 2; o.g.visible = false; g.add(o.g); S.item = { n: line[i], o, r: D.k === 'pet' || (D.k === 'can' && D.ml !== 250) ? 0.033 : 0.0265 }; Snd.tone(880, 0.06, 'square', 0.06); sync();
+    };
+    const take = () => {
+      if (!S.item || S.dropT < 0.55) return; const n = S.item.n, sp = cleanSpec({ k: 'drink', n }); g.remove(S.item.o.g); S.item.o.dispose(); S.item = null; S.dropT = -1; S.sold = -1;
+      const e = bagAdd(sp, { title: '自動販売機 ' + (u.n + 1), g: null }); sync(); showPrize(sp, e, 'vend');
+    };
+    G.step = dtm => {
+      S.t += dtm; let ch = false;
+      if (coinT >= 0) { coinT += dtm; const k = Math.min(1, coinT / 0.22); coin.position.set(VD.COIN[0] + 0.03, VD.COIN[1] + 0.02 - 0.02 * k, Z + 0.1 - 0.09 * k); if (k >= 1) { coinT = -1; coin.visible = false; } ch = true; }
+      if (S.dropT >= 0 && S.item) {
+        const t0 = S.dropT; S.dropT += dtm; const k = Math.min(1, S.dropT / 0.5), b = k < 1 ? 0 : Math.max(0, 0.012 * Math.exp(-(S.dropT - 0.5) * 9) * Math.abs(Math.cos((S.dropT - 0.5) * 22)));
+        S.item.o.g.position.set(VD.PORT[0] + S.item.o.h / 2, VD.PORT[1] - 0.094 + S.item.r + (1 - k * k) * 0.13 + b, Z + 0.012 + S.item.r); S.item.o.g.visible = k > 0.3; ch = S.dropT < 1.2 || ch;
+        if (t0 < 0.5 && S.dropT >= 0.5) { Snd.thud(1.9, 'box'); Snd.tone(70, 0.18, 'sine', 0.2); S.lot = vdLotto(rnd); S.lotT = 0; sync(); }
+      }
+      if (S.lotT >= 0) {
+        const t0 = S.lotT; S.lotT += dtm; if (S.lotT < 1.6) { for (let i = 0; i < 4; i++) S.digits[i] = S.lotT > 0.5 + i * 0.3 ? S.lot.d[i] : Math.floor(Math.random() * 10); if (Math.floor(S.lotT * 14) !== Math.floor(t0 * 14)) { Snd.tone(1200, 0.02, 'square', 0.025); dt.userData.redraw(); } ch = true; }
+        if (t0 < 1.6 && S.lotT >= 1.6) { S.digits = S.lot.d.slice(); if (S.lot.hit) { S.bonus++; Snd.win(); ngBanner('当たり！ もう1本', 1600); } else Snd.tone(330, 0.12, 'triangle', 0.06); sync(); }
+        if (S.lotT > 4.5) { S.lotT = -1; sync(); }
+      }
+      if (S.credit > 0 || S.bonus > 0) { paint(); ch = true; }
+      if (ch) dirty = true;
+    };
+    // 見本の下のボタン・硬貨の口・取り出し口を、じかにさわる
+    const ro = new T3.Vector3(), rd = new T3.Vector3();
+    G.down = e => {
+      if (!e || e.clientX == null) return; ngRay(e, g, ro, rd); if (Math.abs(rd.z) < 1e-6) return; const t = (Z + 0.01 - ro.z) / rd.z; if (t <= 0) return; const x = ro.x + rd.x * t, y = ro.y + rd.y * t;
+      for (let i = 0; i < 15; i++) { const c = vdCell(i); if (Math.abs(x - c.x) < c.cw / 2 && y > c.y0 && y < c.y0 + c.rh) { buy(i); return; } }
+      if (Math.abs(x - VD.COIN[0]) < 0.11 && Math.abs(y - VD.COIN[1]) < 0.09) putCoin(); else if (Math.abs(x - VD.LEVER[0]) < 0.1 && Math.abs(y - VD.LEVER[1]) < 0.08) refund(); else if (Math.abs(x - VD.PORT[0]) < VD.PORT[2] / 2 + 0.03 && Math.abs(y - VD.PORT[1]) < VD.PORT[3] / 2 + 0.05) take();
+    };
+    G.key = (e, dn) => { if (!dn || e.repeat || e.target.tagName === 'BUTTON') return false; if (e.key === 'c' || e.key === 'C' || e.key === ' ') { putCoin(); return true; } if (e.key === 'Enter') { take(); return true; } if (e.key >= '1' && e.key <= '9') { buy(+e.key - 1); return true; } return false; };
+    G.pose = (p, q) => ngFit(g, [0, 1.32, 1.55], 0, -0.08, [[-0.52, 0.1, Z], [0.52, 0.1, Z], [-0.52, 1.84, Z], [0.52, 1.84, Z]], p, q);
+    G.drop = () => { if (S.item) { const sp = cleanSpec({ k: 'drink', n: S.item.n }); bagAdd(sp, { title: '自動販売機 ' + (u.n + 1), g: null }); toast(DRINKS[S.item.n].n + ' を持ち物に入れました'); g.remove(S.item.o.g); S.item.o.dispose(); S.item = null; } if (S.credit) toast('おつり ' + S.credit + '円'); save(); };
+    G.tip = coarse ? 'コインを入れて、見本の下のボタンをタップ。落ちてきたら、取り出し口をタップ' : 'コインを入れて（C キー）、見本の下のボタンをクリック。落ちてきたら、取り出し口をクリック';
+    G.test = { S: () => S, putCoin, buy, take, line };
+    sync(); return G;
+  }
+};
+
+/* ---------------- 水槽の絵・形・動き ----------------
+   動かない物（台・枠・砂・岩・サンゴ・石・流木）は、店のほかの置き物と同じメッシュに焼く（aquaStatic）。
+   動く物は水槽ごとに4つ：魚（1つの形をまとめて描く）、ゆれる物（イソギンチャクの触手・水草）、泡、砂の上の光のゆらぎ。それとガラス。
+   どれも式で動くので、CPU の仕事は「時刻を進める」と「描き直しを頼む」だけ。
+   距離別の軽量描画（Aqua.lod）：
+     近い（7m まで）    … 全部の魚・泡・光のゆらぎ。毎コマ描き直す
+     中くらい（16m まで）… 魚は6割・泡なし。1秒に12回だけ描き直す
+     遠い（40m まで）    … 魚は3割・光のゆらぎなし・名前のなぐり書きなし。水槽のためには描き直さない（歩いて画面が変わるときに、ついでに動く）
+     それより遠い・ほかの階 … 動く物は描かない（焼いた水槽だけが見える）
+   画面に入っていない水槽は、近くても描き直しを頼まない。 */
+
+/* 体の輪郭。t = 0（鼻先）〜1（尾のつけね）、返すのは絵の高さを1としたときの半分の高さ */
+const aqProf = t => 0.31 * Math.pow(Math.max(0, Math.sin(PI * Math.pow(t, 0.62))), 0.8) + 0.04 * t;
+const aqWide = t => Math.pow(Math.max(0, Math.sin(PI * Math.pow(t, 0.55))), 0.7) * (1 - 0.5 * t);
+const AQ_S0 = 0.02, AQ_S1 = 0.8;            // 体は、絵の横幅の 2%〜80%（その後ろは尾びれ）
+
+/* ---- 魚の絵（横から見た姿を8種類、1枚に。1マス 256×128） ---- */
+let aqFishT = null;
+function aqFishTex() {
+  if (aqFishT) return aqFishT;
+  aqFishT = V.tex(512, 512, c => {
+    c.clearRect(0, 0, 512, 512);
+    const draw = (cell, fn) => { const ox = (cell % 2) * 256, oy = (cell >> 1) * 128; c.save(); c.beginPath(); c.rect(ox + 1, oy + 1, 254, 126); c.clip(); c.translate(ox, oy); fn(); c.restore(); };
+    const X = s => s * 256, Y = v => (0.5 - v) * 128, S = t => AQ_S0 + (AQ_S1 - AQ_S0) * t;
+    const body = () => { c.beginPath(); for (let i = 0; i <= 28; i++) { const t = i / 28; c.lineTo(X(S(t)), Y(aqProf(t))); } for (let i = 28; i >= 0; i--) { const t = i / 28; c.lineTo(X(S(t)), Y(-aqProf(t))); } c.closePath(); };
+    const poly = (pts, fill, edge, lw) => { c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1])))); c.closePath(); c.fillStyle = fill; c.fill(); if (edge) { c.strokeStyle = edge; c.lineWidth = lw || 2; c.lineJoin = 'round'; c.stroke(); } };
+    // ひれ。背びれ・しりびれは、体の輪郭に沿って a〜b のあいだに高さ h で立てる
+    const fin = (a, b, h, up, fill, edge, lw) => { const pts = [], N = 10; for (let i = 0; i <= N; i++) { const t = a + (b - a) * i / N, k = Math.sin(PI * Math.pow(i / N, 0.75)); pts.push([S(t), (aqProf(t) + h * (0.25 + 0.75 * k)) * (up ? 1 : -1)]); } for (let i = N; i >= 0; i--) { const t = a + (b - a) * i / N; pts.push([S(t), (aqProf(t) - 0.03) * (up ? 1 : -1)]); } poly(pts, fill, edge, lw); };
+    const tail = (kind, h, fill, edge, lw) => { const x0 = AQ_S1 - 0.03, pts = kind === 'fork' ? [[x0, 0.04], [0.99, h], [0.9, 0], [0.99, -h], [x0, -0.04]] : kind === 'round' ? [[x0, 0.04], [0.9, h], [0.975, h * 0.6], [0.99, 0], [0.975, -h * 0.6], [0.9, -h], [x0, -0.04]] : [[x0, 0.04], [0.985, h], [0.955, 0], [0.985, -h], [x0, -0.04]]; poly(pts, fill, edge, lw); };
+    const shade = () => { const g = c.createLinearGradient(0, Y(0.33), 0, Y(-0.33)); g.addColorStop(0, 'rgba(0,0,0,.16)'); g.addColorStop(0.3, 'rgba(255,255,255,.14)'); g.addColorStop(0.62, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.22)'); c.fillStyle = g; c.fillRect(0, 0, 256, 128); };
+    const eye = (t, v, r, iris) => { c.fillStyle = iris; c.beginPath(); c.arc(X(S(t)), Y(v), r, 0, PI * 2); c.fill(); c.fillStyle = '#0a0a10'; c.beginPath(); c.arc(X(S(t)), Y(v), r * 0.6, 0, PI * 2); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(X(S(t)) - r * 0.25, Y(v) - r * 0.25, r * 0.22, 0, PI * 2); c.fill(); };
+    const inBody = fn => { c.save(); body(); c.clip(); fn(); shade(); c.restore(); };
+    const bar = (t, w, col) => { c.fillStyle = col; c.fillRect(X(S(t - w / 2)), 0, X(S(t + w / 2)) - X(S(t - w / 2)), 128); };
+    // 0 カクレクマノミ：だいだいに白い帯3本（黒いふち）。まん中の帯は、上で前へふくらむ
+    draw(0, () => {
+      const O = '#f9851a', K = '#17120f';
+      tail('round', 0.2, O, K, 4); fin(0.2, 0.52, 0.1, true, O, K, 3); fin(0.56, 0.88, 0.11, true, O, K, 3); fin(0.58, 0.88, 0.11, false, O, K, 3); poly([[S(0.3), -0.2], [S(0.42), -0.4], [S(0.5), -0.25]], O, K, 3);
+      inBody(() => { c.fillStyle = O; c.fillRect(0, 0, 256, 128); bar(0.27, 0.105, K); bar(0.27, 0.07, '#f8f8f2'); c.fillStyle = K; c.beginPath(); c.moveTo(X(S(0.5)), Y(0.4)); c.lineTo(X(S(0.72)), Y(0.4)); c.lineTo(X(S(0.7)), Y(-0.4)); c.lineTo(X(S(0.56)), Y(-0.4)); c.closePath(); c.fill(); c.fillStyle = '#f8f8f2'; c.beginPath(); c.moveTo(X(S(0.525)), Y(0.4)); c.lineTo(X(S(0.695)), Y(0.4)); c.lineTo(X(S(0.675)), Y(-0.4)); c.lineTo(X(S(0.585)), Y(-0.4)); c.closePath(); c.fill(); bar(0.965, 0.1, K); bar(0.97, 0.06, '#f8f8f2'); });
+      eye(0.12, 0.05, 5.5, '#d9c9a8');
+    });
+    // 1 ナンヨウハギ：青に、目から尾へ黒い模様（中に青い窓）。尾びれは黄色で、上下が黒
+    draw(1, () => {
+      const B = '#1546e0', K = '#05060c';
+      poly([[AQ_S1 - 0.03, 0.04], [0.985, 0.24], [0.955, 0], [0.985, -0.24], [AQ_S1 - 0.03, -0.04]], K); poly([[AQ_S1 - 0.02, 0.025], [0.97, 0.15], [0.945, 0], [0.97, -0.15], [AQ_S1 - 0.02, -0.025]], '#fad41f');
+      fin(0.22, 0.95, 0.075, true, K, B, 2); fin(0.5, 0.95, 0.07, false, K, B, 2); poly([[S(0.28), -0.05], [S(0.42), -0.16], [S(0.4), -0.02]], '#fad41f', K, 1.5);
+      inBody(() => { const g = c.createLinearGradient(0, Y(0.33), 0, Y(-0.33)); g.addColorStop(0, '#0f3ad0'); g.addColorStop(1, '#2f6af5'); c.fillStyle = g; c.fillRect(0, 0, 256, 128);
+        c.fillStyle = K; c.beginPath(); c.moveTo(X(S(0.16)), Y(0.1)); c.quadraticCurveTo(X(S(0.3)), Y(0.34), X(S(0.55)), Y(0.34)); c.lineTo(X(S(1)), Y(0.06)); c.lineTo(X(S(1)), Y(-0.03)); c.quadraticCurveTo(X(S(0.8)), Y(-0.02), X(S(0.62)), Y(-0.1)); c.quadraticCurveTo(X(S(0.5)), Y(0.0), X(S(0.3)), Y(0.03)); c.closePath(); c.fill();
+        c.fillStyle = '#2458ee'; c.beginPath(); c.ellipse(X(S(0.47)), Y(0.135), X(S(0.47)) - X(S(0.3)), 12, -0.06, 0, PI * 2); c.fill(); });
+      eye(0.13, 0.085, 5, '#c9c2a0');
+    });
+    // 2 キイロハギ：全身が黄色。背びれ・しりびれが高い。尾のつけねに白いとげ
+    draw(2, () => {
+      const Yl = '#fcd80f', E = '#d9a800';
+      tail('cut', 0.2, Yl, E, 2); fin(0.16, 0.97, 0.15, true, Yl, E, 2); fin(0.42, 0.97, 0.14, false, Yl, E, 2); poly([[S(0.3), -0.05], [S(0.44), -0.14], [S(0.4), -0.01]], '#ffe95a', E, 1.5);
+      poly([[0.0, -0.035], [S(0.1), 0.06], [S(0.12), -0.11]], Yl, E, 2);
+      inBody(() => { c.fillStyle = Yl; c.fillRect(0, 0, 256, 128); c.fillStyle = 'rgba(160,110,0,.22)'; c.fillRect(0, 0, X(S(0.1)), 128); });
+      c.fillStyle = '#fbfbf6'; c.beginPath(); c.ellipse(X(S(0.93)), Y(0.0), 6, 2.2, 0, 0, PI * 2); c.fill(); eye(0.15, 0.1, 5, '#e9d9a0');
+    });
+    // 3 ルリスズメダイ：るり色。目を通る黒い線。尾びれは、だいだい
+    draw(3, () => {
+      const L = '#0d50fa';
+      tail('fork', 0.21, '#fa9a1f', '#c96a00', 2); fin(0.2, 0.9, 0.09, true, '#0b3fd0', '#082a9a', 2); fin(0.55, 0.9, 0.09, false, '#0b3fd0', '#082a9a', 2); poly([[S(0.3), -0.18], [S(0.42), -0.36], [S(0.48), -0.22]], '#0b3fd0');
+      inBody(() => { const g = c.createLinearGradient(0, Y(0.33), 0, Y(-0.33)); g.addColorStop(0, '#2f6cff'); g.addColorStop(1, '#0a3ad0'); c.fillStyle = g; c.fillRect(0, 0, 256, 128); c.strokeStyle = 'rgba(4,6,30,.7)'; c.lineWidth = 3; c.beginPath(); c.moveTo(X(S(0.0)), Y(0.0)); c.lineTo(X(S(0.3)), Y(0.12)); c.stroke(); c.fillStyle = 'rgba(250,150,40,.55)'; c.fillRect(0, 0, X(S(0.06)), 128); });
+      eye(0.13, 0.06, 5, '#9fb6e8');
+    });
+    // 4 デバスズメダイ：うすい青緑。おなかは銀色。尾は二またで、すける
+    draw(4, () => {
+      tail('fork', 0.22, '#bfe9d8', '#8fc9b4', 1.5); fin(0.2, 0.9, 0.085, true, '#bfe9d8', '#8fc9b4', 1.5); fin(0.55, 0.9, 0.085, false, '#cfeee2', '#8fc9b4', 1.5); poly([[S(0.3), -0.18], [S(0.4), -0.34], [S(0.48), -0.22]], '#d8f2ea');
+      inBody(() => { const g = c.createLinearGradient(0, Y(0.33), 0, Y(-0.33)); g.addColorStop(0, '#6fd8ac'); g.addColorStop(0.55, '#a8e6cf'); g.addColorStop(1, '#dcefe9'); c.fillStyle = g; c.fillRect(0, 0, 256, 128); c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 1; for (let i = 0; i < 9; i++) { c.beginPath(); c.arc(X(S(0.2 + i * 0.09)), Y(0), 26, -0.9, 0.9); c.stroke(); } });
+      eye(0.13, 0.06, 5, '#dfeee6');
+    });
+    // 5・6 ネオンテトラ／カージナルテトラ：目から背へ光る青緑のすじ、その下に赤（ネオンは後ろ半分、カージナルは全部）
+    for (const card of [0, 1]) draw(5 + card, () => {
+      const F = '#c9d6dc';
+      tail('fork', 0.3, F, '#9fb0b8', 1.5); fin(0.42, 0.62, 0.16, true, F, '#9fb0b8', 1.5); fin(0.55, 0.85, 0.14, false, F, '#9fb0b8', 1.5); poly([[S(0.8), 0.07], [S(0.86), 0.13], [S(0.88), 0.06]], F);
+      inBody(() => { const g = c.createLinearGradient(0, Y(0.33), 0, Y(-0.33)); g.addColorStop(0, '#2f3f4a'); g.addColorStop(0.42, '#55676f'); g.addColorStop(0.62, '#cfd9dc'); g.addColorStop(1, '#e6ecee'); c.fillStyle = g; c.fillRect(0, 0, 256, 128);
+        c.fillStyle = '#ee2a1c'; c.beginPath(); c.moveTo(X(S(card ? 0.16 : 0.5)), Y(card ? 0.02 : 0.05)); c.lineTo(X(S(1)), Y(0.07)); c.lineTo(X(S(1)), Y(-0.06)); c.lineTo(X(S(card ? 0.16 : 0.52)), Y(card ? -0.2 : -0.16)); c.closePath(); c.fill();
+        const ir = c.createLinearGradient(X(S(0.1)), 0, X(S(0.85)), 0); ir.addColorStop(0, '#10b4f5'); ir.addColorStop(0.5, '#22ecc0'); ir.addColorStop(1, '#10b4f5'); c.strokeStyle = ir; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath(); c.moveTo(X(S(0.14)), Y(0.1)); c.quadraticCurveTo(X(S(0.5)), Y(0.19), X(S(0.82)), Y(0.1)); c.stroke(); c.lineCap = 'butt'; });
+      eye(0.1, 0.07, 6, '#cfe3ea');
+    });
+    // 7 ラミーノーズテトラ：銀色、頭が赤い。尾びれに黒と白のしま
+    draw(7, () => {
+      const F = '#d3dde0';
+      tail('fork', 0.3, '#f4f4f0', '#9fb0b8', 1.5); c.save(); c.beginPath(); c.rect(X(AQ_S1 - 0.02), 0, 60, 128); c.clip(); c.strokeStyle = '#0c0c10'; c.lineWidth = 6; for (const v of [0.19, 0, -0.19]) { c.beginPath(); c.moveTo(X(0.8), Y(v * 0.3)); c.lineTo(X(1.0), Y(v * 1.25)); c.stroke(); } c.restore();
+      fin(0.42, 0.62, 0.15, true, F, '#9fb0b8', 1.5); fin(0.55, 0.85, 0.13, false, F, '#9fb0b8', 1.5);
+      inBody(() => { const g = c.createLinearGradient(0, Y(0.33), 0, Y(-0.33)); g.addColorStop(0, '#6c7a84'); g.addColorStop(0.5, '#c4ced2'); g.addColorStop(1, '#e8ecee'); c.fillStyle = g; c.fillRect(0, 0, 256, 128); const h = c.createLinearGradient(0, 0, X(S(0.34)), 0); h.addColorStop(0, '#ee2418'); h.addColorStop(0.7, '#ee2418'); h.addColorStop(1, 'rgba(238,36,24,0)'); c.fillStyle = h; c.fillRect(0, 0, X(S(0.34)), 128); });
+      eye(0.1, 0.07, 6, '#f0c0b8');
+    });
+  });
+  aqFishT.userData.keep = true; return aqFishT;
+}
+
+/* ---- 形 ---- */
+let aqG = null;
+function aqGeos() {
+  if (aqG) return aqG;
+  // 魚：体（輪を9つ、1つの輪は6点）と、ひれの板（絵の全体を1枚。体の外にはみ出した所＝ひれだけが見える）。x = 絵の横（0〜1）、y = 絵の高さを1とした上下、z = 厚み（−1〜1）
+  const p = [], n = [], ix = [], NR = 9, NA = 6;
+  for (let i = 0; i < NR; i++) { const t = i / (NR - 1), s = AQ_S0 + (AQ_S1 - AQ_S0) * t, hh = aqProf(t), ww = aqWide(t); for (let k = 0; k < NA; k++) { const a = k / NA * PI * 2; p.push(s, Math.cos(a) * hh, Math.sin(a) * ww); n.push(0, Math.cos(a), Math.sin(a)); } }
+  for (let i = 0; i < NR - 1; i++) for (let k = 0; k < NA; k++) { const a = i * NA + k, b = i * NA + (k + 1) % NA, c = a + NA, d = b + NA; ix.push(a, c, b, b, c, d); }
+  const q0 = p.length / 3; for (const [x, y] of [[0, 0.5], [1, 0.5], [0, -0.5], [1, -0.5]]) { p.push(x, y, 0); n.push(0, 0, 1); } ix.push(q0, q0 + 2, q0 + 1, q0 + 1, q0 + 2, q0 + 3);
+  const fish = { p: new T3.Float32BufferAttribute(p, 3), n: new T3.Float32BufferAttribute(n, 3), i: ix, tris: ix.length / 3 };
+  // ゆれる物：細長い板（6段）。x = 幅（−0.5〜0.5）、y = 高さ（0〜1）
+  const sp = [], si = []; for (let i = 0; i <= 5; i++) { sp.push(-0.5, i / 5, 0, 0.5, i / 5, 0); if (i < 5) { const a = i * 2; si.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); } }
+  const sway = { p: new T3.Float32BufferAttribute(sp, 3), i: si, tris: si.length / 3 };
+  // 岩：ごつごつした玉（面ごとに色むら）。サンゴの枝・流木：5角のとがった筒（根もと → 先で色が変わる）
+  const mix = (g, f) => { const P = g.attributes.position, a = new Float32Array(P.count); for (let i = 0; i < P.count; i++) a[i] = f(P.getX(i), P.getY(i), P.getZ(i), i); g.setAttribute('aMix', new T3.BufferAttribute(a, 1)); return g; };
+  const rr = seeded('水槽の岩'), ico = new T3.IcosahedronGeometry(0.5, 1), IP = ico.attributes.position, jig = new Map();
+  for (let i = 0; i < IP.count; i++) { const key = IP.getX(i).toFixed(3) + ',' + IP.getY(i).toFixed(3) + ',' + IP.getZ(i).toFixed(3); let k = jig.get(key); if (k == null) { k = 0.78 + rr() * 0.44; jig.set(key, k); } IP.setXYZ(i, IP.getX(i) * k, IP.getY(i) * k, IP.getZ(i) * k); }
+  ico.computeVertexNormals(); const rock = mix(ico, (x, y, z, i) => { const f = Math.floor(i / 3); return ((f * 7919) % 13) / 13 * 0.8 + (y > 0.1 ? 0.2 : 0); });
+  const cone = mix(new T3.ConeGeometry(0.5, 1, 5, 1), (x, y) => y + 0.5), disc = mix(new T3.CylinderGeometry(0.5, 0.42, 1, 9), (x, y, z) => Math.min(1, Math.hypot(x, z) * 2.1) * (y > 0 ? 1 : 0.3));
+  for (const g of [rock, cone, disc]) g.userData.keep = true;
+  return aqG = { fish, sway, rock, cone, disc };
+}
+
+/* ---- 材質（シェーダ）。時刻 AQ.uT は全部の水槽で共通 ---- */
+const AQ_VS_FISH = `
+attribute vec4 iA; attribute vec4 iB; attribute vec4 iC; attribute float iD;
+uniform float uT; uniform vec4 uFeed;
+varying vec2 vUv; varying float vSh; varying float vDp;
+void main() {
+  float t = uT * iB.w + iC.x, a1 = t, a2 = t * 0.63 + iC.x * 1.7, a3 = t * 1.71 + iC.x * 2.3 + 1.0;
+  vec3 c = iA.xyz + vec3(iB.x * sin(a1), iB.y * sin(a2), iB.z * sin(a3));
+  vec3 v = vec3(iB.x * cos(a1), iB.y * 0.4 * cos(a2), iB.z * 1.71 * cos(a3));
+  vec3 wob = vec3(sin(uT * 1.3 + iD * 17.0), sin(uT * 1.7 + iD * 11.0), sin(uT * 1.1 + iD * 7.0));
+  c += 0.025 * wob;
+  if (uFeed.w > 0.001) { vec3 tg = uFeed.xyz + vec3(0.2 * sin(iD * 40.0 + uT * 0.9), -0.05 - 0.09 * fract(iD * 7.3), 0.1 * sin(iD * 23.0 + uT * 1.3)); v = mix(v, (tg - c) * 1.5 + vec3(0.03 * cos(uT * 2.0 + iD * 30.0), 0.0, 0.0), uFeed.w * 0.9); c = mix(c, tg, uFeed.w * 0.86); }
+  vec3 f = normalize(v + vec3(1e-4, 0.0, 0.0));
+  vec3 r = normalize(cross(vec3(0.0, 1.0, 0.0), f) + vec3(0.0, 0.0, 1e-5));
+  vec3 u = cross(f, r);
+  float L = iA.w, s = position.x;
+  float bend = sin(s * 5.5 - uT * (6.0 + 4.0 * fract(iD * 3.7)) - iD * 9.0) * s * s * 0.1;
+  vec3 p = c + f * ((0.45 - s) * L) + u * (position.y * iC.y * L) + r * ((position.z * iC.z + bend) * L);
+  vec3 nn = normalize(u * normal.y + r * normal.z);
+  vSh = 0.78 + 0.3 * nn.y + 0.1 * abs(nn.z);
+  vDp = clamp((0.35 - p.z) / 0.7, 0.0, 1.0);
+  vUv = vec2((mod(iC.w, 2.0) + s) * 0.5, 1.0 - (floor(iC.w * 0.5) + 0.5 - position.y) * 0.25);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+}`;
+const AQ_FS_FISH = `
+uniform sampler2D map; uniform vec3 uWater;
+varying vec2 vUv; varying float vSh; varying float vDp;
+void main() {
+  vec4 tx = texture2D(map, vUv); if (tx.a < 0.5) discard;
+  vec3 col = mix(tx.rgb * vSh, uWater, 0.06 + 0.26 * vDp);
+  gl_FragColor = vec4(col, 1.0);
+  #include <colorspace_fragment>
+}`;
+const AQ_VS_SWAY = `
+attribute vec4 iP; attribute vec4 iS; attribute vec3 iCa; attribute vec3 iCb; attribute float iTl;
+uniform float uT; varying vec3 vCol;
+void main() {
+  float h = position.y, yaw = iP.w, tl = iTl * h, al = h * iS.x;
+  vec3 dir = vec3(cos(yaw), 0.0, sin(yaw)), wd = vec3(-sin(yaw), 0.0, cos(yaw));
+  float sw = sin(uT * 1.25 + iS.w + h * 2.2) * h * h * iS.z;
+  vec3 p = iP.xyz + vec3(0.0, cos(tl) * al, 0.0) + dir * (sin(tl) * al) + wd * (position.x * iS.y * (1.0 - 0.45 * h * h)) + vec3(sw, 0.0, sw * 0.35);
+  vCol = mix(iCa, iCb, h * h) * (0.78 + 0.22 * h);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+}`;
+const AQ_FS_SWAY = `
+varying vec3 vCol;
+void main() { gl_FragColor = vec4(vCol, 1.0);
+  #include <colorspace_fragment>
+}`;
+const AQ_VS_BUB = `
+attribute vec3 aB; uniform float uT; uniform float uPx; uniform float uH; uniform float uT0; uniform float uDir;
+varying float vA;
+void main() {
+  float k = uT0 > 0.0 ? clamp((uT - uT0) * aB.y - aB.x * 0.6, 0.0, 1.0) : fract(uT * aB.y + aB.x);
+  vec3 p = position + vec3(sin(uT * 3.0 + aB.x * 40.0) * 0.012, uDir * k * uH, 0.0);
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  gl_PointSize = aB.z * uPx / max(0.2, -mv.z); vA = smoothstep(0.0, 0.05, k) * smoothstep(1.0, 0.93, k);
+  gl_Position = projectionMatrix * mv;
+}`;
+const AQ_FS_BUB = `
+uniform vec3 uCol; uniform float uSolid; varying float vA;
+void main() {
+  float d = length(gl_PointCoord - 0.5) * 2.0; if (d > 1.0) discard;
+  float rim = smoothstep(0.5, 0.95, d);
+  gl_FragColor = vec4(uCol * mix(0.6 + 0.6 * rim, 1.0, uSolid), mix(0.22 + 0.6 * rim, 1.0, uSolid) * vA);
+  #include <colorspace_fragment>
+}`;
+const AQ_VS_CAU = `varying vec2 vP; void main() { vP = position.xy * 11.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const AQ_FS_CAU = `
+uniform float uT; uniform vec3 uCol; varying vec2 vP;
+void main() {
+  vec2 q = vP + 0.4 * vec2(sin(vP.y * 1.7 + uT * 0.9), cos(vP.x * 1.3 - uT * 0.7));
+  float a = sin(q.x * 3.1 + uT * 0.6) + sin(q.y * 2.7 - uT * 0.5) + sin((q.x + q.y) * 2.2 + uT * 0.4);
+  float k = pow(0.5 + 0.5 * sin(a * 1.9), 6.0);
+  gl_FragColor = vec4(uCol * k, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+/* ---- 動かない物を焼く（bk に足す。P は台の置き方）。ti = 水槽の種類（0: 1階のサンゴ礁、1: 2階の水草、2: 3階のサンゴ礁） ---- */
+function aquaStatic(bk, P, ti) {
+  const T = AQ_TYPES[ti % AQ_TYPES.length], G = aqGeos(), r = seeded('水槽の中|' + ti), M = new T3.Matrix4(), q = new T3.Quaternion(), e = new T3.Euler(), v3 = new T3.Vector3(), s3 = new T3.Vector3();
+  const B = (w, h, d, x, y, z, c, g) => bk.box(w, h, d, x, y, z, c, g || 0, 0, 0, P);
+  const put = (geo, x, y, z, sx, sy, sz, rx, ry, rz, c, g, c2) => bk.add(geo, M.compose(v3.set(x, y, z), q.setFromEuler(e.set(rx || 0, ry || 0, rz || 0)), s3.set(sx, sy, sz)).premultiply(P), c, g || 0, false, c2 || null);
+  const CAB = [Cc('#2a2140'), Cc('#4a3324'), Cc('#1f2a3a')][ti % 3], BLK = Cc('#0d0b14'), hw = AQ.W / 2, hd = AQ.D / 2;
+  // 台・枠・ふた（明かりつき）
+  B(2.56, 0.74, 0.8, 0, 0.4, 0, CAB); B(2.6, 0.06, 0.84, 0, 0.03, 0, BLK); B(2.6, 0.05, 0.84, 0, 0.785, 0, BLK);
+  for (const x of [-0.85, 0, 0.85]) { B(0.012, 0.62, 0.01, x - 0.425, 0.41, 0.401, BLK); B(0.02, 0.14, 0.02, x + 0.36, 0.45, 0.408, STEEL); } B(0.012, 0.62, 0.01, 1.275, 0.41, 0.401, BLK);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) B(0.03, AQ.Y1 - AQ.Y0, 0.03, sx * (hw + 0.015), (AQ.Y1 + AQ.Y0) / 2, sz * (hd + 0.015), BLK);
+  B(2.6, 0.03, 0.03, 0, AQ.Y1 - 0.005, hd + 0.015, BLK); B(2.6, AQ.TOP - AQ.Y1 - 0.01, 0.84, 0, (AQ.TOP + AQ.Y1) / 2 + 0.005, 0, CAB); B(2.62, 0.03, 0.86, 0, AQ.TOP - 0.015, 0, BLK);
+  bk.plane(2.3, 0.6, 0, AQ.Y1 + 0.004, 0, T.reef ? Cc('#cfe6ff') : Cc('#fff6d8'), 2, PI / 2, 0, 0, null, P);
+  { const c0 = T.reef ? Cc('#06174a') : Cc('#0d2a26'), c1 = T.reef ? Cc('#2f86e0') : Cc('#9fd9cc'), h = AQ.Y1 - AQ.Y0, y = (AQ.Y1 + AQ.Y0) / 2; bk.plane(AQ.W, h, 0, y, -hd + 0.004, c0, 1, 0, 0, 0, c1, P); for (const s of [-1, 1]) { bk.plane(AQ.D, h, s * (hw - 0.004), y, 0, c0, 1, 0, -s * PI / 2, 0, c1, P); B(0.02, h, AQ.D, s * (hw + 0.012), y, 0, BLK); } }
+  if (T.reef) {
+    B(AQ.W, AQ.SAND - AQ.Y0, AQ.D, 0, (AQ.SAND + AQ.Y0) / 2, 0, Cc('#d6cbb0'), 0.75);
+    const R1 = Cc('#77707c'), R2 = Cc('#9c6e9a'), R3 = Cc('#8272a2'), R4 = Cc('#6f8a66');
+    const rock = (x, y, z, sx, sy, sz, c2) => put(G.rock, x, y, z, sx, sy, sz, r.range(-0.4, 0.4), r.range(0, 6.28), r.range(-0.4, 0.4), R1, 0.72, c2 || R2);
+    const acro = (x, y, z, n, h, c1, c2) => { for (let i = 0; i < n; i++) { const a = i / n * PI * 2 + r.range(-0.3, 0.3), tl = i ? r.range(0.35, 0.85) : 0, hh = h * r.range(0.7, 1.1); put(G.cone, x + Math.sin(a) * Math.sin(tl) * hh * 0.5, y + Math.cos(tl) * hh * 0.5, z + Math.cos(a) * Math.sin(tl) * hh * 0.5, 0.035, hh, 0.035, Math.cos(a) * tl, 0, -Math.sin(a) * tl, c1, 1, c2); } };
+    const plate = (x, y, z, d, tilt, c1, c2) => put(G.disc, x, y, z, d, 0.02, d * 0.85, tilt, r.range(0, 6.28), r.range(-0.2, 0.2), c1, 1, c2);
+    const zoa = (x, y, z, n) => { const cs = [Cc('#ff5cae'), Cc('#3fe0c8'), Cc('#ff9a3c'), Cc('#b6ff4a')]; for (let i = 0; i < n; i++) put(G.disc, x + r.range(-0.07, 0.07), y + r.range(-0.03, 0.03), z + r.range(-0.03, 0.03), 0.04, 0.012, 0.04, 0.9, 0, 0, cs[i % 4], 2, Cc('#fffbe0')); };
+    if (ti % 3 === 0) {
+      rock(-0.72, 0.98, -0.08, 0.56, 0.36, 0.42); rock(-0.93, 1.1, -0.15, 0.34, 0.42, 0.3, R3); rock(-0.5, 1.0, -0.19, 0.34, 0.3, 0.26); rock(0.55, 0.97, -0.08, 0.62, 0.32, 0.44, R3); rock(0.83, 1.12, -0.16, 0.36, 0.4, 0.3); rock(0.28, 0.98, -0.2, 0.32, 0.26, 0.24, R4); rock(-0.1, 0.91, -0.2, 0.36, 0.16, 0.24); rock(1.05, 0.93, 0.1, 0.2, 0.14, 0.18, R4);
+      acro(-0.9, 1.3, -0.13, 9, 0.24, Cc('#4a3fc8'), Cc('#c9bcff')); acro(0.86, 1.31, -0.15, 7, 0.18, Cc('#2f9a6a'), Cc('#c8ffd0'));
+      plate(-0.5, 1.15, -0.12, 0.26, 0.25, Cc('#c85a1e'), Cc('#ffb060')); plate(-0.42, 1.21, -0.16, 0.2, -0.2, Cc('#c85a1e'), Cc('#ffb060')); plate(-0.58, 1.1, -0.04, 0.17, 0.4, Cc('#a84a8a'), Cc('#ff9ad8'));
+      put(G.disc, 0.55, 1.12, -0.02, 0.2, 0.05, 0.2, 0, 0, 0, Cc('#b98a5c'), 0.9, Cc('#e0c090'));
+      put(CYL, -0.1, 1.02, -0.2, 0.05, 0.12, 0.05, 0, 0, 0.15, Cc('#c9a888'), 0.9); put(BALL, -0.09, 1.1, -0.2, 0.2, 0.07, 0.18, 0, 0, 0.15, Cc('#e0bc98'), 0.9);
+      put(BALL, 0.26, 1.09, -0.16, 0.2, 0.05, 0.16, 0.2, 0, 0, Cc('#35e070'), 2); zoa(0.62, 0.98, 0.14, 7); zoa(-0.78, 0.99, 0.13, 5);
+    } else {
+      rock(-0.85, 0.96, -0.06, 0.6, 0.3, 0.46, R3); rock(-1.02, 1.04, -0.18, 0.3, 0.32, 0.26); rock(0.8, 0.96, -0.1, 0.62, 0.3, 0.44); rock(1.0, 1.08, -0.2, 0.3, 0.36, 0.24, R3); rock(0.0, 0.92, -0.22, 0.5, 0.16, 0.22, R4); rock(0.42, 0.93, -0.18, 0.3, 0.18, 0.24); rock(-0.4, 0.92, -0.2, 0.3, 0.16, 0.22);
+      put(CYL, 0.82, 1.14, -0.1, 0.07, 0.1, 0.07, 0, 0, 0, Cc('#3a55c8'), 1); plate(0.82, 1.2, -0.1, 0.5, 0.06, Cc('#2f4fd0'), Cc('#a8c4ff')); plate(0.98, 1.27, -0.2, 0.3, -0.1, Cc('#2f4fd0'), Cc('#a8c4ff'));
+      plate(-0.02, 1.01, -0.22, 0.34, 0.3, Cc('#c85a1e'), Cc('#ffb060')); plate(0.1, 1.06, -0.25, 0.24, -0.15, Cc('#3f9a4a'), Cc('#c8ff9a')); acro(-1.0, 1.2, -0.18, 7, 0.2, Cc('#b0508a'), Cc('#ffc0e6'));
+      put(G.disc, -0.8, 1.05, 0.0, 0.17, 0.04, 0.17, 0, 0, 0, Cc('#b98a5c'), 0.9, Cc('#e0c090')); put(BALL, 0.42, 1.02, -0.16, 0.2, 0.05, 0.16, 0.1, 0, 0, Cc('#35e070'), 2); zoa(0.7, 0.97, 0.15, 6); zoa(-0.3, 0.95, -0.08, 4);
+    }
+  } else {
+    // 水草：黒い土（奥が高い）に白い砂の道、石3つと流木、前景の草、茂み
+    const SOIL = Cc('#3a2e26'), ST = Cc('#7d8088'), ST2 = Cc('#b3b6bd'), WD = Cc('#5a3d28'), WD2 = Cc('#8a6a48');
+    B(AQ.W, AQ.SAND - AQ.Y0, AQ.D, 0, (AQ.SAND + AQ.Y0) / 2, 0, SOIL, 0.6); B(AQ.W, 0.06, 0.34, 0, AQ.SAND + 0.02, -0.18, SOIL, 0.6); put(G.disc, 0.3, AQ.SAND + 0.004, 0.12, 0.8, 0.01, 0.36, 0, 0.2, 0, Cc('#d8cdb0'), 0.8, Cc('#efe6cc'));
+    const stone = (x, y, z, sx, sy, sz, rz) => put(G.rock, x, y, z, sx, sy, sz, r.range(-0.2, 0.2), r.range(0, 6.28), rz, ST, 0.7, ST2);
+    stone(-0.38, 1.04, -0.1, 0.34, 0.5, 0.26, -0.25); stone(-0.66, 0.95, 0.02, 0.24, 0.26, 0.2, 0.3); stone(0.52, 0.97, -0.14, 0.3, 0.32, 0.24, 0.35); stone(0.05, 0.9, 0.08, 0.16, 0.12, 0.14, 0); stone(0.86, 0.9, 0.1, 0.14, 0.1, 0.12, 0);
+    for (const [x, y, z, len, rx, rz, w] of [[0.78, 1.16, -0.2, 0.75, 0.25, 0.95, 0.07], [0.6, 1.3, -0.14, 0.5, -0.3, 0.45, 0.05], [0.95, 1.22, -0.1, 0.42, 0.5, -0.5, 0.04], [0.5, 1.02, -0.2, 0.4, 0, 1.3, 0.06]]) put(G.cone, x, y, z, w, len, w, rx, 0, rz, WD, 0.65, WD2);
+    for (let i = 0; i < 16; i++) { const x = r.range(-1.12, 1.12), z = r.range(-0.02, 0.3); if (Math.abs(x - 0.3) < 0.36 && z > 0.02) continue; put(BALL, x, AQ.SAND + 0.012, z, r.range(0.12, 0.2), 0.035, r.range(0.1, 0.16), 0, 0, 0, [Cc('#3fa84a'), Cc('#58c058'), Cc('#2f8f3f')][i % 3], 0.85); }
+    for (const [x, y, z, s, c1, c2] of [[-1.0, 1.02, -0.2, 0.34, '#2f7f3a', '#6fd060'], [-0.75, 1.0, -0.24, 0.26, '#2a6f32', '#58b850'], [1.05, 0.98, -0.22, 0.3, '#2f7f3a', '#7fd870'], [0.2, 0.95, -0.25, 0.24, '#357f2f', '#8fd060'], [-0.1, 0.94, -0.22, 0.2, '#2a6f32', '#58b850']]) put(G.rock, x, y, z, s, s * 0.8, s * 0.7, 0, r.range(0, 6.28), 0, Cc(c1), 0.85, Cc(c2));
+  }
+}
+
+/* 生体の名前の「なぐり書き」（水槽の下の枠に、白いペンで小さく）。字ごとに、傾き・大きさ・高さを少しずつずらす */
+const AQ_PEN = '"Yomogi", "Zen Maru Gothic", "Hiragino Maru Gothic ProN", cursive';
+function aqScribble(c, w, h, names, seed) {
+  c.clearRect(0, 0, w, h); c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillStyle = 'rgba(244, 242, 232, .9)';
+  let fs = h * 0.56; c.font = '400 ' + fs + 'px ' + AQ_PEN; const need = names.reduce((a, nm) => a + c.measureText(nm).width * 0.95 + fs * 0.9, h * 0.4); if (need > w - 6) fs *= (w - 6) / need;
+  const r = seeded('なぐり書き|' + seed); let x = h * 0.3;
+  for (const nm of names) {
+    const x0 = x, tilt = r.range(-0.05, 0.05), y0 = h * 0.5 + r.range(-0.05, 0.05) * h;
+    for (const ch of nm) { const s = fs * r.range(0.9, 1.1); c.font = '400 ' + s.toFixed(1) + 'px ' + AQ_PEN; const cw = c.measureText(ch).width; c.save(); c.translate(x + cw / 2, y0 + (x - x0) * tilt + r.range(-0.03, 0.03) * h); c.rotate(r.range(-0.12, 0.12)); c.fillText(ch, -cw / 2, 0); c.restore(); x += cw * r.range(0.86, 0.98); }
+    x += fs * 0.9;
+  }
+}
+/* ---- 動く物を作る（水槽1つぶん）。u = 台、ti = 種類。返すものは Aqua.tanks に入る ---- */
+function aquaBuild(u, ti) {
+  const T = AQ_TYPES[ti % AQ_TYPES.length], G = aqGeos(), g = new T3.Group(), disp = [], r = seeded('水槽のゆれ|' + ti), hw = AQ.W / 2, hd = AQ.D / 2;
+  g.position.set(u.x, u.fy || 0, u.z); g.rotation.y = u.yaw; g.updateMatrixWorld(true);
+  const sph = new T3.Sphere(new T3.Vector3(0, 1.3, 0), 1.45), keepG = x => { disp.push(x); return x; };
+  const inst = (base, attrs, n) => { const ge = new T3.InstancedBufferGeometry(); ge.setAttribute('position', base.p); if (base.n) ge.setAttribute('normal', base.n); ge.setIndex(base.i); for (const k in attrs) ge.setAttribute(k, new T3.InstancedBufferAttribute(new Float32Array(attrs[k][0]), attrs[k][1])); ge.instanceCount = n; ge.boundingSphere = sph.clone(); return keepG(ge); };
+  // 魚
+  const F = aquaFish(ti), A = [], Bv = [], C = [], D = []; for (const f of F) { const S = AQ_SP[f.sp]; A.push(f.c[0], f.c[1], f.c[2], S.len); Bv.push(f.a[0], f.a[1], f.a[2], f.w); C.push(f.ph, S.h, S.w, S.cell); D.push(f.id); }
+  const fm = keepG(new T3.ShaderMaterial({ uniforms: { uT: AQ.uT, uFeed: { value: new T3.Vector4(0, 1.6, 0, 0) }, map: { value: aqFishTex() }, uWater: { value: new T3.Color(T.reef ? '#2a78c8' : '#5aa89a') } }, vertexShader: AQ_VS_FISH, fragmentShader: AQ_FS_FISH, side: T3.DoubleSide }));
+  const fish = new T3.Mesh(inst(G.fish, { iA: [A, 4], iB: [Bv, 4], iC: [C, 4], iD: [D, 1] }, F.length), fm); g.add(fish);
+  // ゆれる物：イソギンチャクの触手・ナガレハナサンゴ（サンゴ礁）、バリスネリア・ロタラ（水草）
+  const iP = [], iS = [], iCa = [], iCb = [], iTl = []; let ns = 0;
+  const blade = (x, y, z, yaw, h, w, amp, tilt, c1, c2) => { const a = new T3.Color(c1), b = new T3.Color(c2); iP.push(x, y, z, yaw); iS.push(h, w, amp, r.range(0, 6.28)); iCa.push(a.r, a.g, a.b); iCb.push(b.r, b.g, b.b); iTl.push(tilt); ns++; };
+  const tuft = (x, y, z, n, h, w, amp, sp, c1, c2) => { for (let i = 0; i < n; i++) { const a = r.range(0, 6.28), k = Math.sqrt(r()), d = k * sp; blade(x + Math.cos(a) * d, y, z + Math.sin(a) * d * 0.8, a, h * r.range(0.7, 1.1), w, amp, 0.25 + k * 0.95, c1, c2); } };
+  if (T.reef) { const A0 = T.anem; tuft(A0[0], A0[1], A0[2], ti ? 34 : 44, ti ? 0.11 : 0.13, 0.036, 0.03, ti ? 0.09 : 0.11, '#b9824c', '#fff0d0'); if (!ti) tuft(-0.62, 1.16, 0.05, 20, 0.09, 0.034, 0.02, 0.07, '#3f6a3a', '#b8ff5a'); else tuft(0.42, 1.04, -0.14, 16, 0.07, 0.03, 0.018, 0.08, '#6a3a8a', '#ff9af0'); }
+  else { for (let i = 0; i < 34; i++) blade(r.range(-1.15, 1.15), AQ.SAND + 0.05, r.range(-0.31, -0.2), r.range(1.2, 1.9), r.range(0.45, 0.8), 0.03, 0.07, r.range(-0.05, 0.1), '#2f7a32', '#8fd860'); for (let i = 0; i < 18; i++) blade(-1.0 + r.range(-0.16, 0.22), AQ.SAND + 0.06, -0.14 + r.range(-0.1, 0.08), r.range(0, 6.28), r.range(0.26, 0.48), 0.05, 0.03, r.range(-0.1, 0.2), '#5a8a30', '#ff6a5a'); for (let i = 0; i < 12; i++) blade(0.98 + r.range(-0.14, 0.14), AQ.SAND + 0.05, -0.05 + r.range(-0.1, 0.1), r.range(0, 6.28), r.range(0.16, 0.3), 0.055, 0.025, r.range(0.1, 0.5), '#2f8f3f', '#a8e870'); }
+  const sm = keepG(new T3.ShaderMaterial({ uniforms: { uT: AQ.uT }, vertexShader: AQ_VS_SWAY, fragmentShader: AQ_FS_SWAY, side: T3.DoubleSide }));
+  const sway = new T3.Mesh(inst(G.sway, { iP: [iP, 4], iS: [iS, 4], iCa: [iCa, 3], iCb: [iCb, 3], iTl: [iTl, 1] }, ns), sm); g.add(sway);
+  // 泡（左うしろから立ちのぼる）と、えさの粒（ふだんは描かない）
+  const pts = (n, x0, z0, sx, sz, size, sp0, sp1) => { const p = [], b = []; for (let i = 0; i < n; i++) { p.push(x0 + r.range(-sx, sx), 0, z0 + r.range(-sz, sz)); b.push(r(), r.range(sp0, sp1), size * r.range(0.6, 1.3)); } const ge = keepG(new T3.BufferGeometry()); ge.setAttribute('position', new T3.Float32BufferAttribute(p, 3)); ge.setAttribute('aB', new T3.Float32BufferAttribute(b, 3)); ge.boundingSphere = sph.clone(); return ge; };
+  const pm = (col, solid, dir, H) => keepG(new T3.ShaderMaterial({ uniforms: { uT: AQ.uT, uPx: AQ.uPx, uH: { value: H }, uT0: { value: 0 }, uDir: { value: dir }, uCol: { value: new T3.Color(col) }, uSolid: { value: solid } }, vertexShader: AQ_VS_BUB, fragmentShader: AQ_FS_BUB, transparent: true, depthWrite: false }));
+  const bub = new T3.Points(pts(22, T.reef ? -1.08 : 1.1, -0.27, 0.035, 0.03, 0.016, 0.28, 0.42), pm('#eaf6ff', 0, 1, AQ.WY - AQ.SAND - 0.03)); bub.position.y = AQ.SAND + 0.02; g.add(bub);
+  const food = new T3.Points(pts(26, 0, 0, 0.16, 0.08, 0.011, 0.1, 0.17), pm(T.reef ? '#b0623a' : '#c98a4a', 1, -1, 0.5)); food.position.y = AQ.WY - 0.01; food.visible = false; g.add(food);
+  // 砂の上の光のゆらぎ
+  const cg = keepG(new T3.PlaneGeometry(AQ.W - 0.04, AQ.D - 0.04)), cm = keepG(new T3.ShaderMaterial({ uniforms: { uT: AQ.uT, uCol: { value: new T3.Color(T.reef ? '#2a3f55' : '#4a5a30') } }, vertexShader: AQ_VS_CAU, fragmentShader: AQ_FS_CAU, transparent: true, depthWrite: false, blending: T3.AdditiveBlending }));
+  const cau = new T3.Mesh(cg, cm); cau.rotation.x = -PI / 2; cau.position.y = AQ.SAND + (T.reef ? 0.004 : 0.055); g.add(cau);
+  // ガラス（前・左右）と水面。うすい色の板に、白いすじを少し
+  const gp = [], gc = [], gi = [], quad = (pp, c) => { const k = gp.length / 3; for (const q of pp) { gp.push(q[0], q[1], q[2]); gc.push(c[0], c[1], c[2]); } gi.push(k, k + 1, k + 2, k + 2, k + 1, k + 3); };
+  const y0 = AQ.Y0, y1 = AQ.Y1, GC = [0.55, 0.8, 1], WH3 = [1, 1, 1];
+  quad([[-hw, y0, hd], [hw, y0, hd], [-hw, y1, hd], [hw, y1, hd]], GC);
+  quad([[-hw, AQ.WY, hd], [hw, AQ.WY, hd], [-hw, AQ.WY, -hd], [hw, AQ.WY, -hd]], [0.75, 0.92, 1]);
+  for (const [x, w] of [[-0.75, 0.1], [-0.6, 0.03], [0.5, 0.07]]) quad([[x, y0 + 0.02, hd + 0.002], [x + w, y0 + 0.02, hd + 0.002], [x + 0.36, y1 - 0.03, hd + 0.002], [x + 0.36 + w, y1 - 0.03, hd + 0.002]], WH3);
+  const gg = keepG(new T3.BufferGeometry()); gg.setAttribute('position', new T3.Float32BufferAttribute(gp, 3)); gg.setAttribute('color', new T3.Float32BufferAttribute(gc, 3)); gg.setIndex(gi);
+  const glass = new T3.Mesh(gg, keepG(new T3.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.13, depthWrite: false, side: T3.DoubleSide, toneMapped: false, fog: false }))); glass.renderOrder = 3; g.add(glass);
+  bub.renderOrder = 2; food.renderOrder = 2; cau.renderOrder = 1;
+  // 生体の名前（下の枠の左はしに、なぐり書き）
+  const names = T.fish.map(f => AQ_SP[f[0]].ja), nt = keepG(V.tex(1024, 64, (c, w, h) => aqScribble(c, w, h, names, ti))), alive = { ok: true }; disp.push({ dispose() { alive.ok = false; } });
+  if (document.fonts && document.fonts.load) document.fonts.load('36px "Yomogi"', names.join('')).then(() => { if (alive.ok) { nt.userData.redraw(); dirty = true; } }).catch(() => {});
+  const note = new T3.Mesh(keepG(new T3.PlaneGeometry(0.9, 0.05625)), keepG(new T3.MeshBasicMaterial({ map: nt, transparent: true, depthWrite: false, toneMapped: false }))); note.position.set(-hw + 0.43, 0.785, 0.4215); note.renderOrder = 3; g.add(note);
+  const wc = new T3.Vector3(0, 1.3, 0).applyMatrix4(g.matrixWorld);
+  return { u, ti, T, g, fish, sway, bub, food, cau, glass, note, F, n: F.length, ns, tier: -1, feedT: -1, fl: u.fl || 0, x: u.x, z: u.z, sph: new T3.Sphere(wc, 1.5), tris: () => (fish.visible ? fish.geometry.instanceCount * G.fish.tris : 0) + (sway.visible ? ns * G.sway.tris : 0), dispose() { for (const d of disp) d.dispose(); } };
+}
+AQ.uPx = { value: 600 };
+
+/* ---- 水槽ぜんぶの世話（距離別の切り替え・時刻・描き直しの頼み方・えさ） ---- */
+const Aqua = {
+  tanks: [], t: 0, last: 0, pause: false, asks: 0,
+  NEAR: 7, MID: 16, FAR: 40,
+  /* 距離に合わせて段階を決める。(x, z) = いる場所、fl = いる階、all = 階段ホールにいて全部の階が見えるとき。変わったら true */
+  lod(x, z, fl, all) {
+    let ch = false; const qs = qKey === 'lite' ? 0.75 : qKey === 'high' ? 1.25 : 1;            // 画質「軽い」では、段階の境目を手前に寄せる
+    for (const T of this.tanks) {
+      const d = Math.hypot(T.x - x, T.z - z) / qs, k = T.tier, hy = k > 0 ? 1.08 : 1;            // 境目で行ったり来たりしないよう、いまの段階に少し粘る
+      let t = (T.fl !== fl && !all) ? 0 : d < this.NEAR * (k === 1 ? hy : 1) && T.fl === fl ? 1 : d < this.MID * (k > 0 && k <= 2 ? hy : 1) ? 2 : d < this.FAR ? 3 : 0;
+      if (T.feedT >= 0 && t !== 1) this.feedEnd(T);
+      if (t === k) continue; T.tier = t; ch = true;
+      T.g.visible = t > 0; if (!t) continue;
+      T.fish.geometry.instanceCount = Math.max(3, Math.round(T.n * (t === 1 ? 1 : t === 2 ? 0.6 : 0.34)));
+      T.bub.visible = t === 1; T.cau.visible = t <= 2; T.note.visible = t <= 2; T.sway.geometry.instanceCount = t === 3 ? Math.round(T.ns * 0.5) : T.ns;
+    }
+    return ch;
+  },
+  /* 毎コマ。時刻を進め、画面に入っている水槽があれば、段階に合った頻度で描き直しを頼む */
+  step(dt, now) {
+    if (!this.tanks.length || this.pause) return; this.t += dt; AQ.uT.value = this.t;
+    let want = 0; const off = !!scr;            // 画面つきのゲームで遊んでいる間は、描き直しを頼まない
+    for (const T of this.tanks) {
+      if (T.feedT >= 0) { T.feedT += dt; const k = T.feedT < 1 ? T.feedT : T.feedT < 6 ? 1 : Math.max(0, 1 - (T.feedT - 6) / 2); T.fish.material.uniforms.uFeed.value.w = k * k * (3 - 2 * k); if (T.feedT > 8) this.feedEnd(T); }
+      if (off || T.tier < 1 || T.tier > 2 || !T.g.parent || !T.g.parent.visible) continue;
+      if (!frustum.intersectsSphere(T.sph)) continue;
+      want = Math.max(want, T.tier === 1 ? 2 : 1);
+    }
+    if (want === 2 || (want === 1 && now - this.last > 83)) { this.last = now; AQ.uPx.value = 0.5 * renderer.domElement.height / Math.tan(camera.fov * PI / 360); dirty = true; this.asks++; }
+  },
+  feed(T) { if (T.feedT >= 0) return false; const U = T.fish.material.uniforms.uFeed.value, x = (Math.random() - 0.5) * 1.2; U.set(x, AQ.WY - 0.08, 0.06, 0); T.feedT = 0; T.food.position.x = x; T.food.position.z = 0.06; T.food.material.uniforms.uT0.value = this.t; T.food.visible = true; return true; },
+  feedEnd(T) { T.feedT = -1; T.fish.material.uniforms.uFeed.value.w = 0; T.food.visible = false; },
+  clear() { for (const T of this.tanks) T.dispose(); this.tanks = []; }
+};
+
+/* ---- ながめる（台に寄って、ガラスいっぱいに見る。えさもあげられる） ---- */
+NGK.aqua = {
+  act: 'この水槽をながめる',
+  enter(u) {
+    const T = Aqua.tanks.find(t => t.u === u); if (!T) return null;
+    const g = ngGroup(u, 1), G = { title: T.T.ja, g, disp: [] }, hw = AQ.W / 2;
+    const row = ngEl('div', 'ngrow'), bFeed = ngBtn('えさをあげる', 'pri', () => { if (Aqua.feed(T)) { Snd.tone(1800, 0.03, 'sine', 0.04); Snd.tone(1500, 0.03, 'sine', 0.04, 0.07); Snd.tone(1900, 0.03, 'sine', 0.03, 0.13); bFeed.disabled = true; } }, row);
+    let wide = true; const bView = ngBtn('寄って見る', '', () => { wide = !wide; bView.textContent = wide ? '寄って見る' : '全体を見る'; startFly(); dirty = true; }, row);
+    G.step = () => { const d = T.feedT >= 0; if (bFeed.disabled !== d) bFeed.disabled = d; };
+    G.pose = (p, q) => wide ? ngFit(g, [0, 1.36, 2.6], 0, -0.03, [[-hw - 0.08, AQ.Y0 - 0.06, 0.35], [hw + 0.08, AQ.Y0 - 0.06, 0.35], [-hw - 0.08, AQ.Y1 + 0.04, 0.35], [hw + 0.08, AQ.Y1 + 0.04, 0.35]], p, q) : (() => { const A0 = T.T.anem || [0.35, 1.2, 0], w = clamp(0.95 * stW / Math.max(120, stH - ngPad.top - ngPad.bot), 0.5, 1.25), cx = clamp(A0[0], -hw + w / 2, hw - w / 2); return ngFit(g, [cx, 1.3, 1.5], 0, 0, [[cx - w / 2, 0.92, 0.35], [cx + w / 2, 0.92, 0.35], [cx - w / 2, 1.68, 0.35], [cx + w / 2, 1.68, 0.35]], p, q, 0); })();
+    G.key = (e, dn) => { if (!dn || e.repeat || e.target.tagName === 'BUTTON') return false; if (e.key === ' ' || e.key === 'Enter') { bFeed.click(); return true; } return false; };
+    G.stand = () => ngStand(u, 1, u.zf + 1.5);
+    G.test = { T };
+    return G;
+  }
+};
+
 /* ---------------- 起動 ---------------- */
 function nameFromHash() { try { const m = /^#shop-((?:[0-9a-f]{2}){1,96})$/.exec(location.hash); if (!m) return ''; return normName(new TextDecoder().decode(new Uint8Array(m[1].match(/../g).map(h => parseInt(h, 16))))); } catch (e) { return ''; } }
 window.addEventListener('hashchange', () => { const n = nameFromHash(); if (n && shop && n !== shop.name && mode !== 'load') open(n); });
@@ -12616,7 +13469,7 @@ function signature() {
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ name: shop ? shop.name : '', stats }));
 if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
-window.__arcade = { BW, savePos, crowd, get lobby() { return lobby; }, get ng() { return ng; }, NGK, mdpBalance, medalW, playNG, leaveNG, get upSets() { return upSets; }, canPlay, pickSetAt, ext, get surfs() { return surfs; }, groundAt, syncFloors, collide, get floorNow() { return floorNow; }, get hide1() { return hide1; }, get room() { return room; }, Bgm, Snd, Show, bag, takeOut, openBag, showPrize, hidePrize, PTYPES, get shop() { return shop; }, get machines() { return machines; }, get mode() { return mode; }, get cur() { return cur; }, get Q() { return Q; }, get draws() { return [draws, tris]; }, walk, dock, stats, renderer, camera, openShop: open, dockTo, get pending() { return pending; }, get scr() { return scr; }, get live() { return live; }, play, ctl, playFit, send, playUnit, leaveUnit, playHockey, leaveHockey, get hk() { return hk; }, HK, lodPass, NET, ME, others, roomId, settleAll() { for (const m of machines) while (!m.ok) settleSome(m, 1000); }, leave, signature, shopCode, genShop, invalidate };
+window.__arcade = { BW, Amb, Aqua, savePos, crowd, get lobby() { return lobby; }, get ng() { return ng; }, NGK, mdpBalance, medalW, playNG, leaveNG, get upSets() { return upSets; }, canPlay, pickSetAt, ext, get surfs() { return surfs; }, groundAt, syncFloors, collide, get floorNow() { return floorNow; }, get hide1() { return hide1; }, get room() { return room; }, Bgm, Snd, Show, bag, takeOut, openBag, showPrize, hidePrize, PTYPES, get shop() { return shop; }, get machines() { return machines; }, get mode() { return mode; }, get cur() { return cur; }, get Q() { return Q; }, get draws() { return [draws, tris]; }, walk, dock, stats, renderer, camera, openShop: open, dockTo, get pending() { return pending; }, get scr() { return scr; }, get live() { return live; }, play, ctl, playFit, send, playUnit, leaveUnit, playHockey, leaveHockey, get hk() { return hk; }, HK, lodPass, NET, ME, others, roomId, settleAll() { for (const m of machines) while (!m.ok) settleSome(m, 1000); }, leave, signature, shopCode, genShop, invalidate };
 })();
 
 </script>
