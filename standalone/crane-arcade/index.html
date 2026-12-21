@@ -48,6 +48,9 @@ button { cursor: pointer; }
 .menu { position: absolute; z-index: 8; width: min(240px, calc(100% - 32px)); max-height: calc(100% - 70px); overflow: auto; display: grid; padding: 6px; border-radius: 14px; background: rgba(21, 16, 42, .97); border: 1px solid var(--line); box-shadow: 0 12px 32px rgba(0, 0, 0, .55); }
 .mi { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; padding: 0 12px; border: 0; border-radius: 9px; background: none; color: var(--ink); font-size: 14px; font-weight: 700; text-align: left; }
 .mi:hover, .mi:focus-visible { background: var(--raise); }
+.mi.st { cursor: default; } .mi.st:hover { background: none; }
+.mgrp { margin-bottom: 4px; padding-bottom: 2px; border-bottom: 1px solid var(--line); }
+.mi-sub { padding: 0 12px 8px; margin-top: -6px; font-size: 11px; line-height: 1.5; color: var(--dim); }
 .mi b { flex: 0 1 auto; min-width: 0; font: 12px var(--f-led); letter-spacing: .08em; color: var(--mint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chip:active { transform: translateY(1px); }
 .info { margin: 0; padding: 7px 10px; background: rgba(11, 8, 23, .86); border: 1px solid var(--line); border-radius: 6px; font: 12px/1.55 var(--f-led); color: var(--lemon); white-space: pre-line; text-align: right; font-variant-numeric: tabular-nums; }
@@ -298,6 +301,7 @@ button { cursor: pointer; }
   <div class="lost" id="lost" role="alert" hidden><p>3Dの画面が止まりました。端末のメモリが足りなくなったようです。</p><button class="btn pri" id="lost-reload" type="button">ページを読み直す</button></div>
   <div class="menu-back" id="menu-back" hidden></div>
   <div class="menu" id="menu" role="menu" aria-label="メニュー" hidden>
+    <div class="mgrp" role="none"><div class="mi st" role="status"><span>店内の人</span><b id="t-ppl-v"></b></div><div class="mi-sub" id="t-ppl-s" hidden></div></div>
     <button class="mi" id="t-map" type="button" role="menuitem"><span>マップ</span></button>
     <button class="mi" id="t-bag" type="button" role="menuitem"><span>持ち物</span><b id="t-bag-v"></b></button>
     <button class="mi" id="t-shop" type="button" role="menuitem"><span>店をかえる</span></button>
@@ -6078,6 +6082,19 @@ function pchScore(g) {
 }
 function pchRank(s) { for (const r of PCH.RANK) if (s >= r[0]) return r[1]; return PCH.RANK[PCH.RANK.length - 1][1]; }
 
+/* 筐体の形と台の種類。店内の止まっている立体（floors.js）と、遊んでいるときの動く部品（g_punch.js）で同じ数を使う。+z が手前。
+   PIV = 的の腕の支点、L = 支点から的のまん中まで、SCR = 画面 [x, y, z, 幅, 高さ]、MQ = 看板、LED = 柱のメーターの段の数（下から） */
+const PCHM = { PIV: [0, 1.57, 0.17], L: 0.42, UP: 1.2, MAX: 1.26, SCR: [0, 1.9, 0.2445, 0.52, 0.4], MQ: [0, 2.405, 0.1625, 0.86, 0.31], LED: 12, LEDX: 0.345, LEDY: 0.93, LEDH: 0.057, LEDZ: -0.024, BULB: 16 };
+const PCH_TH = [
+  { name: 'メガトンパンチ', en: 'MEGATON PUNCH', body: '#a3122c', dark: '#4d0a18', acc: '#ffd21f', glow: '#ff5c9d', bag: '#e0182c' },
+  { name: 'サンダーナックル', en: 'THUNDER KNUCKLE', body: '#17308f', dark: '#0b1848', acc: '#57e2ff', glow: '#ffe44a', bag: '#2a63f0' },
+  { name: 'ドラゴンブロー', en: 'DRAGON BLOW', body: '#40197a', dark: '#1e0c3d', acc: '#7dff6a', glow: '#ff9a3c', bag: '#12a05c' }
+];
+const pchLed = i => (i < 5 ? '#3dff8a' : i < 9 ? '#ffe44a' : '#ff4f6d');
+/* 看板の電球の位置（上の辺に10個、左右に3個ずつ） */
+function pchBulb(i) { return i < 10 ? [-0.405 + i * 0.09, 2.6, 0.145] : [(i < 13 ? -1 : 1) * 0.447, 2.285 + ((i - 10) % 3) * 0.12, 0.166]; }
+const pchStars = s => { for (let i = 0; i < PCH.RANK.length; i++) if (s >= PCH.RANK[i][0]) return PCH.RANK.length - i; return 1; };
+
 /* ---------------- バスケットシュート（画面なしの部品） ----------------
    台の座標：x = 横、y = 上、z = 手前（+）。投げる人は z = +1.2 の側に立ち、ゴールは奥（z = −0.93）。
    球は4個。手前の受け皿に転がってもどる。背板・リング（輪を細い管とみなして当てる）・左右と奥の網・床（手前へ下る坂）に当たる。
@@ -7132,7 +7149,7 @@ function pacGame(P, D) {
  *  運び方は2つ:
  *   'bc'   同じ端末の、別のタブどうし（BroadcastChannel）。外との通信を使わない。確かめ用で、どこに置いても動く。
  *   'rtc'  ほかの端末と（WebRTC）。相手さがしは PeerJS の仲立ちサーバーにまかせる。部屋の名前から決まるIDを最初に取れた人が「まとめ役」になり、
- *          あとから来た人はそのIDへつなぐ。まとめ役は、届いたものを全員へ回す。まとめ役がいなくなったら、残った人のだれかがIDを取り直す。
+ *          あとから来た人はそのIDへつなぐ。まとめ役は、届いたものを全員へ回す。まとめ役がいなくなったら（去りぎわの知らせ、または10秒の無音で気づく）、残った人のだれかがIDを取り直す。
  *          ブログのドメインに置いたときだけ使う（claude.ai のアーティファクトの中では、外との通信ができないので 'bc' のまま）。
  *  どちらも、上からは netJoin(部屋, 受け取り, いなくなった) → { send(もの), leave() } として同じに見える。send は、部屋の自分以外の全員に届く。
  * ================================================================ */
@@ -7154,33 +7171,67 @@ function bcJoin(key, onMsg, onGone) {
   return { ok: true, send(d) { try { ch.postMessage({ f: ME.pid, d }); } catch (e) { /* 閉じたあと */ } }, leave() { bye(); window.removeEventListener('pagehide', bye); ch.close(); } };
 }
 function rtcJoin(key, onMsg, onGone) {
-  const R = { ok: true, hub: false, peer: null, up: null, conns: new Map(), dead: false, timer: 0, fail: 0 };
+  const R = { ok: true, hub: false, peer: null, up: null, upLast: 0, conns: new Map(), dead: false, away: false, timer: 0, fail: 0 };
+  const kill = p => { try { if (p) p.destroy(); } catch (e) { /* もう無い */ } };
   const fan = (m, except) => { for (const c of R.conns.values()) if (c !== except && c.open) c.send(m); };
   const take = m => { if (!m || typeof m.f !== 'string' || !m.f || m.f.length > 24 || m.f === ME.pid) return false; if (m.bye) onGone(m.f); else onMsg(m.f, m.d); return true; };
-  const retry = () => { if (R.dead || R.timer) return; R.hub = false; R.up = null; R.conns.clear(); try { if (R.peer) R.peer.destroy(); } catch (e) { /* もう無い */ } R.peer = null; R.timer = setTimeout(() => { R.timer = 0; start(); }, Math.min(20000, 400 * Math.pow(2, R.fail++)) + Math.random() * 1200); };      // つながらないときは、間をあけながらやり直す
+  /* つながらない・切れたときは、間をあけながらやり直す。先に R.peer を外して次の予約を入れてから、古いほうを片づける
+     （片づけの中で 'close' や 'disconnected' が出て、ここへもう一度入ってくるので。順番が逆だと、予約が二重になる） */
+  const retry = () => {
+    if (R.dead || R.timer) return;
+    const old = R.peer; R.peer = null; R.hub = false; R.up = null; R.conns.clear();
+    R.timer = setTimeout(() => { R.timer = 0; start(); }, Math.min(20000, 400 * Math.pow(2, R.fail++)) + Math.random() * 1200);
+    kill(old);
+  };
   function start() {
-    if (R.dead) return;
+    if (R.dead || R.peer || R.away) return;
     const p = R.peer = NET.cfg ? new Peer(key, NET.cfg) : new Peer(key);            // まず、まとめ役のIDを取りにいく
-    p.on('open', () => { R.hub = true; R.fail = 0; });
+    p.on('open', () => { if (R.peer !== p) { kill(p); return; } R.hub = true; R.fail = 0; });
     p.on('connection', c => {
-      if (R.conns.size >= 40) { try { c.close(); } catch (e) { /* もう無い */ } return; }            // 1部屋の人数の上限
-      c.on('open', () => R.conns.set(c.peer, c));
-      c.on('data', m => { if (!m || typeof m.f !== 'string') return; if (c.pid && m.f !== c.pid) return; if (take(m)) { c.pid = m.f; fan(m, c); } });            // 1本のつなぎからは、最初に名乗った番号のものだけを回す（ほかの人のふりをさせない）
-      c.on('close', () => { R.conns.delete(c.peer); if (c.pid) { onGone(c.pid); fan({ f: c.pid, bye: 1 }); } });
+      if (R.peer !== p || R.conns.size >= 40) { try { c.close(); } catch (e) { /* もう無い */ } return; }            // 1部屋の人数の上限（まとめ役＋40人）
+      c.last = Date.now(); R.conns.set(c.peer, c);            // 開く前から数に入れる（同時に来たときに上限を越えないように。開かないままなら、見回りが20秒で外す）
+      c.on('open', () => { c.last = Date.now(); });
+      c.on('data', m => { c.last = Date.now(); if (R.peer !== p || !m || typeof m.f !== 'string' || m.k) return; if (c.pid && m.f !== c.pid) return; if (take(m)) { c.pid = m.f; fan(m, c); } });            // 1本のつなぎからは、最初に名乗った番号のものだけを回す（ほかの人のふりをさせない）。{k:1} は「まだいます」の知らせで、受けるだけ
+      c.on('close', () => { if (R.peer !== p || R.conns.get(c.peer) !== c) return; R.conns.delete(c.peer); if (c.pid) { onGone(c.pid); fan({ f: c.pid, bye: 1 }); } });
     });
     p.on('error', err => {
       if (R.peer !== p) return; if (!err || err.type !== 'unavailable-id') { retry(); return; }
-      try { p.destroy(); } catch (e) { /* もう無い */ }
+      R.peer = null; kill(p);            // 先に外しておく: 片づけの中で 'disconnected' が出るので、外さないと下の「やり直し」が予約され、つなぎを作っては捨てるのをくり返してしまう
       const q = R.peer = NET.cfg ? new Peer(NET.cfg) : new Peer();            // まとめ役はもういる: 自分は名無しのIDで、そこへつなぐ
-      q.on('open', () => { const c = q.connect(key, { reliable: true, serialization: 'json' }); c.on('open', () => { R.up = c; R.fail = 0; }); c.on('data', take); c.on('close', () => { if (R.peer === q) retry(); }); c.on('error', () => { if (R.peer === q) retry(); }); });
+      q.on('open', () => {
+        if (R.peer !== q) { kill(q); return; }
+        const c = q.connect(key, { reliable: true, serialization: 'json' });
+        c.on('open', () => { if (R.peer !== q) return; R.up = c; R.upLast = Date.now(); R.fail = 0; });
+        c.on('data', m => { if (R.peer !== q) return; R.upLast = Date.now(); if (!m || m.k) return; take(m); if (m.bye && m.hub) retry(); });            // まとめ役の去りぎわの知らせ（hub:1）が来たら、すぐ取り直しにいく
+        c.on('close', () => { if (R.peer === q) retry(); }); c.on('error', () => { if (R.peer === q) retry(); });
+      });
       q.on('error', () => { if (R.peer === q) retry(); });
     });
     p.on('disconnected', () => { if (R.peer === p && !R.dead) retry(); });
   }
   start();
+  /* 見回り（3秒ごと。画面が隠れていても動く）。
+     まとめ役: 全員へ「まだいます」（{k:1}）を送り、20秒なにも言ってこないつなぎは切る（急に消えた人のぶんが残って、上限の40本を食いつぶさないように）。
+     ほかの人: まとめ役へ「まだいます」を送り、10秒なにも届かなければ、まとめ役が消えたとみてつなぎ直す（閉じた知らせが届かないことがある） */
+  R.sweep = setInterval(() => {
+    const now = Date.now();
+    try {
+      if (R.hub) { fan({ f: ME.pid, k: 1 }); for (const c of [...R.conns.values()]) if (now - (c.last || 0) > 20000) { R.conns.delete(c.peer); if (c.pid) { onGone(c.pid); fan({ f: c.pid, bye: 1 }); } try { c.close(); } catch (e) { /* もう無い */ } } }
+      else if (R.up && R.up.open) { R.up.send({ f: ME.pid, k: 1 }); if (now - R.upLast > 10000) retry(); }
+    } catch (e) { /* つなぎ直しの途中 */ }
+  }, 3000);
   R.send = d => { const m = { f: ME.pid, d }; try { if (R.hub) fan(m); else if (R.up && R.up.open) R.up.send(m); } catch (e) { /* つなぎ直しの途中 */ } };
-  R.leave = () => { try { const m = { f: ME.pid, bye: 1 }; if (R.hub) fan(m); else if (R.up && R.up.open) R.up.send(m); } catch (e) { /* もう切れている */ } R.dead = true; clearTimeout(R.timer); const p = R.peer; setTimeout(() => { try { if (p) p.destroy(); } catch (e) { /* もう無い */ } }, 150); };
-  window.addEventListener('pagehide', () => { if (!R.dead) R.leave(); });            // ページを閉じるとき: ひとこと知らせて切る（まとめ役だったら、残った人がすぐ取り直せるように）
+  const bye = () => { try { if (R.hub) fan({ f: ME.pid, bye: 1, hub: 1 }); else if (R.up && R.up.open) R.up.send({ f: ME.pid, bye: 1 }); } catch (e) { /* もう切れている */ } };
+  /* スマホでまとめ役をしている人が画面を隠したら、まとめ役を降りる（隠れたページは止められるので、そのままだと、ほかの人が1分ほど取り残される）。戻ってきたら入り直す */
+  const vis = () => {
+    if (R.dead) return;
+    if (document.hidden) { if (R.hub && window.matchMedia && matchMedia('(pointer: coarse)').matches) { bye(); const p = R.peer; R.peer = null; R.hub = false; R.conns.clear(); R.away = true; clearTimeout(R.timer); R.timer = 0; setTimeout(() => kill(p), 150); } }
+    else if (R.away) { R.away = false; start(); }
+  };
+  document.addEventListener('visibilitychange', vis);
+  const onHide = () => R.leave();
+  R.leave = () => { if (R.dead) return; bye(); R.dead = true; clearTimeout(R.timer); clearInterval(R.sweep); document.removeEventListener('visibilitychange', vis); window.removeEventListener('pagehide', onHide); const p = R.peer; setTimeout(() => kill(p), 150); };
+  window.addEventListener('pagehide', onHide);            // ページを閉じるとき: ひとこと知らせて切る（まとめ役だったら、残った人がすぐ取り直せるように）
   return R;
 }
 const netJoin = (key, onMsg, onGone) => (NET.mode === 'rtc' && window.Peer ? rtcJoin(key, onMsg, onGone) : bcJoin(key, onMsg, onGone));
@@ -7380,7 +7431,7 @@ const UPK = {
   billiard: { ja: 'ビリヤード台', hw: 1.45, zb: 0.8, zf: 0.8, top: 1.0, any: 1 },
   board: { ja: 'ボードゲーム卓', hw: 0.5, zb: 1.05, zf: 1.05, top: 1.15, any: 1 },
   basket: { ja: 'バスケットシュート', hw: 0.5, zb: 1.25, zf: 1.25, top: 2.8 },
-  punch: { ja: 'パンチングマシン', hw: 0.4, zb: 0.6, zf: 0.6, top: 2.3 },
+  punch: { ja: 'パンチングマシン', hw: 0.46, zb: 0.65, zf: 0.65, top: 2.76 },
   pinball: { ja: 'ピンボール', hw: 0.37, zb: 0.7, zf: 0.7, top: 1.95 },
   pusher: { ja: 'メダルプッシャー', hw: 2.35, zb: 2.35, zf: 2.35, top: 3.3, any: 1 },
   slot: { ja: 'メダルスロット', hw: 0.3, zb: 0.6, zf: 0.6, top: 1.75 },
@@ -7921,6 +7972,7 @@ function buildRoom(shop, onTex) {
   let basketHoop = null, pinField = null;
   const upM = [], mkB = (bk, P) => (w, h, d, x, yy, z, c, gl, rx) => bk.box(w, h, d, x, yy, z, c, gl || 0, rx || 0, 0, P);
   const wood = Cc('#8a5a3a'), green = Cc('#1f8a55'), white = Cc('#eeeaf6'), orange = Cc('#ff7a1a'), red = Cc('#d8344a'), gold = Cc('#ffd21f'), laneC = Cc('#d9a860'), navy = Cc('#232a5c');
+  const BALL_LO = new T3.SphereGeometry(0.5, 8, 6);            // 粗い球（焼きこむ元の形としてだけ使う）
   const UM = {
     /* 大型クレーン：2.2m角。中が見える枠組みに、大きな景品を1つ */
     bigcrane(bk, P, u) {
@@ -7973,13 +8025,42 @@ function buildRoom(shop, onTex) {
       B(0.96, 0.08, 0.05, 0, 0.6, 1.14, STEEL); B(1.0, 0.36, 0.3, 0, 2.72, -1.02, orange.clone().multiplyScalar(0.8), 0.6); B(0.96, 0.3, 0.02, 0, 2.72, -0.86, DK);
       if (!live) { basketHoop(bk, P, 0); for (let k = 0; k < 4; k++) putG(bk, BALL, P, (k - 1.5) * 0.19, bskFloor(0.98) + BSK.R + 0.01, 0.98, BSK.R * 2, BSK.R * 2, BSK.R * 2, orange, 0); }
     },
-    /* パンチングマシン：本体と、前に出た赤い的 */
+    /* パンチングマシン：下の箱と、左右の柱・奥の壁でできた「くぼみ」。上の箱（画面と看板）から、洋なし形の的がつり下がる。
+       柱の前の光るメーター、看板の電球、てっぺんの回転灯、両わきのネオンの柱。看板・画面・横のポスター・前の札の絵は punchPlanes。
+       live のときは、動かす物（的・メーター・電球・回転灯の灯）を焼かない。寸法は l_punch.js の PCHM と合わせる */
     punch(bk, P, u, live) {
-      const B = mkB(bk, P), c = NEON[(u.v * 3) % NEON.length], body = red.clone().multiplyScalar(0.55);
-      B(0.8, 0.06, 1.2, 0, 0.03, 0, DK); B(0.8, 2.0, 0.6, 0, 1.0, -0.3, body); B(0.56, 0.46, 0.03, 0, 1.6, 0.012, DK); B(0.52, 0.42, 0.03, 0, 1.6, 0.016, c.clone().multiplyScalar(0.35), 1); B(0.8, 0.26, 0.1, 0, 2.13, -0.05, gold, 2);
-      for (const s of [-1, 1]) { B(0.06, 1.9, 0.05, s * 0.43, 1.0, -0.02, c, 2); B(0.12, 0.5, 0.3, s * 0.34, 0.95, 0.12, body.clone().multiplyScalar(0.8)); }            // 縁のネオンと、的のまわりの囲い
-      B(0.34, 0.06, 0.12, 0, 0.83, 0.08, STEEL); B(0.3, 0.1, 0.03, 0, 0.45, 0.01, white, 1); B(0.1, 0.06, 0.04, 0.24, 1.32, 0.03, gold, 1);
-      if (!live) { B(0.07, 0.07, 0.3, 0, 1.12, 0.15, STEEL); putG(bk, BALL, P, 0, 1.12, 0.38, 0.36, 0.42, 0.3, red, 0); }
+      const B = mkB(bk, P), T = PCH_TH[u.v % 3], body = Cc(T.body), dark = Cc(T.dark), acc = Cc(T.acc), glow = Cc(T.glow), mat = Cc('#221c3a'), pz = PCHM.PIV[2];
+      const F = (w, h, x, yy, z, c, gl) => bk.plane(w, h, x, yy, z, c, gl || 0, 0, 0, 0, null, P), Up = (w, d, x, yy, z, c, gl) => bk.plane(w, d, x, yy, z, c, gl || 0, -PI / 2, 0, 0, null, P);            // 手前を向いた板・上を向いた板（箱より軽い）
+      // 床の台・ゴムのマット・手前の縞・足あと
+      B(0.92, 0.05, 1.3, 0, 0.025, 0, DK); B(0.8, 0.012, 0.6, 0, 0.056, 0.33, mat);
+      for (let i = 0; i < 6; i += 2) Up(0.133, 0.07, -0.3335 + i * 0.1334, 0.0635, 0.6, gold, 0.4);
+      for (const sd of [-1, 1]) bk.box(0.085, 0.014, 0.2, sd * 0.15, 0.058, 0.36, white.clone().multiplyScalar(0.55), 0.15, 0, sd * -0.22, P);
+      // 下の箱。前に、金具・コインの扉・スピーカー
+      B(0.84, 0.78, 0.62, 0, 0.44, -0.34, body); B(0.86, 0.035, 0.66, 0, 0.845, -0.33, acc, 1.4); B(0.84, 0.1, 0.02, 0, 0.1, -0.022, STEEL);
+      B(0.2, 0.2, 0.02, -0.29, 0.3, -0.022, DK); for (const dx of [-0.03, 0.03]) F(0.04, 0.02, -0.29 + dx, 0.33, -0.011, glow, 1.6);
+      for (let k = 0; k < 4; k++) F(0.2, 0.014, 0.29, 0.24 + k * 0.036, -0.029, DK);
+      // くぼみ：左右の柱、奥の壁と受けのクッション、底のゴム
+      for (const sd of [-1, 1]) B(0.12, 0.74, 0.62, sd * 0.36, 1.232, -0.34, body);
+      B(0.6, 0.74, 0.06, 0, 1.232, -0.62, dark); B(0.5, 0.44, 0.05, 0, 1.3, -0.57, DK); F(0.36, 0.32, 0, 1.3, -0.544, acc.clone().multiplyScalar(0.3), 0.25); F(0.3, 0.26, 0, 1.3, -0.543, DK);
+      B(0.6, 0.012, 0.6, 0, 0.868, -0.33, mat);
+      // 上の箱（画面）と、下のふちのネオン、くぼみを照らす灯、的の支点
+      B(0.88, 0.62, 0.88, 0, 1.91, -0.21, body); B(0.9, 0.03, 0.9, 0, 1.613, -0.21, acc, 1.4); B(0.62, 0.5, 0.02, 0, 1.9, 0.232, DK);
+      for (const sd of [-1, 1]) B(0.05, 0.5, 0.03, sd * 0.385, 1.9, 0.236, glow, 2);
+      B(0.46, 0.02, 0.3, 0, 1.592, -0.1, white, 2); B(0.2, 0.07, 0.2, 0, 1.575, pz, STEEL);
+      // 看板の箱と、回転灯の台
+      B(0.92, 0.37, 0.24, 0, 2.405, 0.04, DK); putG(bk, CYL, P, 0, 2.61, 0.03, 0.17, 0.04, 0.17, STEEL, 0);
+      // 両わきのネオンの柱（腕で本体から離して立てる）
+      for (const sd of [-1, 1]) { B(0.04, 1.86, 0.04, sd * 0.51, 1.3, 0.06, glow, 2); B(0.07, 0.05, 0.07, sd * 0.51, 0.36, 0.06, STEEL); B(0.07, 0.05, 0.07, sd * 0.51, 2.25, 0.06, STEEL); for (const yy of [0.6, 1.9]) B(0.1, 0.03, 0.03, sd * 0.47, yy, 0.06, STEEL); }
+      // スタートのボタン
+      B(0.3, 0.05, 0.11, 0, 0.885, 0.01, STEEL); putG(bk, CYL, P, 0, 0.925, 0.015, 0.1, 0.03, 0.1, glow, 2);
+      // 横にかけたグローブ
+      B(0.012, 0.2, 0.012, -0.435, 1.4, -0.3, DK); putG(bk, BALL_LO, P, -0.47, 1.2, -0.3, 0.15, 0.2, 0.2, red, 0); B(0.08, 0.07, 0.12, -0.47, 1.31, -0.3, white);
+      if (live) return;
+      // 止まっている台：的・メーター・電球・回転灯の灯
+      putG(bk, CYL, P, 0, 1.47, pz, 0.04, 0.2, 0.04, STEEL, 0); putG(bk, BALL_LO, P, 0, 1.3, pz, 0.2, 0.26, 0.2, Cc(T.bag), 0); putG(bk, BALL_LO, P, 0, 1.15, pz, 0.31, 0.31, 0.31, Cc(T.bag), 0); putG(bk, CYL, P, 0, 1.285, pz, 0.2, 0.02, 0.2, gold, 0.3);
+      for (const sd of [-1, 1]) for (let i = 0; i < PCHM.LED; i++) F(0.07, 0.042, sd * PCHM.LEDX, PCHM.LEDY + i * PCHM.LEDH, PCHM.LEDZ + 0.006, Cc(pchLed(i)), i < 5 ? 1.8 : 0.1);
+      for (let i = 0; i < PCHM.BULB; i++) { const q = pchBulb(i); B(0.03, 0.03, 0.03, q[0], q[1], q[2], i % 2 ? acc : white, 2); }
+      putG(bk, CYL, P, 0, 2.69, 0.03, 0.12, 0.12, 0.12, Cc('#ff3b30'), 1.2);
     },
     /* ピンボール：前に傾いた台と、うしろの背板。盤の上の部品の並びは l_pinball.js の pbTable と同じ。live のときは盤（絵・フリッパー・球）を焼かない */
     pinball(bk, P, u, live) {
@@ -8150,6 +8231,25 @@ function buildRoom(shop, onTex) {
     const geo = keep(new T3.BufferGeometry()); geo.setAttribute('position', new T3.Float32BufferAttribute(P, 3)); geo.setAttribute('normal', new T3.Float32BufferAttribute(N, 3)); geo.setAttribute('uv', new T3.Float32BufferAttribute(UV, 2)); geo.setIndex(I); geo.addGroup(0, I.length, 0);
     const m = new T3.Mesh(geo, [keep(new T3.MeshBasicMaterial({ map: bgAtlas, color: 0xdedede }))]); bgM.push({ m, rng }); return m;
   };
+  /* パンチングマシンの絵（PCA の1枚の絵から切り出す）。画面だけは台ごとの範囲に入れて、遊んでいる台の分を hideUp で抜く。
+     看板・横のポスター・前の札は、遊んでいる台でもそのまま。ポスターと札は、光る看板より少し暗く */
+  let pcAtlas = null;
+  const punchPlanes = (list, y) => {
+    if (!pcAtlas) { pcAtlas = keep(V.tex(PCA.W, PCA.H, c => pchAtlasDraw(c))); if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('40px "Dela Gothic One"', PCH_TEXT), document.fonts.load('700 20px "Zen Maru Gothic"', PCH_TEXT)]).then(() => { if (disp.indexOf(pcAtlas) >= 0) { pcAtlas.userData.redraw(); onTex(); } }).catch(() => {}); }
+    const Pp = [], N = [], UV = [], C = [], I = [], v = new T3.Vector3(), nv = new T3.Vector3(), rng = new Map();
+    const face = (M, cell, x, yc, z, w, h, ry, k) => {
+      const R = new T3.Matrix4().copy(M).multiply(new T3.Matrix4().makeTranslation(x, yc, z)).multiply(new T3.Matrix4().makeRotationY(ry || 0)), n0 = Pp.length / 3;
+      for (const q of [[-w / 2, h / 2], [w / 2, h / 2], [w / 2, -h / 2], [-w / 2, -h / 2]]) { v.set(q[0], q[1], 0).applyMatrix4(R); Pp.push(v.x, v.y, v.z); C.push(k, k, k); }
+      nv.set(0, 0, 1).transformDirection(R); for (let i = 0; i < 4; i++) N.push(nv.x, nv.y, nv.z);
+      const u0 = cell[0] / PCA.W, u1 = (cell[0] + cell[2]) / PCA.W, v1 = 1 - cell[1] / PCA.H, v0 = 1 - (cell[1] + cell[3]) / PCA.H; UV.push(u0, v1, u1, v1, u1, v0, u0, v0); I.push(n0, n0 + 2, n0 + 1, n0, n0 + 3, n0 + 2);
+    };
+    const MS = u => new T3.Matrix4().makeRotationY(u.q * PI / 2).setPosition(u.x, y, u.z), S = PCHM.SCR, Q = PCHM.MQ;
+    for (const u of list) { const i0 = I.length; face(MS(u), PCA.scr[u.v % 3], S[0], S[1], S[2], S[3], S[4], 0, 1); rng.set(u, [i0, I.length - i0]); }
+    for (const u of list) { const M = MS(u); face(M, PCA.marq[u.v % 3], Q[0], Q[1], Q[2], Q[3], Q[4], 0, 1); face(M, PCA.plate, 0, 0.6, -0.027, 0.56, 0.245, 0, 0.8); for (const sd of [-1, 1]) face(M, PCA.side, sd * 0.4415, 1.91, -0.21, 0.6, 0.585, sd * PI / 2, 0.72); }
+    if (!I.length) return null;
+    const geo = keep(new T3.BufferGeometry()); geo.setAttribute('position', new T3.Float32BufferAttribute(Pp, 3)); geo.setAttribute('normal', new T3.Float32BufferAttribute(N, 3)); geo.setAttribute('uv', new T3.Float32BufferAttribute(UV, 2)); geo.setAttribute('color', new T3.Float32BufferAttribute(C, 3)); geo.setIndex(I); geo.addGroup(0, I.length, 0);
+    const m = new T3.Mesh(geo, [keep(new T3.MeshBasicMaterial({ map: pcAtlas, vertexColors: true, toneMapped: false }))]); bgM.push({ m, rng }); return m;
+  };
   /* メダルコーナーの台の絵（MDA の1枚の絵から切り出す。階ごとに全部の台を1つの形に。遊んでいる台の分は hideUp で抜く） */
   let mdAtlas = null; const mdM = [];
   const medalPlanes = (list, y) => {
@@ -8200,6 +8300,7 @@ function buildRoom(shop, onTex) {
     if (F.bowl) drawBowl(ub, y, F.bowl);
     const pins = F.units.filter(u => u.kind === 'pinball'); if (pins.length) G.add(pinPlanes(pins, y));            // ピンボールの盤と背板の絵（遊んでいない台）
     const bgs = F.units.filter(u => u.kind === 'board'); if (bgs.length) { const bm = bgPlanes(bgs, y); if (bm) G.add(bm); }            // ボードゲーム卓の天板の絵
+    const pcs = F.units.filter(u => u.kind === 'punch'); if (pcs.length) { const pm = punchPlanes(pcs, y); if (pm) G.add(pm); }            // パンチングマシンの看板・画面の絵
     const mds = F.units.filter(u => ['slot', 'vslot', 'pachi', 'horse', 'roulette', 'pusher', 'mcount'].indexOf(u.kind) >= 0); if (mds.length) { const mm = medalPlanes(mds, y); if (mm) G.add(mm); }            // メダルの台の絵
     // コーナーの案内（天井から。表と裏の2枚）
     for (const zn of F.zones) {
@@ -8236,6 +8337,25 @@ let qKey = QUAL[saved.q] ? saved.q : (coarse ? 'lite' : 'std'), soundOn = saved.
 Q = QUAL[qKey];
 const ext = saved.ext && typeof saved.ext === 'object' ? saved.ext : {};            // 2階・3階のゲームの記録・メダルなど（無くても動く）
 function save() { try { localStorage.setItem(LS, JSON.stringify({ name: shop ? shop.name : saved.name, q: qKey, sound: soundOn, hk: typeof hkLv === 'number' ? hkLv : 1, bag, ext })); } catch (e) { /* 保存できなくても動く */ } }
+
+/* ---------------- 現在地の保存 ----------------
+   いる店・場所・向きを、小さな別のキーに書く（持ち物などの大きい保存を、歩くたびに書きかえないため）。
+   同じ店を開き直したら、そこから始める。ちがう店へ移ったら入口から。 */
+const LS_POS = 'crane-arcade-pos'; let posLast = '', posT = 0;
+function savePos() {
+  if (!shop || !ready || mode === 'load') return;
+  const s = JSON.stringify({ c: shop.code, x: +walk.x.toFixed(2), z: +walk.z.toFixed(2), y: +walk.y.toFixed(2), a: +Math.atan2(Math.sin(walk.yaw), Math.cos(walk.yaw)).toFixed(2) });
+  if (s === posLast) return; posLast = s; try { localStorage.setItem(LS_POS, s); } catch (e) { /* 保存できなくても動く */ }
+}
+/* この店で前にいた場所。歩ける所でなければ null（店の作りが変わって、壁の中や吹き抜けになっていた場合など） */
+function loadPos() {
+  let p = null; try { p = JSON.parse(localStorage.getItem(LS_POS)); } catch (e) { p = null; }
+  if (!p || p.c !== shop.code || !isFinite(p.x) || !isFinite(p.z) || !isFinite(p.y)) return null;
+  const F = shop.lay.st.FH, y0 = clamp(+p.y, 0, 2 * F); let g = groundAt(surfs, +p.x, +p.z, y0); if (g == null) g = groundAt(surfs, +p.x, +p.z, Math.round(y0 / F) * F);
+  return g == null ? null : { x: +p.x, z: +p.z, y: g, a: isFinite(p.a) ? +p.a : 0 };
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) savePos(); });
+window.addEventListener('pagehide', savePos);
 
 /* ---------------- three.js の土台 ---------------- */
 const canvas = $('#gl'), app = $('#app'), loadEl = $('#load');
@@ -8415,17 +8535,20 @@ async function openShop(name) {
   V.texQ.k = Q.tex; shop = genShop(name); room = buildRoom(shop, invalidate); scene.add(room.g); bowlOpen(); surfs = walkSurfs(shop.lay);
   bg.set(shop.pal.wall).multiplyScalar(0.28); scene.background = bg; scene.fog = new T3.Fog(bg.getHex(), 28, 95);
   $('#shop-name').textContent = shop.name; $('#shop-code').textContent = shop.code;
-  const nM = shop.ms.length, sx = shop.lay.xm, sz = shop.lay.RD / 2 - 0.8, prog = (p, t) => { $('#ld-bar').style.setProperty('--p', (p * 100).toFixed(1) + '%'); $('#ld-msg').textContent = t; };
+  const sp0 = loadPos(), ex = shop.lay.xm, ez = shop.lay.RD / 2 - 0.8, sx = sp0 ? sp0.x : ex, sz = sp0 ? sp0.z : ez, sf = sp0 ? Math.round(sp0.y / shop.lay.st.FH) : 0;            // 始める場所: 前にいた場所があればそこ、なければ入口
+  const nM = shop.ms.length, prog = (p, t) => { $('#ld-bar').style.setProperty('--p', (p * 100).toFixed(1) + '%'); $('#ld-msg').textContent = t; };
   for (let i = 0; i < nM; i++) {            // まず全部の筐体を組み立てて置く（景品はまだ落ち着かせない）
     const m = makeMachine(i); machines.push(m); m.mc.setLod(3); m.mc.sync();
     if (i % 3 === 2 || i === nM - 1) { prog(0.6 * (i + 1) / nM, '筐体を搬入しています　' + (i + 1) + ' / ' + nM); await raf(); if (tok !== loadTok) return; }
   }
-  // 入口に近い台だけ、開店前に景品を並べ終える。残りは開店してから、近い順に少しずつ
-  const first = machines.slice().sort((a, b) => Math.hypot(a.x - sx, a.z - sz) + (a.fl ? 99 : 0) - Math.hypot(b.x - sx, b.z - sz) - (b.fl ? 99 : 0)).slice(0, 12);
+  // 始める場所に近い台だけ、開店前に景品を並べ終える。残りは開店してから、近い順に少しずつ
+  const first = machines.slice().sort((a, b) => Math.hypot(a.x - sx, a.z - sz) + ((a.fl || 0) !== sf ? 99 : 0) - Math.hypot(b.x - sx, b.z - sz) - ((b.fl || 0) !== sf ? 99 : 0)).slice(0, 12);
   for (let k = 0; k < first.length; k++) { while (!settleSome(first[k], 14)) { await raf(); if (tok !== loadTok) return; } prog(0.6 + 0.4 * (k + 1) / first.length, '景品を並べています　' + (k + 1) + ' / ' + first.length); }
   solids = machines.filter(m => !m.fl).concat(shop.lay.units);            // 歩くときに当たるもの（台・置き物）。上の階のものは upSets に
   upSets = shop.lay.up.map((U, k) => U.units.concat(machines.filter(m => m.fl === k + 1)));
-  walk.x = sx; walk.z = sz; walk.yaw = 0; walk.pitch = -0.05; walk.y = walk.cy = 0; fly.t = 1; mode = 'walk'; ready = true; syncFloors();
+  walk.x = sx; walk.z = sz; walk.yaw = sp0 ? sp0.a : 0; walk.pitch = -0.05; walk.y = walk.cy = sp0 ? sp0.y : 0;
+  if (sp0) { collide(); const g = groundAt(surfs, walk.x, walk.z, walk.y); if (g == null) { walk.x = ex; walk.z = ez; walk.yaw = 0; walk.y = walk.cy = 0; } else walk.y = walk.cy = g; }            // 台の中に入っていたら押し出す。それで歩けない所へ出たら入口から
+  fly.t = 1; mode = 'walk'; ready = true; syncFloors(); posLast = ''; savePos();
   resize(); placeCamera(); lodPass(0); renderer.shadowMap.needsUpdate = true;
   loadEl.hidden = true; syncHud(); showStats(); drawInfo(); save(); netOpenShop(); setTimeout(() => Bgm.prep(), 1200);
   try { const h = '#shop-' + Array.from(new TextEncoder().encode(shop.name)).map(b => b.toString(16).padStart(2, '0')).join(''); if (location.hash !== h) location.hash = h; } catch (e) { /* 共有リンクに店名を載せられなくても動く */ }
@@ -8714,7 +8837,8 @@ canvas.addEventListener('touchstart', e => { if (scr) e.preventDefault(); }, { p
 /* ---------------- ほかの人（同じ店にいる人の位置） ----------------
    店ごとの部屋（ドメイン｜店コード｜lobby）に入り、自分の位置と名前を1秒に数回知らせ合う。ほかの人は、仮の姿（棒人間）と名前の札で描く。
    遊んでいる人は、その台の前に立っている位置を知らせる（at: 'h3:1' ならエアホッケー3番台の+側、など） */
-const others = new Map(); let lobby = null, lobT = 0, lobLast = '', lobSent = 0;
+const others = new Map(); let lobby = null, lobT = 0, lobLast = '', lobSent = 0, pplT = 0;
+const crowd = new Map();            // 店内にいる全員（姿を出していない人も数える）: 番号 → { t: 最後に届いた時刻, h: 足もとの高さ }
 function myPose() {
   if (ng) return ng.at ? ng.at() : { x: ng.u.x + ng.u.sn * (ng.u.zf + 0.6), z: ng.u.z + ng.u.cs * (ng.u.zf + 0.6), y: ng.u.yaw, a: 'n' + ng.u.kind.slice(0, 8) + ng.u.n, h: ng.u.fy };
   if (hk) return { x: hk.u.x + hk.sn * 1.6, z: hk.u.z + hk.cs * 1.6, y: hk.yaw, a: 'h' + hk.u.n + ':' + hk.side };
@@ -8731,21 +8855,30 @@ function stickMan(pid, name) {
   const lab = new T3.Sprite(new T3.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, fog: false })); lab.position.set(0, 1.95, 0); lab.scale.set(0.84, 0.21, 1); g.add(lab);
   scene.add(g); return { g, body, lab, tex, col: '#' + col.getHexString(T3.SRGBColorSpace) };
 }
-function dropOther(pid) { const o = others.get(pid); if (!o) return; o.m.body.geometry.dispose(); o.m.tex.dispose(); o.m.lab.material.dispose(); scene.remove(o.m.g); others.delete(pid); dirty = true; syncPeople(); }
+function dropOther(pid) { const had = crowd.delete(pid), o = others.get(pid); if (!o) { if (had) syncPeople(); return; } o.m.body.geometry.dispose(); o.m.tex.dispose(); o.m.lab.material.dispose(); scene.remove(o.m.g); others.delete(pid); dirty = true; syncPeople(); }
 function onLobby(from, d) {
   if (!shop || !d || typeof d !== 'object' || !isFinite(d.x) || !isFinite(d.z)) return; const now = performance.now(), L = shop.lay; let nm = normName(typeof d.n === 'string' ? d.n.slice(0, 48) : '').slice(0, 12) || 'ゲスト', o = others.get(from);
   const x = clamp(+d.x, -L.RW / 2 - L.st.W, L.RW / 2 + L.st.W), z = clamp(+d.z, -L.RD / 2, L.RD / 2), y = isFinite(d.y) ? clamp(+d.y, -1000, 1000) : 0, hh = isFinite(d.h) ? clamp(+d.h, 0, L.st.FH * 2) : 0;            // 届いた位置は、店の中におさめる
   if (o && o.name !== nm) { if (now - o.born < 1500) nm = o.name; else { dropOther(from); o = null; } }            // 名前の付け替えは、間をあけてだけ受ける
+  const cw = crowd.get(from); if (cw) { cw.t = now; cw.h = hh; } else if (crowd.size < 200) { crowd.set(from, { t: now, h: hh }); syncPeople(); }
   if (!o) { if (others.size >= 32) return; o = { name: nm, m: stickMan(from, nm), x, z, y, h: hh, cx: x, cz: z, cy: y, ch: hh, at: '', seen: 0, born: now }; others.set(from, o); o.m.g.position.set(o.cx, o.ch, o.cz); o.m.g.rotation.y = o.cy; syncPeople(); if (!d.r) lobSent = 0; }      // 初めて見る人には、こちらもすぐ名乗る（店内に見せる人数は32人まで）
   o.x = x; o.z = z; o.y = y; o.h = hh; o.at = typeof d.a === 'string' ? d.a.slice(0, 16) : ''; o.seen = now; dirty = true;
 }
-function syncPeople() { const n = others.size; $('#who-n').textContent = n ? '店内にあと ' + n + ' 人' : ''; $('#who-n').hidden = !n; }
-function netOpenShop() { if (lobby) lobby.leave(); for (const k of [...others.keys()]) dropOther(k); lobby = netJoin(roomId(shop.code, 'lobby', 0), onLobby, dropOther); lobSent = 0; lobLast = ''; }
+function syncPeople() { const n = crowd.size; $('#who-n').textContent = n ? '店内にあと ' + n + ' 人' : ''; $('#who-n').hidden = !n; if (!menuEl.hidden) syncPplMenu(); }
+/* メニューの「店内の人」。人数と、階ごとの内訳、つながり方 */
+function syncPplMenu() {
+  const n = crowd.size, F = shop ? shop.lay.st.FH : 4.8, by = [0, 0, 0]; for (const c of crowd.values()) by[clamp(Math.round(c.h / F), 0, 2)]++;
+  $('#t-ppl-v').textContent = n ? 'ほかに ' + n + '人' : '自分だけ';
+  const how = NET.mode !== 'rtc' ? 'このページでは、同じ端末の別のタブだけが見えます' : lobby && (lobby.hub || (lobby.up && lobby.up.open)) ? '' : 'つないでいるところ…';
+  const t = [n ? by.map((v, k) => (v ? (k + 1) + 'F ' + v + '人' : '')).filter(Boolean).join('・') : '', how].filter(Boolean).join('　'), e = $('#t-ppl-s'); e.textContent = t; e.hidden = !t;
+}
+function netOpenShop() { if (lobby) lobby.leave(); for (const k of [...others.keys()]) dropOther(k); crowd.clear(); syncPeople(); lobby = netJoin(roomId(shop.code, 'lobby', 0), onLobby, dropOther); lobSent = 0; lobLast = ''; }
 function stepPeople(dt, now) {
   if (lobby && now - lobT > 160) {            // 自分の位置を知らせる（動いたとき、または1秒ごと）
     lobT = now; const p = myPose(), k = p.x.toFixed(2) + p.z.toFixed(2) + p.y.toFixed(2) + (p.h || 0).toFixed(1) + p.a + ME.name;
     if (k !== lobLast || now - lobSent > 1000) { lobby.send({ n: ME.name, x: +p.x.toFixed(3), z: +p.z.toFixed(3), y: +p.y.toFixed(3), h: +(p.h || 0).toFixed(2), a: p.a, r: lobSent ? 1 : 0 }); lobLast = k; lobSent = now; }
   }
+  if (now - pplT > 1000) { pplT = now; let ch = false; for (const [pid, c] of crowd) if (now - c.t > 4500 && !others.has(pid)) { crowd.delete(pid); ch = true; } if (ch) syncPeople(); else if (!menuEl.hidden) syncPplMenu(); }
   const k = 1 - Math.exp(-dt * 9);
   for (const [pid, o] of others) {
     if (now - o.seen > 4500) { dropOther(pid); continue; }
@@ -9186,7 +9319,7 @@ const menuEl = $('#menu'), menuBack = $('#menu-back'), tMenu = $('#t-menu');
 function openMenu() {
   const r = tMenu.getBoundingClientRect(), a = app.getBoundingClientRect();
   menuEl.style.top = Math.round(r.bottom - a.top + 6) + 'px'; menuEl.style.right = Math.round(a.right - r.right) + 'px';
-  $('#v-copy').hidden = !cur; $('#t-who-v').textContent = ME.name; syncChips(); syncBag(); syncFull();
+  $('#v-copy').hidden = !cur; $('#t-who-v').textContent = ME.name; syncChips(); syncBag(); syncFull(); syncPplMenu();
   menuEl.hidden = menuBack.hidden = false; tMenu.setAttribute('aria-expanded', 'true'); const f = menuEl.querySelector('button:not([hidden])'); if (f) f.focus({ preventScroll: true });
 }
 function closeMenu() { if (menuEl.hidden) return; menuEl.hidden = menuBack.hidden = true; tMenu.setAttribute('aria-expanded', 'false'); }
@@ -9316,6 +9449,7 @@ function frame(now) {
   if (hk) stepHockey(dt);
   if (ng) ng.step(dt, now);
   stepPeople(dt, now);
+  if (now - posT > 1500) { posT = now; savePos(); }
   bowlFrame(dt, now);
   if (!cur && !scr && !hk && !ng && fly.t >= 1) walkStep(dt);
   if (fly.t < 1) { fly.t = Math.min(1, fly.t + dt / 0.55); dirty = true; }
@@ -9482,82 +9616,219 @@ function seatSide(u, tag) {
 }
 
 /* ---------------- パンチングマシン（店内での見せ方） ----------------
-   正面 1.5m に立つ。的が起き上がる → ゲージを3回止める（画面をタップ・スペース・ボタン）→ 3回目でグローブが出て的が後ろへ振れる → 筐体の表示に数字が上がる。3発でおしまい */
+   正面 2.2m から見る。的が降りてくる → ゲージを3回止める（画面をタップ・スペース・ボタン。柱のメーターも同じ針を映す）
+   → 3回目でグローブが出て、的が奥へ振れる → 柱のメーターが駆け上がり、画面に数字。強い1発では回転灯が回る。3発でおしまい。
+   形と寸法は l_punch.js の PCHM、止まっている立体は floors.js の UM.punch（live では、ここで動かす物を焼かない） */
+
+/* ---- 絵（看板・画面・横のポスター・前の札）。1枚にまとめて、店内の全部の台で使う ---- */
+const PCA = { W: 1024, H: 512, marq: [[0, 0, 448, 160], [0, 160, 448, 160], [0, 320, 448, 160]], scr: [[448, 0, 256, 197], [704, 0, 256, 197], [448, 200, 256, 197]], side: [704, 200, 320, 312], plate: [448, 400, 256, 112] };
+const PCH_F = { d: '"Dela Gothic One", "Hiragino Kaku Gothic ProN", sans-serif', m: '"Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif' };
+const PCH_TEXT = 'PUNCH! POW! BAM! K.O.!! READY? GO! ROUND POWER BEST TEST YOUR 0123456789' + PCH_TH.map(T => T.name + T.en).join('') + PCH.RANK.map(r => r[1]).join('') + PCH.NAME.join('') + '力だめし3発勝負いちばん右で止める強い1発が記録タップでスタートもう1回いけーっ★☆';
+function pchStar(c, x, y, r, n, k) { c.beginPath(); for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / n, rr = i % 2 ? r * k : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.closePath(); }
+/* 字を幅におさめて、ふちどりつきで書く */
+function pchText(c, t, x, y, px, maxW, fill, stroke, sw) {
+  c.font = '400 ' + Math.round(px) + 'px ' + PCH_F.d; const tw = c.measureText(t).width; if (tw > maxW) { px *= maxW / tw; c.font = '400 ' + Math.round(px) + 'px ' + PCH_F.d; }
+  c.lineJoin = 'round'; if (stroke) { c.lineWidth = sw || px * 0.18; c.strokeStyle = stroke; c.strokeText(t, x, y); } c.fillStyle = fill; c.fillText(t, x, y); return px;
+}
+function pchArtMarq(c, w, h, t) {
+  const T = PCH_TH[t]; c.fillStyle = T.dark; c.fillRect(0, 0, w, h);
+  c.save(); c.translate(w / 2, h * 0.62); c.fillStyle = T.body; for (let i = 0; i < 12; i++) { c.rotate(Math.PI / 6); c.beginPath(); c.moveTo(0, 0); c.lineTo(w, -w * 0.134); c.lineTo(w, w * 0.134); c.closePath(); c.fill(); } c.restore();            // 放射状の地
+  const sh = c.createLinearGradient(0, 0, 0, h); sh.addColorStop(0, 'rgba(0,0,0,.5)'); sh.addColorStop(0.32, 'rgba(0,0,0,0)'); sh.addColorStop(0.78, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.55)'); c.fillStyle = sh; c.fillRect(0, 0, w, h);
+  for (const sx of [0.085, 0.915]) { pchStar(c, w * sx, h * 0.3, h * 0.2, 8, 0.52); c.fillStyle = T.glow; c.fill(); pchStar(c, w * sx, h * 0.3, h * 0.11, 5, 0.45); c.fillStyle = '#fff'; c.fill(); }
+  c.textAlign = 'center'; c.textBaseline = 'middle'; pchText(c, T.en, w / 2, h * 0.2, h * 0.17, w * 0.62, T.glow, 'rgba(0,0,0,.7)', h * 0.035);
+  c.save(); c.translate(w / 2, h * 0.63); c.transform(1, 0, -0.16, 1, 0, 0); const g = c.createLinearGradient(0, -h * 0.26, 0, h * 0.26); g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, T.acc); g.addColorStop(1, T.acc);
+  c.lineJoin = 'round'; c.font = '400 ' + Math.round(h * 0.5) + 'px ' + PCH_F.d; let px = h * 0.5; const tw = c.measureText(T.name).width; if (tw > w * 0.86) { px *= w * 0.86 / tw; c.font = '400 ' + Math.round(px) + 'px ' + PCH_F.d; }
+  c.lineWidth = px * 0.3; c.strokeStyle = '#0b0817'; c.strokeText(T.name, 0, 0); c.lineWidth = px * 0.1; c.strokeStyle = '#fff'; c.strokeText(T.name, 0, 0); c.fillStyle = g; c.fillText(T.name, 0, 0); c.restore();
+  c.strokeStyle = T.acc; c.lineWidth = h * 0.045; c.strokeRect(h * 0.022, h * 0.022, w - h * 0.044, h - h * 0.044);
+}
+function pchArtSide(c, w, h) {
+  c.fillStyle = '#120e24'; c.fillRect(0, 0, w, h); c.strokeStyle = '#ffd65a'; c.lineWidth = 5; c.strokeRect(8, 8, w - 16, h - 16);
+  pchStar(c, w / 2, h * 0.5, w * 0.44, 12, 0.66); c.fillStyle = '#ff4f6d'; c.fill(); pchStar(c, w / 2, h * 0.5, w * 0.37, 12, 0.66); c.fillStyle = '#ffd21f'; c.fill();
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.save(); c.translate(w / 2, h * 0.5); c.rotate(-0.14); pchText(c, 'POW!', 0, 0, h * 0.3, w * 0.62, '#e8202e', '#fff', h * 0.05); c.restore();
+  pchText(c, 'TEST YOUR PUNCH', w / 2, h * 0.11, h * 0.075, w * 0.8, '#57e2c6'); pchText(c, '力だめし', w / 2, h * 0.9, h * 0.09, w * 0.8, '#fffdf6');
+}
+function pchArtPlate(c, w, h) {
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2b2350'); g.addColorStop(1, '#120e24'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.strokeStyle = '#ffd65a'; c.lineWidth = 3; c.strokeRect(4, 4, w - 8, h - 8);
+  c.fillStyle = '#ff5c9d'; for (let i = 0; i < 3; i++) { const x = 20 + i * 15; c.beginPath(); c.moveTo(x, h * 0.72); c.lineTo(x + 12, h * 0.5); c.lineTo(x, h * 0.28); c.lineTo(x + 7, h * 0.28); c.lineTo(x + 19, h * 0.5); c.lineTo(x + 7, h * 0.72); c.closePath(); c.fill(); }
+  c.textAlign = 'center'; c.textBaseline = 'middle'; pchText(c, '力だめし', w * 0.6, h * 0.4, h * 0.42, w * 0.62, '#ffd65a', 'rgba(0,0,0,.6)', 4);
+  c.font = '700 ' + Math.round(h * 0.15) + 'px ' + PCH_F.m; c.fillStyle = '#d9d2f5'; c.fillText('3発勝負・強い1発が記録', w * 0.6, h * 0.78, w * 0.7);
+}
+/* 画面。S.ph: attract（だれも遊んでいない台）/ idle / rise / gauge / pause / thrust / swing / result / fold / over */
+function pchDrawScr(c, w, h, T, S, hi) {
+  const u = h / 246, cx = w / 2, bg = c.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, T.dark); bg.addColorStop(1, '#07050f'); c.fillStyle = bg; c.fillRect(0, 0, w, h);
+  c.fillStyle = 'rgba(255,255,255,.035)'; for (let y = 0; y < h; y += 4 * u) c.fillRect(0, y, w, 1.3 * u);
+  c.textBaseline = 'middle'; c.textAlign = 'left'; pchText(c, T.en, 10 * u, 17 * u, 16 * u, w * 0.6, T.acc);
+  c.textAlign = 'right'; c.font = '700 ' + Math.round(13 * u) + 'px ' + PCH_F.m; c.fillStyle = '#d9d2f5'; c.fillText(S.ph === 'idle' || S.ph === 'attract' || S.ph === 'over' ? '3発勝負' : 'ROUND ' + Math.min(S.k + 1, 3) + ' / 3', w - 10 * u, 17 * u);
+  c.fillStyle = T.glow; c.fillRect(0, 31 * u, w, 2.5 * u); c.textAlign = 'center';
+  const sub = (t, y, col, px) => { c.font = '700 ' + Math.round((px || 14) * u) + 'px ' + PCH_F.m; c.fillStyle = col || '#d9d2f5'; c.fillText(t, cx, y * u, w - 16 * u); };
+  const big = (t, y, px, col) => { c.save(); c.shadowColor = col; c.shadowBlur = 16 * u; pchText(c, t, cx, y * u, px * u, w * 0.9, col, 'rgba(0,0,0,.55)', px * u * 0.08); c.restore(); };
+  const stars = (n, y) => { c.font = '400 ' + Math.round(20 * u) + 'px ' + PCH_F.m; c.fillStyle = '#ffd65a'; c.fillText('★'.repeat(n) + '☆'.repeat(5 - n), cx, y * u); };
+  const meter = (v, y) => { const x0 = 22 * u, ww = w - 44 * u, n = 24; for (let i = 0; i < n; i++) { const on = i < Math.round(v * n); c.fillStyle = on ? pchLed(Math.floor(i / 2)) : 'rgba(255,255,255,.09)'; c.fillRect(x0 + i * ww / n + 1 * u, (y - 8) * u, ww / n - 2 * u, 16 * u); } };
+  if (S.ph === 'attract') { big('PUNCH!', 92, 62, T.acc); sub('力だめし　3発勝負', 148, '#fffdf6', 17); meter(0.72, 186); sub('いちばん強い1発が記録', 222, '#aba0cf', 12); return; }
+  if (S.ph === 'idle') { big('READY?', 100, 58, '#ffd65a'); sub('タップでスタート', 158, '#fffdf6', 17); sub('記録 ' + hi, 200, T.acc, 15); return; }
+  if (S.ph === 'rise') { big(S.k === 0 ? 'GO!' : 'ROUND ' + (S.k + 1), 120, 64, '#ffd65a'); sub(S.k === 0 ? '的が降りてきます' : 'ベスト ' + S.best, 190, '#d9d2f5'); return; }
+  if (S.ph === 'gauge' || S.ph === 'pause' || S.ph === 'thrust') {
+    for (let i = 0; i < 3; i++) {
+      const y = (64 + i * 42) * u, on = S.ph === 'gauge' && S.gi === i, done = i < S.gi, v = on ? S.needle : done ? S.g[i] : 0, x0 = 96 * u, ww = w - x0 - 14 * u, n = 12;
+      c.textAlign = 'left'; c.font = '700 ' + Math.round(14 * u) + 'px ' + PCH_F.m; c.fillStyle = on ? '#fff' : done ? T.acc : '#8f86b3'; c.fillText(PCH.NAME[i], 12 * u, y);
+      for (let k = 0; k < n; k++) { c.fillStyle = k < Math.round(v * n) ? pchLed(k) : 'rgba(255,255,255,.09)'; c.fillRect(x0 + k * ww / n + 1 * u, y - 11 * u, ww / n - 2 * u, 22 * u); }
+      if (on) { c.strokeStyle = '#fff'; c.lineWidth = 2 * u; c.strokeRect(x0 - 2 * u, y - 14 * u, ww + 4 * u, 28 * u); c.fillStyle = '#fff'; c.fillRect(x0 + ww * v - 2 * u, y - 17 * u, 4 * u, 34 * u); }
+    }
+    c.textAlign = 'center'; sub(S.ph === 'thrust' ? 'いけーっ！' : 'いちばん右で止める！', 210, S.ph === 'thrust' ? '#ffd65a' : '#fffdf6', 16); return;
+  }
+  if (S.ph === 'over') { sub('BEST', 56, T.acc, 15); big(String(S.best).padStart(3, '0'), 108, 76, '#ffd65a'); stars(pchStars(S.best), 160); sub(pchRank(S.best), 188, '#fffdf6', 18); sub('もう1回？', 222, '#aba0cf', 13); return; }
+  const n = S.ph === 'swing' ? Math.round(S.shown) : S.score; sub('POWER', 54, T.acc, 15); big(String(n).padStart(3, '0'), 108, 84, S.ph === 'swing' ? '#fffdf6' : '#ffd65a'); meter(n / 999, 162);
+  if (S.ph !== 'swing') { stars(pchStars(S.score), 192); sub(S.rank, 220, '#fffdf6', 18); }
+}
+function pchAtlasDraw(c) {
+  c.fillStyle = '#0b0817'; c.fillRect(0, 0, PCA.W, PCA.H);
+  const cell = (r, f) => { c.save(); c.beginPath(); c.rect(r[0], r[1], r[2], r[3]); c.clip(); c.translate(r[0], r[1]); try { f(r[2], r[3]); } catch (e) { /* 1枚こけても、ほかは描く */ } c.restore(); };
+  PCA.marq.forEach((r, t) => cell(r, (w, h) => pchArtMarq(c, w, h, t))); PCA.scr.forEach((r, t) => cell(r, (w, h) => pchDrawScr(c, w, h, PCH_TH[t], { ph: 'attract', k: 0 }, 0)));
+  cell(PCA.side, (w, h) => pchArtSide(c, w, h)); cell(PCA.plate, (w, h) => pchArtPlate(c, w, h));
+}
+
 NGK.punch = {
   say: () => '3発勝負',
   enter(u) {
-    const g = ngGroup(u, 1), G = { title: u.title, g, disp: [] };
+    const T = PCH_TH[u.v % 3], g = ngGroup(u, 1), G = { title: T.name, g, disp: [] }, calm = ngCalm(), env = bgEnv(); G.disp.push(env.userData.rt);
+    const keepM = m => { G.disp.push(m); return m; }, basic = o => keepM(new T3.MeshBasicMaterial(Object.assign({ toneMapped: false, fog: false }, o)));
     const bk = new V.Baker(); room.bakeUnit(u, bk, IDENT, true); g.add(bk.mesh());
-    // 的（腕の付け根が支点。0 で前へ水平、+1.35 で下へたたむ、マイナスで上へ振れる）
-    const pb = new V.Baker(); pb.box(0.07, 0.07, 0.3, 0, 0, 0.15, STEEL); putG(pb, BALL, IDENT, 0, 0, 0.38, 0.36, 0.42, 0.3, RED, 0.05); pb.box(0.15, 0.15, 0.012, 0, 0, 0.535, WH, 0.5);
-    const pad = new T3.Group(); pad.position.set(0, 1.12, 0); pad.add(pb.mesh()); pad.rotation.x = 1.35; g.add(pad);
-    // グローブ（3回目に、手前から的へ出る）
-    const gb = new V.Baker(); putG(gb, BALL, IDENT, 0, 0, 0, 0.17, 0.15, 0.2, RED, 0.12); gb.box(0.13, 0.12, 0.12, 0, -0.01, 0.13, WH); putG(gb, BALL, IDENT, -0.08, 0.02, -0.02, 0.06, 0.07, 0.1, RED, 0.12);
-    const glove = gb.mesh(); glove.visible = false; g.add(glove);
-    // 筐体の表示（ゲージと得点）
-    const S = { ph: 'idle', t: 0, k: 0, gi: 0, gt0: 0, g: [0, 0, 0], needle: 0, score: 0, shown: 0, best: 0, th: 1.35, om: 0, shake: 0, tick: 0, rank: '' };
-    const draw = (c, w, h) => {
-      c.fillStyle = '#0b0817'; c.fillRect(0, 0, w, h); c.textBaseline = 'middle';
-      c.font = '400 20px "Dela Gothic One", sans-serif'; c.fillStyle = '#ff5c9d'; c.textAlign = 'left'; c.fillText('PUNCH', 12, 18);
-      c.textAlign = 'right'; c.fillStyle = '#aba0cf'; c.font = '700 15px ui-monospace, monospace'; c.fillText(S.ph === 'idle' ? '3発勝負' : Math.min(S.k + 1, 3) + ' / 3', w - 12, 18);
-      for (let i = 0; i < 3; i++) {
-        const y = 42 + i * 30, on = S.ph === 'gauge' && S.gi === i, done = i < S.gi || ((S.ph === 'thrust' || S.ph === 'swing' || S.ph === 'result') && i < 3), v = on ? S.needle : done ? S.g[i] : 0;
-        c.fillStyle = on ? '#fff' : '#aba0cf'; c.textAlign = 'left'; c.font = '700 12px "Zen Maru Gothic", sans-serif'; c.fillText(PCH.NAME[i], 12, y);
-        c.fillStyle = '#231b44'; c.fillRect(84, y - 9, w - 100, 18); const gr = c.createLinearGradient(84, 0, w - 16, 0); gr.addColorStop(0, '#57e2c6'); gr.addColorStop(0.7, '#ffd65a'); gr.addColorStop(1, '#ff5c9d');
-        c.fillStyle = gr; c.fillRect(84, y - 9, (w - 100) * v, 18); c.strokeStyle = on ? '#fff' : '#463b80'; c.lineWidth = 2; c.strokeRect(84, y - 9, w - 100, 18);
+    const S = { ph: 'idle', t: 0, T: 0, k: 0, gi: 0, gt0: 0, g: [0, 0, 0], needle: 0, score: 0, shown: 0, best: 0, th: PCHM.UP, om: 0, shake: 0, zoom: 0, tick: 0, rank: '', sq: 0, fx: 9, siren: 0, flash: 0, hitT: 9 };
+    // ---- 的（腕の支点からつり下がる。th = 0 でまっすぐ下、プラスで奥へ振れる） ----
+    const pad = new T3.Group(); pad.position.set(PCHM.PIV[0], PCHM.PIV[1], PCHM.PIV[2]); pad.rotation.x = S.th; g.add(pad);
+    const chrome = keepM(new T3.MeshStandardMaterial({ color: 0xd8dcea, metalness: 0.95, roughness: 0.22, envMap: env })), leather = keepM(new T3.MeshStandardMaterial({ color: T.bag, metalness: 0.04, roughness: 0.36, envMap: env, envMapIntensity: 0.75 })), brass = keepM(new T3.MeshStandardMaterial({ color: 0xffd21f, metalness: 0.9, roughness: 0.3, envMap: env }));
+    const arm = new T3.Mesh(new T3.CylinderGeometry(0.016, 0.016, 0.19, 10), chrome); arm.position.y = -0.095; pad.add(arm, new T3.Mesh(new T3.SphereGeometry(0.036, 12, 8), chrome));
+    const bagG = new T3.Group(); pad.add(bagG);
+    const prof = [[0, -0.578], [0.075, -0.566], [0.125, -0.536], [0.15, -0.49], [0.153, -0.44], [0.137, -0.38], [0.109, -0.31], [0.081, -0.25], [0.056, -0.2], [0.032, -0.172], [0, -0.166]].map(q => new T3.Vector2(q[0], q[1]));
+    bagG.add(new T3.Mesh(new T3.LatheGeometry(prof, 28), leather));
+    const band = new T3.Mesh(new T3.TorusGeometry(0.09, 0.011, 8, 28), brass); band.rotation.x = PI / 2; band.position.y = -0.27; bagG.add(band);
+    const emT = V.tex(128, 128, (c, w, h) => { c.clearRect(0, 0, w, h); c.beginPath(); c.arc(w / 2, h / 2, w * 0.47, 0, PI * 2); c.fillStyle = '#fffdf6'; c.fill(); c.lineWidth = w * 0.09; c.strokeStyle = T.acc; c.stroke(); pchStar(c, w / 2, h / 2, w * 0.3, 5, 0.45); c.fillStyle = T.bag; c.fill(); });
+    const emblem = new T3.Mesh(new T3.CircleGeometry(0.066, 24), basic({ map: emT, transparent: true })); emblem.position.set(0, -0.44, 0.1545); bagG.add(emblem); G.disp.push(emT);
+    // ---- 自分のグローブ（右下にかまえる → ゲージを止めるたびに引く → 3回目でまっすぐ出る） ----
+    const gb = new V.Baker(); putG(gb, BALL, IDENT, 0, 0, 0, 0.2, 0.18, 0.24, RED, 0.1); putG(gb, BALL, IDENT, -0.09, -0.005, -0.02, 0.075, 0.085, 0.13, RED, 0.1); gb.box(0.13, 0.12, 0.09, 0, -0.005, 0.145, RED.clone().multiplyScalar(0.72)); gb.box(0.134, 0.124, 0.022, 0, -0.005, 0.12, WH);
+    const glove = new T3.Group(); glove.add(gb.mesh()); glove.scale.setScalar(0.86); g.add(glove);            // 焼いた形は自分では動かない（行列を固定している）ので、入れ物ごと動かす
+    const R0 = new T3.Vector3(0.2, 1.05, 1.46), RB = new T3.Vector3(0.26, 1.0, 1.62), HIT = new T3.Vector3(0.0, 1.16, 0.45), _gv = new T3.Vector3(), _gw = new T3.Vector3();
+    // ---- 柱のメーター（左右に12段ずつ）と、看板の電球 ----
+    const _m4 = new T3.Matrix4(), _c = new T3.Color(), LC = [], WHITE = new T3.Color(1, 1, 1); for (let i = 0; i < PCHM.LED; i++) LC.push(new T3.Color(pchLed(i)));
+    const leds = new T3.InstancedMesh(new T3.BoxGeometry(0.07, 0.042, 0.012), basic({}), PCHM.LED * 2); leds.frustumCulled = false;
+    for (let sd = 0; sd < 2; sd++) for (let i = 0; i < PCHM.LED; i++) { leds.setMatrixAt(sd * PCHM.LED + i, _m4.makeTranslation((sd ? 1 : -1) * PCHM.LEDX, PCHM.LEDY + i * PCHM.LEDH, PCHM.LEDZ)); leds.setColorAt(sd * PCHM.LED + i, _c.copy(LC[i]).multiplyScalar(0.1)); }
+    g.add(leds); G.disp.push(leds);
+    const bulbs = new T3.InstancedMesh(new T3.SphereGeometry(0.02, 8, 6), basic({}), PCHM.BULB); bulbs.frustumCulled = false; const ACC = new T3.Color(T.acc), GLW = new T3.Color(T.glow);
+    for (let i = 0; i < PCHM.BULB; i++) { const q = pchBulb(i); bulbs.setMatrixAt(i, _m4.makeTranslation(q[0], q[1], q[2])); bulbs.setColorAt(i, WHITE); }
+    g.add(bulbs); G.disp.push(bulbs);
+    /* メーターの見せ方。lv: 何段まで光らせるか（0〜12）。top: いちばん上の1段を白く。rainbow: 虹色で流す */
+    const setLeds = (lv, top, rainbow) => {
+      for (let sd = 0; sd < 2; sd++) for (let i = 0; i < PCHM.LED; i++) {
+        const on = i < lv; if (!on) _c.copy(LC[i]).multiplyScalar(0.1); else if (rainbow) _c.setHSL(((i / PCHM.LED) + S.T * 0.9) % 1, 1, 0.6); else if (top && i === Math.ceil(lv) - 1) _c.copy(WHITE); else _c.copy(LC[i]);
+        leds.setColorAt(sd * PCHM.LED + i, _c);
       }
-      c.textAlign = 'center';
-      if (S.ph === 'idle' || S.ph === 'rise' && S.k === 0) { c.fillStyle = '#ffd65a'; c.font = '400 30px "Dela Gothic One", sans-serif'; c.fillText(S.ph === 'idle' ? 'READY?' : 'GO!', w / 2, 160); c.font = '700 13px "Zen Maru Gothic", sans-serif'; c.fillStyle = '#aba0cf'; c.fillText('記録 ' + ngHi('punch'), w / 2, 190); }
-      else if (S.ph === 'swing' || S.ph === 'result' || S.ph === 'fold' || S.ph === 'over' || S.ph === 'rise') {
-        const n = S.ph === 'swing' ? Math.round(S.shown) : S.score; c.fillStyle = '#ffd65a'; c.font = '400 52px "Dela Gothic One", sans-serif'; c.fillText(String(n).padStart(3, '0'), w / 2, 158);
-        c.font = '700 14px "Zen Maru Gothic", sans-serif'; c.fillStyle = S.ph === 'swing' ? '#463b80' : '#fff'; c.fillText(S.ph === 'over' ? 'ベスト ' + S.best + '　' + pchRank(S.best) : S.rank, w / 2, 194);
-      } else { c.fillStyle = '#aba0cf'; c.font = '700 14px "Zen Maru Gothic", sans-serif'; c.fillText(S.ph === 'thrust' ? '' : 'いちばん右で止める！', w / 2, 170); }
+      leds.instanceColor.needsUpdate = true;
     };
-    const tx = V.tex(256, 208, draw), sm = new T3.MeshBasicMaterial({ map: tx, toneMapped: false, fog: false }), scrM = new T3.Mesh(new T3.PlaneGeometry(0.5, 0.4), sm); scrM.position.set(0, 1.6, 0.034); g.add(scrM); G.disp.push(tx, sm);
-    // 上の帯と下のボタン
+    /* 電球。mode 0: ゆっくり流す / 1: 速く流す / 2: 全部白 / 3: 虹色 */
+    const setBulbs = mode => {
+      const ph = Math.floor(S.T * (mode === 1 ? 14 : 5));
+      for (let i = 0; i < PCHM.BULB; i++) { if (mode === 2) _c.copy(WHITE); else if (mode === 3) _c.setHSL(((i / PCHM.BULB) + S.T * 1.3) % 1, 1, 0.62); else if (calm) _c.copy(i % 2 ? ACC : WHITE); else { const k = (i + ph) % 4; _c.copy(k === 0 ? WHITE : k === 1 ? ACC : GLW).multiplyScalar(k < 2 ? 1 : 0.22); } bulbs.setColorAt(i, _c); }
+      bulbs.instanceColor.needsUpdate = true;
+    };
+    // ---- 回転灯（強い1発のあとに回る） ----
+    const domeM = basic({ color: 0x8a1a16 }), dome = new T3.Mesh(new T3.CylinderGeometry(0.06, 0.06, 0.12, 14), domeM); dome.position.set(0, 2.69, 0.03); g.add(dome);
+    const beamT = V.tex(128, 32, (c, w, h) => { c.clearRect(0, 0, w, h); const gr = c.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(255,80,60,0)'); gr.addColorStop(0.5, 'rgba(255,120,90,1)'); gr.addColorStop(1, 'rgba(255,80,60,0)'); c.fillStyle = gr; c.fillRect(0, h * 0.2, w, h * 0.6); }); G.disp.push(beamT);
+    const beamM = basic({ map: beamT, transparent: true, opacity: 0, blending: T3.AdditiveBlending, depthWrite: false, side: T3.DoubleSide }), beam = new T3.Group(); beam.position.copy(dome.position);
+    for (let i = 0; i < 2; i++) { const b = new T3.Mesh(new T3.PlaneGeometry(1.5, 0.2), beamM); b.rotation.y = i * PI / 2; beam.add(b); } beam.visible = false; g.add(beam);
+    // ---- 当たった瞬間の光・火花・文字 ----
+    const burstT = V.tex(128, 128, (c, w, h) => { c.clearRect(0, 0, w, h); const gr = c.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,240,170,.95)'); gr.addColorStop(1, 'rgba(255,200,80,0)'); pchStar(c, w / 2, h / 2, w * 0.5, 10, 0.34); c.fillStyle = gr; c.fill(); }); G.disp.push(burstT);
+    const burst = new T3.Sprite(keepM(new T3.SpriteMaterial({ map: burstT, transparent: true, blending: T3.AdditiveBlending, depthWrite: false, depthTest: false, toneMapped: false, fog: false }))); burst.visible = false; burst.renderOrder = 5; g.add(burst);
+    let word = ''; const wordT = V.tex(256, 128, (c, w, h) => { c.clearRect(0, 0, w, h); if (!word) return; c.textAlign = 'center'; c.textBaseline = 'middle'; c.save(); c.translate(w / 2, h / 2); c.rotate(-0.12); pchText(c, word, 0, 0, h * 0.62, w * 0.9, '#ffd21f', '#0b0817', h * 0.16); c.lineWidth = h * 0.04; c.strokeStyle = '#fff'; c.strokeText(word, 0, 0); c.fillStyle = '#e8202e'; c.fillText(word, 0, 0); c.restore(); }); G.disp.push(wordT);
+    const wordS = new T3.Sprite(keepM(new T3.SpriteMaterial({ map: wordT, transparent: true, depthWrite: false, depthTest: false, toneMapped: false, fog: false }))); wordS.visible = false; wordS.renderOrder = 6; g.add(wordS);
+    const NS = 40, sp = new Float32Array(NS * 3), sv = new Float32Array(NS * 3), sgeo = new T3.BufferGeometry(); sgeo.setAttribute('position', new T3.BufferAttribute(sp, 3));
+    const dotT = V.tex(32, 32, (c, w, h) => { c.clearRect(0, 0, w, h); const gr = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); }); G.disp.push(dotT);
+    const sparkM = keepM(new T3.PointsMaterial({ map: dotT, color: T.acc, size: 0.05, sizeAttenuation: true, transparent: true, opacity: 0, blending: T3.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false })), sparks = new T3.Points(sgeo, sparkM); sparks.frustumCulled = false; sparks.visible = false; g.add(sparks);
+    // ---- 筐体の画面 ----
+    const tx = V.tex(320, 246, (c, w, h) => pchDrawScr(c, w, h, T, S, ngHi('punch'))), SC = PCHM.SCR, scrM = new T3.Mesh(new T3.PlaneGeometry(SC[3], SC[4]), basic({ map: tx })); scrM.position.set(SC[0], SC[1], SC[2] + 0.0015); g.add(scrM); G.disp.push(tx);
+    // ---- 上の帯と下のボタン ----
     const pan = ngEl('div', 'ngpan', '<span>ベスト <b>---</b></span><small>記録 <span>' + ngHi('punch') + '</span></small>', ngTop), panB = pan.querySelector('b'), panR = pan.querySelectorAll('span')[1];
     const btn = ngBtn('スタート', 'pri', () => act());
     const setBtn = () => { const L = { idle: 'スタート', gauge: 'とめる！', over: 'もう1回' }; btn.textContent = L[S.ph] || '…'; btn.disabled = !L[S.ph]; };
-    const go = ph => { S.ph = ph; S.t = 0; setBtn(); dirty = true; };
-    const startGauge = i => { S.gi = i; S.gt0 = performance.now(); S.needle = 0; go('gauge'); };
-    const begin = () => { S.k = 0; S.best = 0; panB.textContent = '---'; stats.plays++; showStats(); Snd.tone(392, 0.12, 'square', 0.06); Snd.tone(523, 0.16, 'square', 0.06, 0.1); go('rise'); };
+    const go = ph => { S.ph = ph; S.t = 0; setBtn(); tx.userData.redraw(); dirty = true; };
+    const startGauge = i => { S.gi = i; S.gt0 = performance.now(); S.needle = 0; Snd.tone(330 + i * 110, 0.05, 'square', 0.04); go('gauge'); };
+    const begin = () => { S.k = 0; S.best = 0; S.siren = 0; panB.textContent = '---'; stats.plays++; showStats(); Snd.tone(392, 0.12, 'square', 0.06); Snd.tone(523, 0.16, 'square', 0.06, 0.1); go('rise'); };
     const stop = () => {
       const v = pchGauge(S.gi, (performance.now() - S.gt0) / 1000); S.g[S.gi] = v; S.needle = v; Snd.tone(520 + S.gi * 200 + v * 160, 0.07, 'square', 0.07);
-      if (S.gi < 2) { S.gi++; go('pause'); } else { S.gi = 3; S.score = pchScore(S.g); S.rank = pchRank(S.score); glove.visible = true; go('thrust'); }
-      tx.userData.redraw();
+      if (S.gi < 2) { S.gi++; go('pause'); } else { S.gi = 3; S.score = pchScore(S.g); S.rank = pchRank(S.score); Snd.tone(180, 0.1, 'sawtooth', 0.04); go('thrust'); }
     };
     const act = () => { if (S.ph === 'idle' || S.ph === 'over') begin(); else if (S.ph === 'gauge') stop(); };
     const impact = () => {
-      const f = S.score / 999; S.om = -(4.5 + 12 * f); S.shake = ngCalm() ? 0 : 0.012 + 0.045 * f; S.shown = 0; S.tick = 0;
-      Snd.thud(1.2 + 1.8 * f, 'box'); Snd.tone(90 + 60 * f, 0.3, 'sawtooth', 0.07); glove.visible = false; go('swing');
-    };
-    const G0 = new T3.Vector3(0.24, 1.02, 1.25), G1 = new T3.Vector3(0.0, 1.12, 0.6);
-    G.step = (dt) => {
-      S.t += dt;
-      if (S.ph !== 'idle' && S.ph !== 'over' && S.ph !== 'gauge' && S.ph !== 'pause') dirty = true;
-      if (S.ph === 'rise') { const k = Math.min(1, S.t / 0.55); S.th = 1.35 * (1 - k * k * (3 - 2 * k)); if (k >= 1) { S.th = 0; startGauge(0); } }
-      else if (S.ph === 'gauge') { S.needle = pchGauge(S.gi, (performance.now() - S.gt0) / 1000); tx.userData.redraw(); dirty = true; }
-      else if (S.ph === 'pause') { if (S.t > 0.28) startGauge(S.gi); }
-      else if (S.ph === 'thrust') { const k = Math.min(1, S.t / 0.13); glove.position.lerpVectors(G0, G1, k * k); glove.rotation.z = -0.4 * (1 - k); if (k >= 1) impact(); }
-      else if (S.ph === 'swing' || S.ph === 'result') {
-        if (S.ph === 'swing') { const k = Math.min(1, S.t / 1.2); S.shown = S.score * (1 - Math.pow(1 - k, 3)); S.tick += dt; if (S.tick > 0.06 && k < 1) { S.tick = 0; Snd.tone(1400, 0.02, 'square', 0.025); } tx.userData.redraw(); if (k >= 1) { panB.textContent = String(S.best = Math.max(S.best, S.score)); if (S.score >= 740) Snd.win(); else Snd.tone(660, 0.18, 'triangle', 0.1); go('result'); tx.userData.redraw(); } }
-        else if (S.t > 1.4) { S.k++; if (S.k < 3) go('fold'); else finish(); }
-      } else if (S.ph === 'fold') { const k = Math.min(1, S.t / 0.35); S.th = 1.35 * k; S.om = 0; if (k >= 1) go('rise'); }
-      if (S.ph === 'swing' || S.ph === 'result') { for (let n = 0; n < 4; n++) { const h = dt / 4; S.om += (-42 * S.th - 3.2 * S.om) * h; S.th += S.om * h; if (S.th < -1.45) { S.th = -1.45; S.om = -S.om * 0.35; } } }
-      pad.rotation.x = S.th; S.shake *= Math.exp(-dt * 7);
+      const f = S.score / 999; S.om = 4.5 + 13.5 * f; S.sq = 1; S.fx = 0; S.hitT = 0; S.flash = 1; S.shown = 0; S.tick = 0; S.shake = calm ? 0 : 0.012 + 0.05 * f; S.zoom = calm ? 0 : 0.1 + 0.16 * f;
+      Snd.thud(1.2 + 1.8 * f, 'box'); Snd.tone(90 + 60 * f, 0.3, 'sawtooth', 0.07); Snd.tone(1700, 0.03, 'square', 0.05);
+      for (let i = 0; i < NS; i++) { const a = Math.random() * PI * 2, e = (Math.random() - 0.2) * 1.2, v = (1.2 + Math.random() * 3.2) * (0.5 + f); sp[i * 3] = HIT.x; sp[i * 3 + 1] = HIT.y; sp[i * 3 + 2] = HIT.z - 0.08; sv[i * 3] = Math.cos(a) * Math.cos(e) * v; sv[i * 3 + 1] = Math.sin(e) * v + 0.8; sv[i * 3 + 2] = Math.sin(a) * Math.cos(e) * v * 0.6 + 0.6; }
+      sgeo.attributes.position.needsUpdate = true; sparks.visible = true; burst.visible = true; burst.position.set(HIT.x, HIT.y, HIT.z - 0.06);
+      word = S.score >= 880 ? 'K.O.!!' : S.score >= 560 ? 'BAM!' : S.score >= 340 ? 'POW!' : ''; wordT.userData.redraw(); wordS.visible = !!word; wordS.position.set(-0.27, 1.6, 0.5);
+      go('swing');
     };
     const finish = () => {
-      go('over'); tx.userData.redraw();
+      go('over');
       if (ngHi('punch', S.best)) { panR.textContent = String(S.best); ngBanner('NEW RECORD!', 1800); Snd.win(); } else ngBanner(pchRank(S.best), 1400);
       ngTip(coarse ? 'もう1回は、ボタンか画面をタップ' : 'もう1回は、ボタン・スペース・画面をクリック');
     };
+    let first = true;
+    G.step = dt => {
+      S.t += dt; S.T += dt; dirty = true;
+      if (S.ph === 'rise') { const k = S.t / 0.62; S.th = PCHM.UP * Math.exp(-5.2 * k) * Math.cos(8.4 * k); if (k >= 1) { S.th = 0; S.om = 0; startGauge(0); } }            // 降りてきて、少し揺れて止まる
+      else if (S.ph === 'gauge') { S.needle = pchGauge(S.gi, (performance.now() - S.gt0) / 1000); S.th = 0.015 * Math.sin(S.T * 2.3); tx.userData.redraw(); }
+      else if (S.ph === 'pause') { if (S.t > 0.28) startGauge(S.gi); }
+      else if (S.ph === 'thrust') { if (S.t >= 0.12) impact(); }
+      else if (S.ph === 'swing') {
+        const k = Math.min(1, S.t / 1.2); S.shown = S.score * (1 - Math.pow(1 - k, 3)); S.tick += dt; if (S.tick > 0.055 && k < 1) { S.tick = 0; Snd.tone(620 + 900 * (S.shown / 999), 0.02, 'square', 0.028); } tx.userData.redraw();
+        if (k >= 1) {
+          panB.textContent = String(S.best = Math.max(S.best, S.score));
+          if (S.score >= 740) { Snd.win(); S.siren = S.score >= 880 ? 3.4 : 2.2; for (let i = 0; i < (S.score >= 880 ? 10 : 6); i++) Snd.tone(i % 2 ? 660 : 880, 0.15, 'square', 0.035, 0.25 + i * 0.16); }
+          else if (S.score < 340) Snd.miss(); else { Snd.tone(784, 0.14, 'triangle', 0.1); Snd.tone(1047, 0.2, 'triangle', 0.1, 0.12); }
+          go('result');
+        }
+      } else if (S.ph === 'result') { if (S.t > (S.siren > 0 ? 2.1 : 1.4)) { S.k++; if (S.k < 3) go('fold'); else { S.ph = 'foldEnd'; S.t = 0; setBtn(); } } }
+      else if (S.ph === 'fold' || S.ph === 'foldEnd') { const k = Math.min(1, S.t / 0.38), e = k * k * (3 - 2 * k); S.th = S.th0 == null ? PCHM.UP * e : S.th0 + (PCHM.UP - S.th0) * e; S.om = 0; if (k >= 1) { S.th0 = null; if (S.ph === 'fold') go('rise'); else finish(); } }
+      if (S.ph === 'swing' || S.ph === 'result') {            // 的の振り子。奥の受けに当たると、はね返る
+        for (let n = 0; n < 4; n++) { const h = dt / 4; S.om += (-36 * Math.sin(S.th) - 2.4 * S.om) * h; S.th += S.om * h; if (S.th > PCHM.MAX) { S.th = PCHM.MAX; if (S.om > 3) { Snd.thud(0.5 + S.om * 0.06, 'box'); S.shake = Math.max(S.shake, calm ? 0 : 0.012); } S.om = -S.om * 0.32; } }
+        S.th0 = S.th;
+      }
+      // 的
+      pad.rotation.x = S.th; S.sq *= Math.exp(-dt * 16); bagG.scale.set(1 + 0.16 * S.sq, 1 + 0.05 * S.sq, 1 - 0.32 * S.sq);
+      // グローブ
+      const bob = Math.sin(S.T * 2.2) * 0.012;
+      if (S.ph === 'thrust') { const k = Math.min(1, S.t / 0.12); glove.position.lerpVectors(RB, HIT, k * k); glove.rotation.set(-0.1 * (1 - k), -0.3 * (1 - k), 0); }
+      else if (S.ph === 'swing' && S.t < 0.62) { const k = S.t < 0.12 ? 0 : (S.t - 0.12) / 0.5, e = k * k * (3 - 2 * k); _gv.copy(HIT); _gv.z -= 0.05 * (1 - e); glove.position.lerpVectors(_gv, R0, e); glove.rotation.set(-0.25 * e, -0.45 * e, -0.12 * e); }
+      else { const c = S.ph === 'gauge' ? (S.gi + 1) / 3 : S.ph === 'pause' ? S.gi / 3 : 0; _gw.lerpVectors(R0, RB, c);
+        _gw.y += bob - (S.ph === 'idle' || S.ph === 'over' ? 0.05 : 0); if (first) glove.position.copy(_gw); else glove.position.lerp(_gw, Math.min(1, dt * 12)); glove.rotation.set(-0.25 + 0.1 * c, -0.45 + 0.1 * c, -0.12); }
+      // メーター
+      if (S.ph === 'gauge') setLeds(S.needle * PCHM.LED, true);
+      else if (S.ph === 'pause') setLeds(S.g[S.gi - 1] * PCHM.LED, Math.floor(S.T * 12) % 2 === 0);
+      else if (S.ph === 'thrust') setLeds(0);
+      else if (S.ph === 'swing') setLeds(S.shown / 999 * PCHM.LED, true);
+      else if (S.ph === 'result' || S.ph === 'fold' || S.ph === 'foldEnd') setLeds(S.score / 999 * PCHM.LED, false, S.score >= 880 && !calm);
+      else if (S.ph === 'over') setLeds(S.best / 999 * PCHM.LED, false);
+      else setLeds(calm ? 5 : 1 + Math.abs(((S.T * 5) % 22) - 11), true);            // 待っている間・降りてくる間は、上がったり下がったり
+      setBulbs(S.flash > 0.5 ? 2 : S.siren > 0 ? 3 : S.ph === 'gauge' || S.ph === 'pause' || S.ph === 'thrust' ? 1 : 0);
+      // 回転灯
+      if (S.siren > 0) { S.siren -= dt; beam.visible = !calm; beam.rotation.y += dt * 9; beamM.opacity = Math.min(0.75, S.siren * 2); domeM.color.setRGB(1, 0.25 + 0.2 * Math.sin(S.T * 20), 0.2); if (S.siren <= 0) { beam.visible = false; domeM.color.setHex(0x8a1a16); } }
+      // 当たった瞬間の光と火花
+      S.flash *= Math.exp(-dt * 9);
+      if (S.fx < 0.9) {
+        S.fx += dt; const k = S.fx / 0.22; if (k < 1) { const s2 = 0.25 + 1.5 * k * (0.5 + S.score / 999); burst.scale.set(s2, s2, 1); burst.material.opacity = 1 - k; burst.material.rotation = k * 0.6; } else burst.visible = false;
+        for (let i = 0; i < NS; i++) { sv[i * 3 + 1] -= 7 * dt; sp[i * 3] += sv[i * 3] * dt; sp[i * 3 + 1] += sv[i * 3 + 1] * dt; sp[i * 3 + 2] += sv[i * 3 + 2] * dt; } sgeo.attributes.position.needsUpdate = true; sparkM.opacity = Math.max(0, 1 - S.fx / 0.7);
+        if (word) { const w2 = S.fx / 0.9, sc = (0.5 + 0.5 * Math.min(1, w2 * 6)) * (0.5 + 0.26 * S.score / 999); wordS.scale.set(sc, sc * 0.5, 1); wordS.material.opacity = w2 < 0.6 ? 1 : Math.max(0, 1 - (w2 - 0.6) / 0.4); wordS.position.y = 1.6 + w2 * 0.12; }
+        if (S.fx >= 0.9) { sparks.visible = false; wordS.visible = false; sparkM.opacity = 0; }
+      }
+      S.shake *= Math.exp(-dt * 7); S.zoom *= Math.exp(-dt * 6); first = false;
+    };
+    setLeds(5, true); setBulbs(0);
     G.pose = (p, q) => {
-      const w = S.shake, t = performance.now() / 1000, E = [Math.sin(t * 61) * w, 1.42 + Math.cos(t * 47) * w * 0.6, 1.5];
-      return ngFit(g, E, 0, -0.06, [[-0.46, 0.78, 0.62], [0.46, 0.78, 0.62], [-0.44, 2.28, -0.05], [0.44, 2.28, -0.05], [-0.3, 1.36, 0.03], [0.3, 1.84, 0.03]], p, q);
+      const w = S.shake, t = performance.now() / 1000, E = [Math.sin(t * 61) * w, 1.5 + Math.cos(t * 47) * w * 0.6, 2.2 - S.zoom];
+      return ngFit(g, E, 0, 0.02, [[-0.56, 0.42, 0.3], [0.56, 0.42, 0.3], [-0.54, 2.78, 0.05], [0.54, 2.78, 0.05], [0.3, 0.98, 1.46]], p, q);
     };
     G.down = () => act();
     G.key = (e, dn) => { if (!dn || e.repeat) return false; if ((e.key === ' ' || e.key === 'Enter') && e.target.tagName !== 'BUTTON') { act(); return true; } return false; };
-    G.tip = coarse ? '画面のどこでもタップで、ゲージを止める。いちばん右がいちばん強い' : 'スペース・クリックでゲージを止める。いちばん右がいちばん強い';
+    G.tip = coarse ? '画面のどこでもタップで、ゲージを止める。いちばん右（柱のメーターのいちばん上）がいちばん強い' : 'スペース・クリックでゲージを止める。いちばん右（柱のメーターのいちばん上）がいちばん強い';
+    G.test = { S: () => S, act };
     return G;
   }
 };
@@ -10070,6 +10341,8 @@ function pbEnv(k) {
   const th = PB_TH[k], eq = V.tex(256, 128, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#f4f2ff'); g.addColorStop(0.35, '#a8a2c0'); g.addColorStop(0.5, '#6a6288'); g.addColorStop(0.55, '#3a3450'); g.addColorStop(1, '#2a2438'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.fillStyle = '#ffffff'; for (let i = 0; i < 8; i++) c.fillRect(i * 32 + 6, 10, 20, 6); c.fillStyle = th.a; c.fillRect(0, 56, w, 4); c.fillStyle = th.b; c.fillRect(40, 44, 70, 7); c.fillStyle = '#fff4d8'; c.beginPath(); c.arc(190, 26, 14, 0, 7); c.fill(); });
   eq.mapping = T3.EquirectangularReflectionMapping; const pm = new T3.PMREMGenerator(renderer), rt = pm.fromEquirectangular(eq); pm.dispose(); eq.dispose(); rt.texture.userData.rt = rt; return rt.texture;
 }
+/* 球の速さの段階（時間の進み方の倍率）。もとは 1.0（盤の傾きの重力 2.3m/s²）で、速すぎた。ゆっくり＝実機の傾き（6.5度）の転がりに近い */
+const PB_SPD = [[0.6, 'ゆっくり'], [0.72, 'ふつう'], [0.86, 'はやい']], pbSpdI = () => (ext.pbSpd === 0 || ext.pbSpd === 2 ? ext.pbSpd : 1);
 NGK.pinball = {
   say: u => PB_NAMES[pbKind(u)],
   enter(u) {
@@ -10208,6 +10481,8 @@ NGK.pinball = {
     // 上の帯と下のボタン
     const pan = ngEl('div', 'ngpan', '<span>点 <b>0</b></span><span>球 <b>1</b></span><small>記録 ' + ngHi('pinball' + k) + '</small><em class="pbmsg"></em>', ngTop), pb = pan.querySelectorAll('b'), msgEl = pan.querySelector('.pbmsg');
     const row = ngEl('div', 'ngrow'), fl = ngBtn('◀ 左', '', () => {}, row), sh = ngBtn('スタート', 'pri', () => {}, row), fr = ngBtn('右 ▶', '', () => {}, row);
+    // 球の速さ。盤の計算はそのままで、時間の進み方だけを変える（重力は倍率の2乗、球の速さは倍率に比例して下がる。球の通り道は変わらない）
+    let spd = PB_SPD[1][0]; const spB = ngBtn('', 'sm', () => { ext.pbSpd = (pbSpdI() + 1) % PB_SPD.length; save(); setSpd(); toast('球の速さ: ' + PB_SPD[pbSpdI()][1]); }, ngTop), setSpd = () => { const o = PB_SPD[pbSpdI()]; spd = o[0]; spB.textContent = '速さ ' + o[1]; }; setSpd();
     for (const [b, key] of [[fl, 'l'], [fr, 'r'], [sh, 'pl']]) { const on = e => { e.preventDefault(); Snd.init(); if (key === 'pl' && (V0.ph !== 'play' || S.over)) { begin(); return; } inp[key] = true; b.setAttribute('aria-pressed', 'true'); }, off = () => { inp[key] = false; b.setAttribute('aria-pressed', 'false'); }; b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off); b.addEventListener('contextmenu', e => e.preventDefault()); }
     const inLane = () => S.balls.some(b => b.m === 'lane' && b.auto < 0);
     const setBtns = () => { sh.textContent = V0.ph !== 'play' || S.over ? (V0.ph === 'idle' ? 'スタート' : 'もう1回') : '発射（長押し）'; sh.disabled = V0.ph === 'play' && !S.over && !inLane(); };
@@ -10257,7 +10532,7 @@ NGK.pinball = {
     G.step = dt => {
       V0.t += dt; const h = Math.min(dt, 0.05);
       if (V0.ph === 'play') {
-        pbStep(S, h, inp);
+        pbStep(S, h * spd, inp);
         for (const e of S.ev) {
           sound(e);
           if (e[0] === 'bump') { const bp = bumpers.find(x => x.id === e[1]); if (bp) bp.hit = 0.12; V0.flashC = th.a; V0.flash = Math.max(V0.flash, 0.15); }
@@ -10306,7 +10581,7 @@ NGK.pinball = {
     G.pose = (p, q) => { const tall = stH > stW * 1.15; return tall ? ngFit(g, [0, 1.98, 0.82], 0, -1.02, [cw(-0.27, 0.03), cw(0.27, 0.03), cw(-0.27, 1.07), cw(0.27, 1.07)], p, q, 6) : ngFit(g, [0, 1.6, 0.92], 0, -0.7, [cw(-0.27, 0.0), cw(0.27, 0.0), cw(-0.27, 1.07), cw(0.27, 1.07), [-0.25, 1.37, -0.49], [0.25, 1.37, -0.49], [-0.25, 1.49, -0.49], [0.25, 1.49, -0.49]], p, q); };
     G.drop = () => { inp.l = inp.r = inp.pl = false; };
     G.tip = coarse ? '画面の左半分・右半分で左右のフリッパー。「スタート」のあと、「発射」を長押しして離す' : '← → （または Shift）でフリッパー、スペース（↓）長押しで発射';
-    G.test = { S: () => S, inp, begin };
+    G.test = { S: () => S, inp, begin, spd: () => spd };
     G.step(0); setBtns();
     return G;
   }
@@ -12341,7 +12616,7 @@ function signature() {
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ name: shop ? shop.name : '', stats }));
 if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
-window.__arcade = { BW, get ng() { return ng; }, NGK, mdpBalance, medalW, playNG, leaveNG, get upSets() { return upSets; }, canPlay, pickSetAt, ext, get surfs() { return surfs; }, groundAt, syncFloors, collide, get floorNow() { return floorNow; }, get hide1() { return hide1; }, get room() { return room; }, Bgm, Snd, Show, bag, takeOut, openBag, showPrize, hidePrize, PTYPES, get shop() { return shop; }, get machines() { return machines; }, get mode() { return mode; }, get cur() { return cur; }, get Q() { return Q; }, get draws() { return [draws, tris]; }, walk, dock, stats, renderer, camera, openShop: open, dockTo, get pending() { return pending; }, get scr() { return scr; }, get live() { return live; }, play, ctl, playFit, send, playUnit, leaveUnit, playHockey, leaveHockey, get hk() { return hk; }, HK, lodPass, NET, ME, others, roomId, settleAll() { for (const m of machines) while (!m.ok) settleSome(m, 1000); }, leave, signature, shopCode, genShop, invalidate };
+window.__arcade = { BW, savePos, crowd, get lobby() { return lobby; }, get ng() { return ng; }, NGK, mdpBalance, medalW, playNG, leaveNG, get upSets() { return upSets; }, canPlay, pickSetAt, ext, get surfs() { return surfs; }, groundAt, syncFloors, collide, get floorNow() { return floorNow; }, get hide1() { return hide1; }, get room() { return room; }, Bgm, Snd, Show, bag, takeOut, openBag, showPrize, hidePrize, PTYPES, get shop() { return shop; }, get machines() { return machines; }, get mode() { return mode; }, get cur() { return cur; }, get Q() { return Q; }, get draws() { return [draws, tris]; }, walk, dock, stats, renderer, camera, openShop: open, dockTo, get pending() { return pending; }, get scr() { return scr; }, get live() { return live; }, play, ctl, playFit, send, playUnit, leaveUnit, playHockey, leaveHockey, get hk() { return hk; }, HK, lodPass, NET, ME, others, roomId, settleAll() { for (const m of machines) while (!m.ok) settleSome(m, 1000); }, leave, signature, shopCode, genShop, invalidate };
 })();
 
 </script>
