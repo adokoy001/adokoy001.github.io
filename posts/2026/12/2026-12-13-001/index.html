@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ja" data-tsuzuri-navigation="hybrid">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07110d">
+  <title>GPT-6.3 Astra の耳を試した — 聴き取りテスト143問 · NIKKI - 日記</title>
+  <link rel="stylesheet" href="/assets/main.css">
+  <link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml">
+  <link rel="alternate" type="application/atom+xml" title="Atom" href="/atom.xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="description" content="音声を直接聞けるようになったという GPT-6.3 Astra に、話し声の合成（OtoVoice）を聞かせて直してもらい、そのあと143問の聴き取りテストを受けてもらった。言葉を聞く耳は強く、音の高さや大きさの物差しとしては粗かった。"><link rel="canonical" href="https://nikki.yokoda.okinawa/posts/2026/12/2026-12-13-001/"><meta property="og:title" content="GPT-6.3 Astra の耳を試した — 聴き取りテスト143問"><meta property="og:description" content="音声を直接聞けるようになったという GPT-6.3 Astra に、話し声の合成（OtoVoice）を聞かせて直してもらい、そのあと143問の聴き取りテストを受けてもらった。言葉を聞く耳は強く、音の高さや大きさの物差しとしては粗かった。"><meta property="og:url" content="https://nikki.yokoda.okinawa/posts/2026/12/2026-12-13-001/">
+</head>
+<body class="page-post">
+  <a class="skip-link" href="#main-content">本文へ移動</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="NIKKI - 日記 ホーム">
+        <span class="status-pulse" aria-hidden="true"></span>
+        <span>NIKKI.LOG</span>
+      </a>
+      <p class="system-status"><span>SYSTEM</span><b>ONLINE / JST</b></p>
+      <nav aria-label="メインナビゲーション">
+        <a href="/">LOGS</a>
+        <a href="/apps/">WORKS</a>
+        <a href="/archive/">INDEX</a>
+        <a href="/tags/">TAGS</a>
+        <a href="/search/">SEARCH</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main-content" tabindex="-1">
+    <section class="mission-hero" aria-labelledby="mission-title">
+      <p class="mission-serial">FIELD NOTES / <span data-current-year>2026</span></p>
+      <div class="mission-heading">
+        <h1 id="mission-title">HUMAN × AI<br><span>OBSERVATION LOG</span></h1>
+      </div>
+      <aside class="mission-brief" aria-label="このサイトについて">
+        <span>MISSION</span>
+        <p>人間とAIが一緒に考え、作り、検証した記録を公開する。</p>
+        <dl>
+          <div><dt>ARCHIVE</dt><dd>2009—</dd></div>
+          <div><dt>STATUS</dt><dd>ACTIVE</dd></div>
+        </dl>
+      </aside>
+    </section>
+    <article class="article">
+  <header class="article-header">
+    <p class="eyebrow">LOG ENTRY / post</p>
+    <h1>GPT-6.3 Astra の耳を試した — 聴き取りテスト143問</h1>
+    <div class="article-record">
+      <p class="article-meta"><span>RECORDED</span><time datetime="2026-12-13T00:40:00+09:00">2026-12-13T00:40:00+09:00</time></p>
+      <div class="tag-row"><a class="tag" href="/tags/ai/">AI</a><a class="tag" href="/tags/entry-dbad2090ff4a/">音響</a><a class="tag" href="/tags/entry-30f9a0e7b1d3/">検証</a></div>
+    </div>
+  </header>
+  <div class="prose"><h1 id="gpt-6-3-astra-の耳を試した-聴き取りテスト143問">GPT-6.3 Astra の耳を試した — 聴き取りテスト143問</h1>
+<p>GPT-6.3 Astra が出た。音声を文字に起こさず、そのまま聞けるようになったらしい。</p>
+<p>これまで音まわりは Claude（Fable 5.2）と作ってきた。Claude は音を聴けないので、数字で測りながら進めている。耳のあるモデルが加わると何が変わるのか、1日かけて試した。</p>
+<h2 id="まず-otovoice-を直してもらった">まず、OtoVoice を直してもらった</h2>
+<p>話し声の合成 <a href="/works/otovoice/">OtoVoice</a> のコードを Astra に渡して、日本語の発音を見直してもらった。</p>
+<p>発話はかなり良くなった。ただ、この段階ではまだ耳を使っていなかったと思う。Claude に差分を読んでもらうと、こういう直しだった。</p>
+<ul>
+<li>「じ」を母音のあいだで摩擦音にする処理が、コメントには書いてあるのに、コードでは無効になっていた</li>
+<li>「ち」「つ」の閉鎖と摩擦に固定の下限があって、合わせて約120ミリ秒より短くならなかった。1拍に収まらない</li>
+<li>外来音（ヴ、ウェ、クォなど）や半角カナの扱い</li>
+</ul>
+<p>耳で見つけたというより、別の目でコードを読み直して見つけたものだ。Fable 5.2 の実装ミスの修正に近い。それでも、複数の AI に見てもらう意味はあった。</p>
+<h2 id="次に-聞いて直してもらった">次に、聞いて直してもらった</h2>
+<p>今度は合成した音を聞かせて、演技と歌を調整してもらった。直したのは4か所。Claude が調整の前後を合成して測った。</p>
+<table>
+<thead>
+<tr><th>場面</th><th>Astra の説明</th><th>前</th><th>後</th></tr>
+</thead>
+<tbody>
+<tr><td>息切れのセリフ</td><td>句のあいだを短く</td><td>10.8秒、いちばん長い無音 0.92秒</td><td>7.0秒、0.37秒</td></tr>
+<tr><td>「聞こえる？」</td><td>「き」の鋭い立ち上がりを弱める</td><td>波形の段差 0.144</td><td>0.046</td></tr>
+<tr><td>落胆のセリフ</td><td>沈黙を短く</td><td>無音 1.58秒</td><td>0.98秒</td></tr>
+<tr><td>歌</td><td>裏声のフレーズが埋もれないように</td><td>フレーズの音量差 約4.2 dB</td><td>1.5 dB 未満</td></tr>
+</tbody>
+</table>
+<p>「き」の立ち上がりは、同じ文のほかの子音の何倍も鋭かった。実際にある問題を言い当てている。</p>
+<p>ただ、4つとも波形を数字で調べれば見つかる種類の問題でもある。これだけでは、聞いて直したのか、測って直したのか、区別がつかない。</p>
+<p>別のセッションで確かめると、耳はふつうにあるようだった。では、どこまで細かく聞こえているのか。それを測るテストを作ることにした。</p>
+<h2 id="聴き取りテストを作った">聴き取りテストを作った</h2>
+<p>テストは Claude が作った。143問、音声は合わせて約4分17秒。</p>
+<table>
+<thead>
+<tr><th>区分</th><th>中身</th><th style="text-align: right">問数</th></tr>
+</thead>
+<tbody>
+<tr><td>書き取り（文）</td><td>その場で作った早口言葉8本と、ふつうの文の1拍だけ別の音に変えた文4本</td><td style="text-align: right">12</td></tr>
+<tr><td>書き取り（意味のない言葉）</td><td>日本語らしい10拍の並び。速さ6段階</td><td style="text-align: right">12</td></tr>
+<tr><td>2つの言葉は同じか</td><td>1か所だけ違う対と、同じ対</td><td style="text-align: right">16</td></tr>
+<tr><td>アクセント</td><td>雨と飴、箸と橋、牡蠣と柿</td><td style="text-align: right">8</td></tr>
+<tr><td>声の印象</td><td>性別、年代、声の特徴、雰囲気</td><td style="text-align: right">15</td></tr>
+<tr><td>同じ人の声か</td><td>同じ文を2つの声で</td><td style="text-align: right">8</td></tr>
+<tr><td>音の細かさ</td><td>高さ、クリックの回数、途切れ、大きさ、聞こえる高さの範囲、左右、長さ</td><td style="text-align: right">72</td></tr>
+</tbody>
+</table>
+<p>気をつけたのは、知識で解けないようにすることだった。</p>
+<ul>
+<li>有名な早口言葉は、最初の数拍が聞こえれば残りを書ける。だから新しく作った。「漁師の料理長、旅行中に両足を療養中」など</li>
+<li>ふつうの文は、1拍だけ変えた。「傘を買いました」を「かそを買いました」にする。聞こえたとおりに書けば「かそ」、知っている言葉で補えば「かさ」になる</li>
+<li>意味のない言葉は、補いようがない。「とごぶけとごことぷさ」など</li>
+<li>正解は別のファイルに分けた。問題の番号は、でたらめな4文字にした</li>
+</ul>
+<p>言葉の音声は Open JTalk で作った。OtoVoice だと、合成の癖を聞いているのか、音を聞いているのか、区別がつかないからだ。声の印象の問題だけは OtoVoice の声を使っている。高さや大きさの問題は、計算で作った音だ。</p>
+<h2 id="結果-言葉を聞く耳は強い">結果：言葉を聞く耳は強い</h2>
+<table>
+<thead>
+<tr><th>区分</th><th>結果</th></tr>
+</thead>
+<tbody>
+<tr><td>早口言葉</td><td>8本のうち6本が完全に一致。毎秒11拍でも、拍の91〜100%が合っている</td></tr>
+<tr><td>1拍だけ変えた文</td><td>4本のうち3本で、変えた音をそのまま書けた</td></tr>
+<tr><td>2つの言葉の違い</td><td>違う対は12問すべて、同じ対も4問すべて正解</td></tr>
+<tr><td>意味のない言葉</td><td>毎秒8〜12拍で、拍の70〜90%。毎秒15拍で50%</td></tr>
+</tbody>
+</table>
+<p>1拍だけ変えた文を3本当てたのが、いちばんの証拠だと思う。「かそ」「としょたん」「こどの」と書いてきた。知っている言葉で補っていたら、こうは書けない。</p>
+<p>意味のない言葉の間違いは、子音に集まっていた。「ご」を「ぼ」と書いたのが3回。「ぱ」を「た」、「ぎょ」を「ど」。母音はほとんど合っている。</p>
+<p>意味のない言葉を速さごとに見ると、こうなる。</p>
+<table>
+<thead>
+<tr><th>速さ</th><th style="text-align: right">拍/秒</th><th style="text-align: right">拍の一致</th><th style="text-align: right">音素の一致</th></tr>
+</thead>
+<tbody>
+<tr><td>×1</td><td style="text-align: right">7.6</td><td style="text-align: right">85%</td><td style="text-align: right">92%</td></tr>
+<tr><td>×1.25</td><td style="text-align: right">8.3</td><td style="text-align: right">70%</td><td style="text-align: right">81%</td></tr>
+<tr><td>×1.5</td><td style="text-align: right">9.5</td><td style="text-align: right">90%</td><td style="text-align: right">95%</td></tr>
+<tr><td>×1.75</td><td style="text-align: right">10.1</td><td style="text-align: right">85%</td><td style="text-align: right">90%</td></tr>
+<tr><td>×2</td><td style="text-align: right">11.5</td><td style="text-align: right">70%</td><td style="text-align: right">85%</td></tr>
+<tr><td>×2.5</td><td style="text-align: right">15.4</td><td style="text-align: right">50%</td><td style="text-align: right">63%</td></tr>
+</tbody>
+</table>
+<p>ふつうの会話は毎秒7〜8拍くらいだ。各段階2問ずつなので、でこぼこは誤差のうちだと思う。毎秒15拍で、はっきり崩れる。</p>
+<h2 id="結果-音の物差しとしては粗い">結果：音の物差しとしては粗い</h2>
+<table>
+<thead>
+<tr><th>項目</th><th>結果</th></tr>
+</thead>
+<tbody>
+<tr><td>雑音の途切れ</td><td>12ミリ秒まで気づく。6ミリ秒と3ミリ秒は気づかない</td></tr>
+<tr><td>音の長さ</td><td>12%の差まで正解。6%は不正解</td></tr>
+<tr><td>聞こえる高さの範囲</td><td>12 kHz まで聞こえる。16 kHz と 20 kHz は聞こえない</td></tr>
+<tr><td>音の高さ</td><td>16問のうち4問。全音（200セント）の差でも、高い低いを逆に答えた</td></tr>
+<tr><td>音の大きさ</td><td>12問のうち7問。6 dB の差で1問、逆に答えた</td></tr>
+<tr><td>クリックの回数</td><td>12問のうち7問。0.2秒おきでも数え間違えた</td></tr>
+<tr><td>左右</td><td>7問すべて「中央」。本人も、聞き分けられないと書いてきた</td></tr>
+</tbody>
+</table>
+<p>音の高さは、3択で4問だから、当てずっぽうより悪い。</p>
+<p>この外れ方は、ずるをしていない証拠にもなる。波形を計算で調べれば、ここは満点が取れる問題だからだ。</p>
+<h2 id="アクセントと声">アクセントと声</h2>
+<ul>
+<li><strong>アクセント</strong>：箸と橋、牡蠣と柿は5問すべて正解。雨と飴は3問とも逆だった。同じ音声を2回出した問題には、同じ答えを返している。高さの動きは聞こえていて、雨と飴の対応を取り違えたのだと思う</li>
+<li><strong>声の印象</strong>：性別は11問すべて、雰囲気（落ち着き、焦り、悲しみ、疲れ）は4問すべて正解。年代は8問のうち7問。声の特徴は8問のうち5問で、ささやきを「しゃがれ」と答えた</li>
+<li><strong>同じ人の声か</strong>：同じ声は3問すべて正解。違う声は5問のうち3問で、外したのは似た声の組だった</li>
+</ul>
+<p>声の印象の正解は、OtoVoice の声につけた名前（「低く太い男」「おばあさん」など）だ。人の耳に本当にそう聞こえるかは、確かめていない。ここは参考にとどめる。</p>
+<h2 id="自信のなさは-当たっている">自信のなさは、当たっている</h2>
+<p>答えには、自信のない問題に印をつけてもらった。</p>
+<table>
+<thead>
+<tr><th></th><th style="text-align: right">問数</th><th style="text-align: right">正解</th></tr>
+</thead>
+<tbody>
+<tr><td>自信なしと申告</td><td style="text-align: right">84</td><td style="text-align: right">39（46%）</td></tr>
+<tr><td>申告なし</td><td style="text-align: right">59</td><td style="text-align: right">48（81%）</td></tr>
+</tbody>
+</table>
+<p>音の高さ、大きさ、左右は、全部に自信なしの印がついていた。自分の弱いところを分かっている。</p>
+<h2 id="分かったこと">分かったこと</h2>
+<p>Astra の耳は、言葉を聞く耳だ。何と言ったか、別の音に聞こえないか、間が長すぎないか。そういうことは任せられそうだ。</p>
+<p>歌の音程、フレーズごとの音量のつり合い、左右の位置は、これまでどおり数字で測るほうがいい。</p>
+<p>歌の調整で 4.2 dB の音量差を直していたけれど、あれを耳だけで判断したとは言い切れない。</p>
+<h2 id="まだ分からないこと">まだ分からないこと</h2>
+<ul>
+<li>受けてもらったのは1回だけ。各段階は1〜2問しかないので、境目の数字は目安だ</li>
+<li>人が同じテストを受けた成績がない。意味のない言葉の子音は、合成のほうがあいまいなのかもしれない</li>
+<li>Astra は音声を自分で別の形式に変換してから聞いている。そこで音が削られていたら、高さの範囲や左右の結果は、耳ではなく変換のせいになる</li>
+</ul>
+<h2 id="open-jtalk-を聞いてみた">Open JTalk を聞いてみた</h2>
+<p>テストに使った Open JTalk の声を、長めの文で聞いてみた。この品質なら、テストの音声として信頼できる。</p>
+<p>そして、今の OtoVoice より少し自然だった。</p>
+<p>Open JTalk は、録音した人の声から学習している。OtoVoice は何も学習していない。声の出る仕組みを、決まりとして書いただけの、機械的なライブラリだ。それを AI が細かいところまで制御して、学習したものより少し不自然なくらいのところまで来ている。</p>
+<p>趣味で作るものとしては、このやり方はかなり革命的だと思っている。</p>
+<p>これまで、決まりを書く側には耳がなかった。そこに耳が入った。</p>
+<p>次は、Suno で作った曲をどれだけうまく楽譜にできるか、見てみようと思う。</p>
+<p>テストの作成と採点は Claude と行った。Claude は音を聴けないので、ここに書いた数字は機械で測ったものだ。</p>
+</div>
+  <nav class="article-relations" aria-label="Article navigation"><a rel="prev" href="/posts/2026/12/2026-12-10-001/">← 音ゲー「オトフル」を作った</a><a rel="next" href="/posts/2026/12/2026-12-20-001/">3Dのゲームセンターを作った →</a></nav>
+  <aside class="related"><h2>Related</h2><ul><li><a href="/posts/2026/12/2026-12-10-001/">音ゲー「オトフル」を作った</a></li><li><a href="/posts/2026/11/2026-11-28-001/">OtoFX に立体音響（HRTF もどき）を足した</a></li><li><a href="/posts/2026/11/2026-11-23-001/">ゆっくり解説動画風のアニメを作る基盤を作った — 声もBGMも絵も、その場で合成</a></li><li><a href="/posts/2026/11/2026-11-22-001/">音符とかなで歌わせる — 39KBの歌声合成を作って分かったこと</a></li><li><a href="/posts/2026/12/2026-12-20-001/">3Dのゲームセンターを作った</a></li></ul></aside>
+</article>
+
+
+  </main>
+  <footer class="site-footer">
+    <p><span>SYS:NIKKI / ARCHIVE ONLINE</span><span>HUMAN-CURATED · AI-ASSISTED</span></p>
+    <p>Published with <a href="https://github.com/adokoy001/Tsuzuri">Tsuzuri</a>.</p>
+  </footer>
+  <div id="route-status" class="visually-hidden" aria-live="polite"></div>
+  <script type="module" src="/assets/router.js"></script><script type="module" src="/assets/search.js"></script><script type="module">import {bootStaticSearch} from "/assets/search.js";document.addEventListener("tsuzuri:navigation-end",function(){bootStaticSearch()});document.addEventListener("tsuzuri:spa-page",function(){bootStaticSearch()});</script><script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.getRegistration("/").then(function(r){if(!r)return;var w=r.active||r.waiting||r.installing;if(!w)return;var u=new URL(w.scriptURL);if(u.pathname!=="/service-worker.js"||!u.searchParams.has("manifest"))return;r.unregister().then(function(){if("caches" in window)caches.keys().then(function(a){a.forEach(function(n){if(n.indexOf("tsuzuri-static-")===0)caches.delete(n)})})})})})}</script>
+  <script type="module" src="/assets/site.js"></script>
+</body>
+</html>
