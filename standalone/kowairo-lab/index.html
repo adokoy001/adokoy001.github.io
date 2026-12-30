@@ -151,6 +151,11 @@ input[type="range"].self::-moz-range-thumb { background: var(--moegi); }
 .quick { display: flex; flex-wrap: wrap; gap: 10px 12px; margin-top: 12px; align-items: center; }
 .pick { display: flex; align-items: center; gap: 8px; flex: 1 1 190px; min-width: 0; font-size: 13px; color: var(--muted); }
 .pick select { flex: 1; min-width: 0; min-height: 40px; color: var(--ink); }
+.spk[aria-pressed="false"] { border-color: var(--warn); color: var(--warn); }
+.meters { display: flex; align-items: center; gap: 6px; margin-left: auto; font-size: 11.5px; color: var(--muted); font-family: var(--f-data); }
+.meters i { display: block; width: 52px; height: 6px; background: var(--raised); border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+.meters b { display: block; height: 100%; width: 0; background: var(--moegi); }
+.meters #m-out { background: var(--kaki); }
 .drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 30; width: min(460px, 100%); background: var(--bg); border-left: 1px solid var(--line); transform: translateX(102%); visibility: hidden; transition: transform .26s cubic-bezier(.2, .7, .2, 1), visibility 0s .26s; display: flex; flex-direction: column; }
 .drawer.open { transform: none; visibility: visible; transition: transform .26s cubic-bezier(.2, .7, .2, 1); }
 .drawer-head { display: flex; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top, 0px) + 12px) max(16px, env(safe-area-inset-right, 0px)) 12px 16px; border-bottom: 1px solid var(--line); }
@@ -192,6 +197,8 @@ input[type="range"].self::-moz-range-thumb { background: var(--moegi); }
     </div>
     <div class="quick">
       <button class="btn small" id="b-demo" type="button">見本の声で試す</button>
+      <button class="btn small spk" id="b-spk" type="button" aria-pressed="true">スピーカー 入</button>
+      <span class="meters" aria-hidden="true"><span>入</span><i><b id="m-in"></b></i><span>出</span><i><b id="m-out"></b></i></span>
     </div>
     <p class="hint" id="aec-info" role="status" hidden></p>
     <p class="msg" id="msg" role="status"></p>
@@ -221,6 +228,11 @@ input[type="range"].self::-moz-range-thumb { background: var(--moegi); }
         <button class="btn small" id="b-cal" type="button" hidden>響きを測る</button>
       </div>
       <p class="hint" style="margin-top:8px">マイクのときは、ヘッドホンがいちばん確実です。スピーカーで聞くなら「エコー消し」を入れてください。</p>
+      <div class="row2">
+        <label class="hint" for="s-mic">マイク</label>
+        <select id="s-mic"><option value="">端末におまかせ</option></select>
+      </div>
+      <p class="hint" style="margin-top:8px">Bluetooth のイヤホンで聞くとき：イヤホンのマイクが使われると、イヤホンが通話用のつなぎ方になり、音がこもって、遅れも増えます。マイクを始めたあと、ここで本体のマイクを選ぶと、よくなることがあります。</p>
       <div class="row2">
         <button class="btn small rec" id="b-rec" type="button" aria-pressed="false" disabled>録音する</button>
         <button class="btn small" id="b-play" type="button" disabled>録音を聞く</button>
@@ -343,6 +355,7 @@ input[type="range"].self::-moz-range-thumb { background: var(--moegi); }
           <li>キャラクターの口・顔・体は、変換する前のマイクの音から動かしています。口の絵は「閉じた口」と「開いた口」の2枚で、開いた口を縦に伸び縮みさせて母音の大小を出しています。母音ごとの口の形までは作っていません。動きの見え方は、合成音声で確かめただけです。</li>
           <li>変わるのは、声の高さ・体の大きさ・声帯の鳴らし方までです。抑揚の型や滑舌は、話している人のままです。</li>
           <li>声の出はじめの1周期ぶん（数ミリ秒）は、高さが変わらずに出ます。</li>
+          <li>Bluetooth のイヤホンでは、マイクを開いたときにつなぎ方が切り替わるので、音の出口をそのあとで作りなおしています。Bluetooth の実機では試せていません。</li>
           <li>遅れは、計算のぶんが 20〜45 ミリ秒。そこに、機器のぶんが足されます。Bluetooth のイヤホンでは、大きく遅れます。</li>
           <li>設定は、この端末のブラウザに保存します。声そのものは、どこにも送りません。</li>
         </ul>
@@ -3192,7 +3205,7 @@ const cleanVoice = v => {
 const st = JSON.parse(JSON.stringify(M.DEFAULT_STATE));
 st.tgt.name = 'josei'; st.tgt.label = M.VOICES.josei.label;
 st.custom = [];
-st.ui = { mon: true, demoVoice: 'otoko', demoPhrase: 0, age: 30, sex: -1, aec: 0, chara: 'mio', con: true, czoom: 1.08, cmove: 1, cangle: .1, cmood: 'auto' };
+st.ui = { mon: true, demoVoice: 'otoko', demoPhrase: 0, age: 30, sex: -1, aec: 0, micId: '', chara: 'mio', con: true, czoom: 1.08, cmove: 1, cangle: .1, cmood: 'auto' };
 try {
   const j = JSON.parse(localStorage.getItem(LS) || 'null');
   if (j && j.v === 1 && j.st) {
@@ -3210,6 +3223,7 @@ function saveSoon() {
 /* ---- 動いているあいだの値 ---- */
 let audio = null, running = null, demoSrc = null, cur = null, bypass = false;
 let aecInfo = null, aecSeq = 0, aecDev = null;
+let ctxN = 0, startAt = 0, healN = 0, healT = 0, fresh = false, lastCt = -1, stall = 0;
 let autoF0 = 0, autoSent = 0, lastFi = 0, lastFo = 0, lastVoicedAt = 0, engLatency = .03;
 const TR = 2048, trFi = new Float32Array(TR), trFo = new Float32Array(TR), trIn = new Float32Array(TR), trOut = new Float32Array(TR);
 let trN = 0;
@@ -3399,6 +3413,48 @@ function refreshText() {
   if (SL['r-ssize'] && st.src.sizeAuto) SL['r-ssize'].out.textContent = f2(sp.size);
 }
 /* エコー消し：エンジンの前につないだ回りこみ消しへ、いまの設定を伝える。measure が真なら、響きを測りなおす */
+/* スピーカーに出す・出さない。表のボタンと、メニューの中のチェックを、いつも同じにしておく */
+function setMon(on, quiet) {
+  st.ui.mon = !!on;
+  $('c-mon').checked = st.ui.mon;
+  const b = $('b-spk');
+  b.setAttribute('aria-pressed', String(st.ui.mon)); b.textContent = st.ui.mon ? 'スピーカー 入' : 'スピーカー 切';
+  if (audio) audio.mon.gain.value = st.ui.mon ? 1 : 0;
+  if (quiet) return;
+  aecSync(st.ui.mon); saveSoon();
+  if (running) say(st.ui.mon ? '' : 'スピーカーを切にしました。変換した音は鳴りません（録音はできます）。');
+}
+/* 入ってくる音と、スピーカーへ行く音の大きさ。音が出ないときに、どこで止まっているかを見分ける */
+const tapBuf = new Float32Array(512);
+let lvIn = 0, lvOut = 0, diagAt = 0, diagMsg = '', quietIn = 0, quietOut = 0;
+function levels(now) {
+  let pi = 0, po = 0;
+  for (let i = 1; i <= Math.min(40, trN); i++) { const k = (trN - i) % TR; if (trIn[k] > pi) pi = trIn[k]; }
+  if (audio && audio.tap && running) {
+    if (audio.tap.getFloatTimeDomainData) { audio.tap.getFloatTimeDomainData(tapBuf); for (let i = 0; i < 512; i++) { const a = Math.abs(tapBuf[i]); if (a > po) po = a; } }
+    else po = st.ui.mon ? pi : 0;
+  }
+  if (!running) pi = 0;
+  lvIn = pi > lvIn ? pi : lvIn * .7 + pi * .3; lvOut = po > lvOut ? po : lvOut * .7 + po * .3;
+  const w = v => Math.round(100 * clamp((20 * Math.log10(v + 1e-6) + 60) / 60, 0, 1)) + '%';
+  $('m-in').style.width = w(lvIn); $('m-out').style.width = w(lvOut);
+  // 1秒ごとに、止まっている所を言葉で出す
+  if (now - diagAt < 1000) return;
+  diagAt = now;
+  let m = '';
+  if (running) {
+    quietIn = pi < .003 ? quietIn + 1 : 0; quietOut = pi > .02 && po < .0005 ? quietOut + 1 : 0;
+    const ct = audio ? audio.ac.currentTime : -1;
+    stall = audio && ct === lastCt ? stall + 1 : 0; lastCt = ct;
+    if (audio && audio.ac.state !== 'running') { audio.ac.resume().catch(() => {}); if (stall >= 2) heal(); }
+    else if (stall >= 2) heal();
+    if (audio && audio.ac.state !== 'running') m = '音の出口が止まっています。「止める」を押してから、もう一度始めてください。';
+    else if (!st.ui.mon) m = 'スピーカーが切になっています。「スピーカー 切」を押すと、音が出ます。';
+    else if (running === 'mic' && quietIn >= 4) m = 'マイクから音が入っていません。端末やブラウザのマイクの設定を確かめてください。';
+    else if (quietOut >= 3) m = '声は入っていますが、変換した音が出ていません。メニューの「写し方」で、門の値を下げてみてください。';
+  } else { quietIn = 0; quietOut = 0; }
+  if (m !== diagMsg) { if (m || $('msg').textContent === diagMsg) say(m); diagMsg = m; }
+}
 function aecSync(measure) {
   const own = running === 'mic' && st.ui.aec === 2;
   if (audio) {
@@ -3551,8 +3607,12 @@ async function ensureAudio() {
   const mon = ac.createGain();
   mon.gain.value = st.ui.mon ? 1 : 0;
   node.connect(mon); mon.connect(ac.destination);
-  recRate = ac.sampleRate;
-  audio = { ac, node, mon, post, mode, src: null, stream: null };
+  // スピーカーへ行く直前の音を、のぞくための口（表の画面の「出」の目盛りと、不具合の見分けに使う）
+  const tap = ac.createAnalyser();
+  tap.fftSize = 512; mon.connect(tap);
+  if (!recN) recRate = ac.sampleRate;
+  ctxN++;
+  audio = { ac, node, mon, post, mode, tap, src: null, stream: null };
   post({ lip: 1 });
   return audio;
 }
@@ -3571,17 +3631,61 @@ function setRunning(kind) {
   refreshState(); push(); aecSync(false);
 }
 let micState = 'prompt';
-async function startMic() {
-  say('');
+/* 音の出口（AudioContext）を捨てる。
+   Bluetooth のイヤホンは、マイクを開くと「通話用」のつなぎ方に切り替わる（マイクを閉じると戻る）。
+   切り替わる前に作った出口は、そのまま鳴らなくなることがあるので、切り替わったあとで作りなおす */
+async function dropAudio() {
+  if (!audio) return;
+  const a = audio;
+  audio = null;
+  if (recording) { recording = false; $('b-rec').setAttribute('aria-pressed', 'false'); $('b-rec').textContent = '録音する'; setTimeout(recDone, 0); }
+  stopPlay();
+  try { if (a.node.port) a.node.port.onmessage = null; a.node.onaudioprocess = null; a.node.disconnect(); a.mon.disconnect(); } catch (e) { /* もう外れている */ }
+  try { await a.ac.close(); } catch (e) { /* もう閉じている */ }
+}
+/* つながっている機器が変わったら（Bluetooth を入れた・切った、イヤホンを抜いた）、音の出口を作りなおして続ける。
+   始めた直後の切り替わりは始めるときに織りこんであるので、数えない。くり返しすぎないよう、回数もかぎる */
+function heal() {
+  if (!running || performance.now() - startAt < 2500 || healN >= 3) return;
+  clearTimeout(healT);
+  healT = setTimeout(() => {
+    if (!running) return;
+    healN++; setTimeout(() => { if (healN > 0) healN--; }, 30000);
+    if (running === 'mic') startMic(true); else if (running === 'demo') { fresh = true; startDemo(); }
+  }, 800);
+}
+async function fillMics() {
+  const s = $('s-mic');
+  try {
+    const list = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications');
+    s.textContent = '';
+    const o0 = el('option', null, '端末におまかせ'); o0.value = ''; s.append(o0);
+    list.forEach((d, i) => { const o = el('option', null, d.label || 'マイク ' + (i + 1)); o.value = d.deviceId; o.selected = d.deviceId === st.ui.micId; s.append(o); });
+  } catch (e) { /* 一覧が取れなくても、おまかせで動く */ }
+}
+async function startMic(auto) {
+  if (auto !== true) say('');
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say('この開き方ではマイクを使えません。https のページか localhost で開いてください。見本の声と音声ファイルは使えます。'); return; }
   try {
-    const a = await ensureAudio();
-    await a.ac.resume();
     if (hasClaude) { try { sessionStorage.setItem('kowairo-mic-asked', '1'); } catch (e) { /* 覚えられなくてもよい */ } }
-    // エコー消しを「端末の機能」にしたときだけ、ブラウザの回りこみ消しを頼む
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: st.ui.aec === 1, noiseSuppression: false, autoGainControl: false } });
+    // まず、マイクを開く。エコー消しを「端末の機能」にしたときだけ、ブラウザの回りこみ消しを頼む
+    const cons = { echoCancellation: st.ui.aec === 1, noiseSuppression: false, autoGainControl: false };
+    if (st.ui.micId) cons.deviceId = { exact: st.ui.micId };
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: cons }); }
+    catch (e0) {
+      // えらんであったマイクがもう無いときは、おまかせに戻して開きなおす
+      if (!st.ui.micId || !e0 || (e0.name !== 'OverconstrainedError' && e0.name !== 'NotFoundError')) throw e0;
+      st.ui.micId = ''; delete cons.deviceId; saveSoon();
+      stream = await navigator.mediaDevices.getUserMedia({ audio: cons });
+    }
     if (hasClaude) { try { sessionStorage.removeItem('kowairo-mic-asked'); } catch (e) { /* 同上 */ } }
+    // 音の出口は、マイクを開いたあとで作りなおす（Bluetooth のつなぎ方が切り替わったあとの出口にする）
     stopSource();
+    await dropAudio();
+    const a = await ensureAudio();
+    try { await a.ac.resume(); } catch (e) { /* 下で確かめる */ }
+    a.mic = true; startAt = performance.now();
     const src = a.ac.createMediaStreamSource(stream);
     src.connect(a.node);
     a.src = src; a.stream = stream;
@@ -3591,7 +3695,9 @@ async function startMic() {
     try { const tr = stream.getAudioTracks()[0], gs = tr && tr.getSettings ? tr.getSettings() : null; if (gs && typeof gs.echoCancellation === 'boolean') aecDev = gs.echoCancellation; } catch (e) { /* 分からなくてもよい */ }
     setRunning('mic');
     aecSync(true);
-    say(st.ui.mon ? '' : 'スピーカーに出していません。聞くときは「スピーカーに出す」を入れてください。');
+    fillMics();
+    if (a.ac.state !== 'running') say('音の出口を開けませんでした。もう一度「マイクで始める」を押してください。');
+    else if (auto !== true) say(st.ui.mon ? '' : 'スピーカーが切になっています。「スピーカー 切」を押すと、音が出ます。');
   } catch (e) {
     const n = e && e.name;
     if (n === 'NotAllowedError' || n === 'SecurityError') say(hasClaude ? 'マイクを使えませんでした。許可した直後はページが読みこみ直されるので、もう一度「マイクで始める」を押してください。Claude のスマホアプリの中では、マイクは使えません（見本の声と音声ファイルは使えます）。' : 'マイクの使用が許可されませんでした。ブラウザの設定で、このページにマイクを許可してください。');
@@ -3616,8 +3722,12 @@ function demoBuffer(ac) {
 async function startBuffer(kind, make) {
   say('');
   try {
+    // マイクのために作った出口は、マイクを閉じると鳴らなくなることがあるので、作りなおす
+    if (audio && (audio.mic || fresh)) { stopSource(); await dropAudio(); }
+    fresh = false;
     const a = await ensureAudio();
     await a.ac.resume();
+    startAt = performance.now();
     const buf = await make(a.ac);
     stopSource();
     const src = a.ac.createBufferSource();
@@ -3626,6 +3736,8 @@ async function startBuffer(kind, make) {
     autoF0 = 0; a.post({ auto: 0 });
     if (kind === 'demo') { const v = M.VOICES[st.ui.demoVoice]; demoSrc = { f0: v.f0, size: v.size }; } else demoSrc = null;
     setRunning(kind);
+    // iPhone・iPad は、マイクを使っていないあいだ、本体の消音スイッチで音が消える
+    if (st.ui.mon && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))) say('音が聞こえないときは、本体の消音（マナー）スイッチと音量を確かめてください。');
   } catch (e) { say('始められませんでした：' + (e && e.message ? e.message : e)); }
 }
 const startDemo = () => startBuffer('demo', ac => demoBuffer(ac));
@@ -3642,7 +3754,7 @@ function stopAll() {
 /* ---- 録音 ---- */
 function toggleRec() {
   if (!audio) return;
-  if (!recording) { stopPlay(); recL = []; recR = []; recN = 0; recording = true; audio.post({ rec: 1 }); $('b-play').disabled = true; $('b-save').disabled = true; }
+  if (!recording) { stopPlay(); recL = []; recR = []; recN = 0; recRate = audio.ac.sampleRate; recording = true; audio.post({ rec: 1 }); $('b-play').disabled = true; $('b-save').disabled = true; }
   else { recording = false; audio.post({ rec: 0 }); setTimeout(recDone, 250); }
   $('b-rec').setAttribute('aria-pressed', recording ? 'true' : 'false');
   $('b-rec').textContent = recording ? '録音を止める' : '録音する';
@@ -3806,6 +3918,7 @@ function frame(now) {
   if (running || trN) drawTrace();
   if (now - lastNum > 120) {
     lastNum = now;
+    levels(now);
     const live = running && now - lastVoicedAt < 400;
     $('n-in').textContent = live ? hzNote(lastFi) : '—';
     $('n-out').textContent = live && !bypass ? hzNote(lastFo) : '—';
@@ -3886,7 +3999,11 @@ function build() {
   });
   $('c-bypass').addEventListener('change', ev => { bypass = ev.target.checked; push(); });
   $('c-mon').checked = !!st.ui.mon;
-  $('c-mon').addEventListener('change', ev => { st.ui.mon = ev.target.checked; if (audio) audio.mon.gain.value = st.ui.mon ? 1 : 0; aecSync(st.ui.mon); saveSoon(); });
+  $('c-mon').addEventListener('change', ev => setMon(ev.target.checked));
+  $('b-spk').addEventListener('click', () => setMon(!st.ui.mon));
+  $('s-mic').addEventListener('change', ev => { st.ui.micId = ev.target.value; saveSoon(); if (running === 'mic') startMic(); });
+  if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', () => { heal(); if (running === 'mic') fillMics(); });
+  setMon(!!st.ui.mon, true);
   $('s-aec').value = String(st.ui.aec | 0);
   $('s-aec').addEventListener('change', ev => {
     const was = st.ui.aec; st.ui.aec = clamp(+ev.target.value | 0, 0, 2); saveSoon();
@@ -3981,7 +4098,7 @@ function build() {
   }
   window.addEventListener('pagehide', () => { stopSource(); });
   // 試験と調べもの用（画面の動きには使っていない）
-  window.kowairoDebug = () => { let pk = 0; for (const c of recL) for (let i = 0; i < c.length; i += 7) { const a = Math.abs(c[i]); if (a > pk) pk = a; } return { running, mode: audio && audio.mode, rate: audio && audio.ac.sampleRate, ctx: audio && audio.ac.state, autoF0, lastFi, lastFo, voicedAgo: performance.now() - lastVoicedAt, frames: trN, recN, recPeak: pk, aec: aecInfo, aecDev, last: st.src.last, chara: { ready: Chara.state.ready, failed: Chara.state.failed, id: Chara.state.id, pose: Object.assign({}, Chara.pose), a: Chara.P.a, w: Chara.state.w, h: Chara.state.h }, p: cur && cur.p, srcSize: cur && cur.srcSize, wiz: wiz && { step: wiz.step, done: wiz.done, size: wiz.size }, dlState }; };
+  window.kowairoDebug = () => { let pk = 0; for (const c of recL) for (let i = 0; i < c.length; i += 7) { const a = Math.abs(c[i]); if (a > pk) pk = a; } return { running, mode: audio && audio.mode, rate: audio && audio.ac.sampleRate, ctx: audio && audio.ac.state, autoF0, lastFi, lastFo, voicedAgo: performance.now() - lastVoicedAt, frames: trN, recN, recPeak: pk, ctxN, micId: st.ui.micId, lvIn, lvOut, mon: st.ui.mon, msg: $('msg').textContent, aec: aecInfo, aecDev, last: st.src.last, chara: { ready: Chara.state.ready, failed: Chara.state.failed, id: Chara.state.id, pose: Object.assign({}, Chara.pose), a: Chara.P.a, w: Chara.state.w, h: Chara.state.h }, p: cur && cur.p, srcSize: cur && cur.srcSize, wiz: wiz && { step: wiz.step, done: wiz.done, size: wiz.size }, dlState }; };
   renderVoices(); syncAll(); push(); refreshState();
   requestAnimationFrame(frame);
 }
