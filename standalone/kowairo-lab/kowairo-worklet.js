@@ -24,6 +24,10 @@ function bqHP(f, fs, fc, q) {
   const w = TAU * fc / fs, c = Math.cos(w), al = Math.sin(w) / (2 * q), a0 = 1 + al;
   f.b0 = (1 + c) / 2 / a0; f.b1 = -(1 + c) / a0; f.b2 = f.b0; f.a1 = -2 * c / a0; f.a2 = (1 - al) / a0;
 }
+function bqBP(f, fs, fc, q) {
+  const w = TAU * Math.min(fc, fs * 0.45) / fs, c = Math.cos(w), al = Math.sin(w) / (2 * q), a0 = 1 + al;
+  f.b0 = al / a0; f.b1 = 0; f.b2 = -al / a0; f.a1 = -2 * c / a0; f.a2 = (1 - al) / a0;
+}
 function bqPeak(f, fs, fc, q, dB) {
   const A = Math.pow(10, dB / 40), w = TAU * Math.min(fc, fs * 0.45) / fs, c = Math.cos(w), al = Math.sin(w) / (2 * q), a0 = 1 + al / A;
   f.b0 = (1 + al * A) / a0; f.b1 = -2 * c / a0; f.b2 = (1 - al * A) / a0; f.a1 = -2 * c / a0; f.a2 = (1 - al / A) / a0;
@@ -60,6 +64,8 @@ function stepUp(k, p, a, tmp) {
 }
 
 const BREATH_B = 11;
+/* 自分の声の高さを数える目盛りの下端（50Hz）。1オクターブを24に分け、5オクターブぶん */
+const AUTO_LG0 = Math.log2(50);
 const DEFAULTS = {
   bypass: 0,
   // 高さ：0 追従／1 平ら／2 音階に寄せる
@@ -112,6 +118,11 @@ class VCEngine {
     // 線形予測用（約22〜24kHz）
     this.Ma = Math.max(1, Math.round(fs / 22050));
     this.fa = fs / this.Ma;
+    // 口の形の手がかり：入ってきた声を3つの帯に分けて、強さを見る（第1の共鳴が低いか高いか、高いほうに響きがあるか）
+    this.lb0 = bq(); this.lb1 = bq(); this.lb2 = bq();
+    bqBP(this.lb0, this.fa, 330, 1.1); bqBP(this.lb1, this.fa, 850, 1.2); bqBP(this.lb2, this.fa, 2500, 1.4);
+    this.klip = 1 - Math.exp(-1 / (this.fa * 0.012));
+    this.le0 = 0; this.le1 = 0; this.le2 = 0; this.lEnv = 0;
     this.RBa = 1 << 12; this.maskA = this.RBa - 1;
     this.xa = new Float32Array(this.RBa);
     this.P = Math.min(30, Math.round(this.fa / 1000) + 2);
@@ -227,9 +238,9 @@ class VCEngine {
     if (this.refR2) { this.r2 = this.refR2; this.r2inc = this.refInc; }
     this.sp = 0; this.rn = 0;
     this.cyc = 0; this.jw = 0; this.lf = 0; this.tune = 0;
-    this.autoLog = 0; this.autoN = 0;
+    this.resetAuto(this.autoN > 0 ? Math.pow(2, this.autoLog) : 0);
     this.s1 = 0; this.s2 = 0; this.s3 = 0; this.ic1 = 0; this.ic2 = 0;
-    this.gateG = 0; this.gateHold = 0; this.gateOpen = 0;
+    this.gateG = 0; this.gateHold = 0; this.gateOpen = 0; this.gateExt = 0;
     this.limG = 1;
     this.lv.fill(0); this.sb = 0;
     this.inPk = 0; this.outPk = 0; this.traceAcc = 0; this.traceN = 0;
@@ -416,10 +427,40 @@ class VCEngine {
     this.mF[i] = this.prevLag > 0 && Math.abs(this.prevLag / T - 1) < 0.2 ? this.fs / (0.5 * (T + this.prevLag)) : f;
     this.prevLag = T;
     this.mN++;
-    // 自分の声の高さ（自動）：対数の中央値を、少しずつ追う
-    const lg = Math.log2(this.mF[i]);
-    if (this.autoN < 40) { this.autoLog += (lg - this.autoLog) / (this.autoN + 1); this.autoN++; }
-    else this.autoLog += lg > this.autoLog ? 0.0015 : -0.0015;
+    // 自分の声の高さ（自動）：高さごとに「声のあった時間」を数え、古いぶんは忘れながら、その中央値をとる。
+    // 読みちがいや、ほかの音がまじっても引きずられにくく、ずれた見当からも数秒で戻る
+    const H = this.autoH, w = T / this.fs, dk = 1 - w / 4;
+    for (let k = 0; k < 120; k++) H[k] *= dk;
+    let b = Math.round((Math.log2(this.mF[i]) - AUTO_LG0) * 24);
+    b = b < 0 ? 0 : b > 119 ? 119 : b;
+    H[b] += w; this.autoW = this.autoW * dk + w;
+    // 手がかりとして置いた値（前に使ったときの高さ）は、本物の声が入ったぶんだけ取りのぞく
+    if (this.autoPw > 0) {
+      const pb = this.autoPb, d = Math.min(H[pb], this.autoPw, 2 * w);
+      H[pb] -= d; this.autoW -= d; this.autoPw -= d;
+      // 手がかりがなくなったら、そこからは本物の声だけの中央値に、いちど合わせなおす
+      if (d <= 0 || this.autoPw <= 1e-6) { this.autoPw = 0; this.autoSnap = 1; }
+    }
+    if (this.autoN < 12 || (this.mN & 3) === 0) {
+      const half = this.autoW * 0.5;
+      let acc = 0, k = 0;
+      for (; k < 119; k++) { if (acc + H[k] >= half) break; acc += H[k]; }
+      const med = AUTO_LG0 + (k - 0.5 + (H[k] > 0 ? (half - acc) / H[k] : 0.5)) / 24;
+      // 数がたまるまでは中央値そのもの。そのあとは、なめらかに寄せる（大きく離れているときは、速く）
+      const dl = med - this.autoLog;
+      if (this.autoN < 12 || this.autoW < 0.25 || this.autoSnap) { this.autoLog = med; this.autoSnap = 0; } else this.autoLog += dl * (dl > 0.2 || dl < -0.2 ? 0.18 : 0.06);
+    }
+    this.autoN++;
+  }
+  /* 自分の声の高さの見当を、やり直す。f0 を渡すと、それを軽い手がかりとして始める（前に使ったときの値など） */
+  resetAuto(f0) {
+    if (!this.autoH) this.autoH = new Float32Array(120);
+    this.autoH.fill(0); this.autoW = 0; this.autoN = 0; this.autoLog = 0; this.autoPw = 0; this.autoPb = 0; this.autoSnap = 0;
+    if (f0 > 30 && f0 < 1600) {
+      let b = Math.round((Math.log2(f0) - AUTO_LG0) * 24);
+      b = b < 0 ? 0 : b > 119 ? 119 : b;
+      this.autoH[b] = 0.3; this.autoW = 0.3; this.autoLog = Math.log2(f0); this.autoN = 12; this.autoPw = 0.3; this.autoPb = b;
+    }
   }
   _argmaxEn(a, b) {
     const en = this.en, m = this.mask;
@@ -775,9 +816,15 @@ class VCEngine {
         en[wi] = this.es / Le;
         if (--this.cd <= 0) { this.cd = this.Md; this.xd[this.Wd & this.maskD] = l; this.Wd++; }
         const al = this.Ma > 1 ? bqRun(this.al2, bqRun(this.al1, v)) : v;
-        if (--this.ca <= 0) { this.ca = this.Ma; this.xa[this.Wa & this.maskA] = al - 0.94 * this.pre; this.pre = al; this.Wa++; }
+        if (--this.ca <= 0) {
+          this.ca = this.Ma; this.xa[this.Wa & this.maskA] = al - 0.94 * this.pre; this.pre = al; this.Wa++;
+          const q0 = bqRun(this.lb0, al), q1 = bqRun(this.lb1, al), q2 = bqRun(this.lb2, al);
+          this.le0 += (q0 * q0 - this.le0) * this.klip; this.le1 += (q1 * q1 - this.le1) * this.klip; this.le2 += (q2 * q2 - this.le2) * this.klip;
+        }
         this.W = W + 1;
       }
+      // 口の動きのための、入ってきた声の大きさ（上がるのは速く、下がるのは 20 ミリ秒ほどで）
+      this.lEnv += (pk - this.lEnv) * (pk > this.lEnv ? 0.5 : 0.03);
       // 丸めの誤差がたまらないように、ときどき計算しなおす
       if (++this.esN >= 512) { this.esN = 0; let s = 0; for (let k = 1; k <= Le; k++) { const q = xl[(this.W - k) & m]; s += q * q; } this.es = s; }
       this.lv[this.sb & 4095] = pk;
@@ -851,7 +898,8 @@ class VCEngine {
           const sbE = this.sb - ((this.W - t) >> 5);
           let mx = 0;
           for (let k = 0; k <= 8; k++) { const q = this.lv[(sbE + k) & 4095]; if (q > mx) mx = q; }
-          if (mx > this.gateLin * (this.gateOpen ? 0.6 : 1)) { this.gateOpen = 1; this.gateHold = fs * 0.14; }
+          const gl = this.gateExt > this.gateLin ? this.gateExt : this.gateLin;
+          if (mx > gl * (this.gateOpen ? 0.6 : 1)) { this.gateOpen = 1; this.gateHold = fs * 0.14; }
           else if (this.gateHold <= 0) this.gateOpen = 0;
         }
         if (this.gateHold > 0) this.gateHold--;
@@ -942,6 +990,15 @@ class VCEngine {
     this.traceN = 0;
     return out;
   }
+  /* 口や体を動かすための、いまの声のようす（入ってきた側。変換を待たない）。
+     [大きさ, 低い帯, 中の帯, 高い帯, 息や摩擦の多さ, 声ありか, 高さHz, 門の下限] を a に書く */
+  lip(a) {
+    a[0] = this.lEnv; a[1] = this.le0; a[2] = this.le1; a[3] = this.le2;
+    a[4] = this.eF > 1e-12 ? 1 - Math.min(1, this.eL / this.eF) : 0;
+    a[5] = this.chain ? 1 : 0; a[6] = this.chain && this.lastT > 0 ? this.fs / this.lastT : 0;
+    a[7] = this.gateExt > this.gateLin ? this.gateExt : this.gateLin;
+    return a;
+  }
   status() {
     return { autoF0: this.autoN > 0 ? Math.pow(2, this.autoLog) : 0, latency: this.latencySamples / this.fs, gate: this.gateOpen, formN: this.formN, form: this.form.slice(0, this.formN * 2), formAt: this.formAt || 0 };
   }
@@ -955,16 +1012,479 @@ if (typeof module === 'object' && module.exports) module.exports = VCEngine;
 else root.VCEngine = VCEngine;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
+/* 声色ラボ：回りこみ消し（エコーキャンセラー）と、それをエンジンの前につなぐ鎖。
+
+   出している音は、自分で分かっている。それがスピーカー → 部屋 → マイクと回ってくる道すじを、
+   周波数ごとの適応フィルタ（ブロックを区切って並べる形。歩幅はカルマンフィルタ流）で写しとり、
+   マイクの音から引く。
+
+   回りこみは、かならず1ブロック（256標本）より遅れて届く。だから、次のブロックの見積もりを、
+   マイクの音が来る前に作っておける。引き算は標本ごとにその場ででき、遅れは増えない。
+
+   声を変える道具では、話しているあいだ、ずっと「自分の声」と「回りこみ」が重なる。
+   歩幅を、誤差の大きさ（＝自分の声の大きさ）で割って小さくするので、話している最中はほとんど学ばず、
+   言い終わりや、測る音を鳴らしているあいだに、よく学ぶ。 */
+(function (root) {
+'use strict';
+
+const B = 256, M = 512, LOGM = 9;
+const COS = new Float64Array(M >> 1), SIN = new Float64Array(M >> 1), REV = new Uint16Array(M);
+for (let i = 0; i < M >> 1; i++) { COS[i] = Math.cos(2 * Math.PI * i / M); SIN[i] = Math.sin(2 * Math.PI * i / M); }
+for (let i = 0; i < M; i++) { let r = 0; for (let b = 0; b < LOGM; b++) r |= ((i >> b) & 1) << (LOGM - 1 - b); REV[i] = r; }
+/* 512点の複素FFT（その場で書きかえる） */
+function fft(re, im) {
+  for (let i = 0; i < M; i++) {
+    const j = REV[i];
+    if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+  }
+  for (let size = 2, step = M >> 1; size <= M; size <<= 1, step >>= 1) {
+    const half = size >> 1;
+    for (let s = 0; s < M; s += size) {
+      for (let k = 0, w = 0; k < half; k++, w += step) {
+        const c = COS[w], sn = -SIN[w], a = s + k, b = a + half;
+        const xr = re[b] * c - im[b] * sn, xi = re[b] * sn + im[b] * c;
+        re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+      }
+    }
+  }
+}
+
+/* 長さが 2 のべきなら何でもよいFFT（響きを測るときだけ使う。表は長さごとに一度だけ作る） */
+const TABS = {};
+function fftN(re, im, n) {
+  let t = TABS[n];
+  if (!t) {
+    t = TABS[n] = { c: new Float64Array(n >> 1), s: new Float64Array(n >> 1) };
+    for (let i = 0; i < n >> 1; i++) { t.c[i] = Math.cos(2 * Math.PI * i / n); t.s[i] = Math.sin(2 * Math.PI * i / n); }
+  }
+  for (let i = 1, j = 0; i < n; i++) {
+    let b = n >> 1;
+    for (; j & b; b >>= 1) j ^= b;
+    j ^= b;
+    if (i < j) { let q = re[i]; re[i] = re[j]; re[j] = q; q = im[i]; im[i] = im[j]; im[j] = q; }
+  }
+  for (let size = 2, step = n >> 1; size <= n; size <<= 1, step >>= 1) {
+    const half = size >> 1;
+    for (let s0 = 0; s0 < n; s0 += size) {
+      for (let k = 0, w = 0; k < half; k++, w += step) {
+        const c = t.c[w], sn = -t.s[w], a = s0 + k, b = a + half;
+        const xr = re[b] * c - im[b] * sn, xi = re[b] * sn + im[b] * c;
+        re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+      }
+    }
+  }
+}
+
+/* 測る前の、道すじの大きさの見当（出した音に対して −15dB くらいまで、とみる）。
+   大きくとると、声が出ている最中にも大きな歩幅で学んでしまい、かえって悪くなる */
+const P0 = 1e-3;
+
+class VCAec {
+  constructor(fs, opt) {
+    opt = opt || {};
+    this.fs = fs;
+    // 写しとる道すじの長さ（秒）。出力と入力の機器の遅れ＋部屋の響きが、この中におさまる必要がある
+    this.P = Math.max(8, Math.ceil((opt.span || 0.32) * fs / B));
+    // 帯域はいっぱいまで使う。途中で切ると、切れ目のまわりで見積もりが狂い、消える量が頭打ちになる
+    this.F = Math.min(M / 2 + 1, Math.floor((opt.band || fs / 2) / fs * M) + 1);
+    const n = this.P * this.F;
+    this.Xr = new Float32Array(n); this.Xi = new Float32Array(n); this.Xp = new Float32Array(n);
+    this.Wr = new Float32Array(n); this.Wi = new Float32Array(n); this.Pp = new Float32Array(n);
+    this.psi = new Float32Array(this.F); this.sum = new Float32Array(this.F); this.gk = new Float32Array(this.F);
+    this.Er = new Float32Array(this.F); this.Ei = new Float32Array(this.F);
+    this.yr = new Float64Array(this.F); this.yi = new Float64Array(this.F);
+    this.ref = new Float32Array(M);
+    this.yh = new Float32Array(B); this.eb = new Float32Array(B);
+    this.re = new Float64Array(M); this.im = new Float64Array(M);
+    // 道すじは、ゆっくりしか変わらないとみる（1ブロックあたりの忘れ方）
+    this.A2 = 1 - (opt.forget || 5e-6);
+    this.gateK = opt.gateK == null ? 4 : opt.gateK;
+    this.adapt = opt.adapt == null ? 1 : opt.adapt;
+    this.reset();
+  }
+  reset() {
+    this.Xr.fill(0); this.Xi.fill(0); this.Xp.fill(0); this.Wr.fill(0); this.Wi.fill(0); this.Pp.fill(P0);
+    this.psi.fill(0); this.ref.fill(0); this.yh.fill(0); this.eb.fill(0);
+    this.head = 0; this.pos = 0; this.rp = 0; this.cn = 0; this.pa = 0; this.pb = this.P; this.quiet = 0; this.res = 0;
+    this.sd = 0; this.se = 0; this.sy = 0; this.sx = 0; this.sdy = 0; this.cdy = 0; this.cyy = 0; this.lost = 0;
+    this.pd = 0; this.pe = 0; this.py = 0; this.px = 0;
+    this.hold = 1; this.calib = 0; this.inn = 0; this.pred = 0; this.gateExt = 0; this.bad = 0; this.resets = 0; this.blocks = 0;
+  }
+  /* 出した音（スピーカーへ行く音）を覚える。g は、実際に鳴らしているかどうか（鳴らしていなければ 0） */
+  pushRef(L, R, n, g) {
+    const ref = this.ref;
+    let rp = this.rp, sx = 0;
+    for (let i = 0; i < n; i++) {
+      let v = g * (R ? 0.5 * (L[i] + R[i]) : L[i]);
+      if (!(v === v)) v = 0;
+      ref[rp] = v; rp = (rp + 1) & (M - 1); sx += v * v;
+    }
+    this.rp = rp; this.sx += sx;
+  }
+  /* マイクの音から、回りこみの見積もりを引く。遅れは足さない */
+  cancel(inp, out, n) {
+    const yh = this.yh, eb = this.eb;
+    for (let i = 0; i < n; i++) {
+      if (this.pos === 0) this._start();
+      let d = inp ? inp[i] : 0;
+      if (!(d === d) || d > 8 || d < -8) d = 0;
+      const y = yh[this.pos], e = d - y;
+      eb[this.pos] = e; out[i] = e;
+      this.sd += d * d; this.se += e * e; this.sy += y * y; this.sdy += d * y;
+      if (++this.pos === B) { this._end(); this.pos = 0; }
+    }
+  }
+  /* ブロックの頭：これから届く 256 標本ぶんの回りこみを、先に見積もる */
+  _start() {
+    const P = this.P, F = this.F, re = this.re, im = this.im, ref = this.ref;
+    const Xr = this.Xr, Xi = this.Xi, Xp = this.Xp, Wr = this.Wr, Wi = this.Wi, yr = this.yr, yi = this.yi;
+    this.head = (this.head + P - 1) % P;
+    const h = this.head * F;
+    for (let i = 0; i < M; i++) { re[i] = ref[(this.rp + i) & (M - 1)]; im[i] = 0; }
+    fft(re, im);
+    let xe = 0;
+    for (let f = 0; f < F; f++) { const a = re[f], b = im[f], q = a * a + b * b; Xr[h + f] = a; Xi[h + f] = b; Xp[h + f] = q; xe += q; }
+    // 出した音がずっと無音なら、引くものがない。計算を省く
+    this.quiet = xe < 1e-9 ? this.quiet + 1 : 0;
+    if (this.quiet > P + 2) { this.yh.fill(0); return; }
+    yr.fill(0); yi.fill(0);
+    for (let p = this.pa; p < this.pb; p++) {
+      const xo = ((this.head + p) % P) * F, wo = p * F;
+      for (let f = 0; f < F; f++) {
+        const wr = Wr[wo + f], wi = Wi[wo + f], xr = Xr[xo + f], xi = Xi[xo + f];
+        yr[f] += wr * xr - wi * xi; yi[f] += wr * xi + wi * xr;
+      }
+    }
+    // 逆変換（共役をとって順変換）。うしろ半分が、このブロックの見積もり
+    re.fill(0); im.fill(0);
+    for (let f = 0; f < F; f++) {
+      re[f] = yr[f]; im[f] = -yi[f];
+      if (f > 0 && f < M / 2) { re[M - f] = yr[f]; im[M - f] = yi[f]; }
+    }
+    fft(re, im);
+    const yh = this.yh;
+    for (let i = 0; i < B; i++) yh[i] = re[B + i] / M;
+  }
+  /* ブロックの終わり：引いたあとの残りを見て、道すじの写しを直す */
+  _end() {
+    const P = this.P, F = this.F, re = this.re, im = this.im, eb = this.eb;
+    const Xr = this.Xr, Xi = this.Xi, Xp = this.Xp, Wr = this.Wr, Wi = this.Wi, Pp = this.Pp;
+    const psi = this.psi, sum = this.sum, gk = this.gk, Er = this.Er, Ei = this.Ei, A2 = this.A2, Q = 1 - A2;
+    const hold = this.calib ? 0 : this.hold * this.adapt;
+    // 写しを直すのは、1つおきのブロックで（声が出ている間はどうせ少ししか学べないので、損は小さい）
+    if (hold > 0 && (this.blocks & 1) === 0 && this.quiet <= P + 2) this._learn(hold);
+    this._stats();
+  }
+  _learn(hold) {
+    const P = this.P, F = this.F, re = this.re, im = this.im, eb = this.eb;
+    const Xr = this.Xr, Xi = this.Xi, Xp = this.Xp, Wr = this.Wr, Wi = this.Wi, Pp = this.Pp;
+    const psi = this.psi, sum = this.sum, gk = this.gk, Er = this.Er, Ei = this.Ei, A2 = this.A2, Q = 1 - A2;
+    const pa = this.pa, pb = this.pb;
+    for (let i = 0; i < B; i++) { re[i] = 0; re[B + i] = eb[i]; }
+    im.fill(0);
+    fft(re, im);
+    sum.fill(0);
+    for (let p = pa; p < pb; p++) {
+      const xo = ((this.head + p) % P) * F, wo = p * F;
+      for (let f = 0; f < F; f++) sum[f] += Pp[wo + f] * Xp[xo + f];
+    }
+    let res = 0, inn = 0;
+    for (let f = 0; f < F; f++) {
+      const er = re[f], ei = im[f], e2 = er * er + ei * ei;
+      // 誤差の大きさ（自分の声＋まだ消せていない回りこみ）。大きいほど、歩幅を小さくする
+      psi[f] = 0.7 * psi[f] + 0.3 * e2;
+      gk[f] = 0.5 * hold / (0.5 * sum[f] + (psi[f] > e2 ? psi[f] : e2) + 1e-10);
+      Er[f] = er; Ei[f] = ei; res += sum[f]; inn += e2;
+    }
+    this.inn += inn; this.pred += 0.5 * res; this.res = res;
+    for (let p = pa; p < pb; p++) {
+      const xo = ((this.head + p) % P) * F, wo = p * F;
+      for (let f = 0; f < F; f++) {
+        const pp = Pp[wo + f], g = pp * gk[f], xr = Xr[xo + f], xi = Xi[xo + f];
+        const wr = Wr[wo + f] + g * (xr * Er[f] + xi * Ei[f]), wi = Wi[wo + f] + g * (xr * Ei[f] - xi * Er[f]);
+        Wr[wo + f] = wr; Wi[wo + f] = wi;
+        const q = A2 * (1 - 0.5 * g * Xp[xo + f]) * pp + Q * (wr * wr + wi * wi);
+        Pp[wo + f] = q > 1e-12 ? q : 1e-12;
+      }
+    }
+    // 写しの長さをブロックの中におさめる（毎回、いくつかずつ順番に）
+    for (let c = 0; c < 3; c++) {
+      if (this.cn < pa || this.cn >= pb) this.cn = pa;
+      const wo = this.cn * F;
+      this.cn++;
+      re.fill(0); im.fill(0);
+      for (let f = 0; f < F; f++) {
+        re[f] = Wr[wo + f]; im[f] = -Wi[wo + f];
+        if (f > 0 && f < M / 2) { re[M - f] = Wr[wo + f]; im[M - f] = Wi[wo + f]; }
+      }
+      fft(re, im);
+      for (let i = 0; i < B; i++) re[i] /= M;
+      for (let i = B; i < M; i++) re[i] = 0;
+      im.fill(0);
+      fft(re, im);
+      for (let f = 0; f < F; f++) { Wr[wo + f] = re[f]; Wi[wo + f] = im[f]; }
+    }
+  }
+  _stats() {
+    // 大きさの記録
+    const k = 1 / B, pd = this.sd * k, pe = this.se * k, py = this.sy * k, px = this.sx * k;
+    this.sd = 0; this.se = 0; this.sy = 0; this.sx = 0;
+    this.pd += (pd - this.pd) * 0.08; this.pe += (pe - this.pe) * 0.08; this.py += (py - this.py) * 0.08; this.px += (px - this.px) * 0.08;
+    this.blocks++;
+    // 消しきれずに残る回りこみの見積もり。エンジンの門の下限に使う（声がないときに、残りを通さない）
+    let r2 = this.res / (M * B);
+    const lo = 0.0025 * py;
+    r2 = r2 < lo ? lo : r2 > 0.1 * py ? 0.1 * py : r2;
+    const ge = this.gateK * Math.sqrt(r2);
+    this.gateExt = ge > this.gateExt ? ge : this.gateExt * 0.7 + ge * 0.3;
+    // 写しが合っているかの見張り。合っていれば、見積もりはマイクの音の中の回りこみと重なるので、
+    // 「マイクの音 × 見積もり」の平均は「見積もり × 見積もり」の平均とほぼ同じになる（自分の声は、ならせば消える）。
+    // それが半分にも届かない状態がつづいたら、道すじが変わったとみて、写しを捨てる
+    const dy = this.sdy * k; this.sdy = 0;
+    this.cdy += (dy - this.cdy) * 0.01; this.cyy += (py - this.cyy) * 0.01;
+    if (!this.calib && this.cyy > 1e-9) {
+      if (this.cdy < 0.4 * this.cyy) this.bad++; else if (this.bad > 0) this.bad = this.bad > 2 ? this.bad - 2 : 0;
+      if (this.bad > 150) {
+        this.Wr.fill(0); this.Wi.fill(0); this.Pp.fill(P0); this.pa = 0; this.pb = this.P;
+        this.bad = 0; this.cdy = 0; this.cyy = 0; this.resets++; this.lost = 1; this.gateExt = 0;
+      }
+    }
+  }
+  /* ---- 響きを測る ----
+     同じ雑音をくり返して鳴らす（1回が、写せる道すじより長い）。1回目は響きが落ち着くのを待ち、
+     2回目からのマイクの音を重ねる。くり返しの音への応答は、周波数ごとの割り算でそのまま求まる。
+     奇数回めと偶数回めのちがいから、部屋の雑音の大きさも分かる。雑音が多ければ、回数をのばす（3〜9回）。
+     鳴らし終えたあとの 0.4 秒で、写した道すじが本当に合っているかを確かめる */
+  calBegin() {
+    this.reset();
+    const fs = this.fs, need = (this.P + 1) * B;
+    let L = 4096; while (L < need) L <<= 1;
+    if (!this.cP || this.cP.length !== L) {
+      // 雑音を周波数の側で作る：60Hz〜帯域の上端まで、高いほうをゆるく弱め、位相はでたらめ
+      const re = new Float64Array(L), im = new Float64Array(L);
+      let s = 20240229;
+      const top = Math.min(20000, 0.45 * fs, (this.F - 1) * fs / M);
+      for (let k = 1; k < L / 2; k++) {
+        const f = k * fs / L;
+        s = (Math.imul(s, 1664525) + 1013904223) | 0;
+        if (f < 60 || f > top) continue;
+        const mag = Math.sqrt(300 / Math.max(f, 300)) * Math.min(1, (f - 50) / 60), ph = Math.PI * (s / 2147483648);
+        re[k] = mag * Math.cos(ph); im[k] = -mag * Math.sin(ph);
+        re[L - k] = re[k]; im[L - k] = -im[k];
+      }
+      // ここでは「共役をとった逆変換」の形で入れてあるので、順変換すれば時間の波形になる
+      fftN(re, im, L);
+      let e = 0; for (let i = 0; i < L; i++) e += re[i] * re[i];
+      const g = 0.07 / Math.sqrt(e / L);
+      this.cP = new Float32Array(L);
+      for (let i = 0; i < L; i++) this.cP[i] = re[i] * g;
+    }
+    this.cL = L; this.cA = new Float64Array(L); this.cB = new Float64Array(L);
+    this.cT = 0; this.cFade = Math.round(0.02 * fs); this.cTail = Math.round(0.4 * fs); this.cK = 0; this.cEnd = 0;
+    this.cSd = 0; this.cSe = 0; this.cSn = 0;
+    this.calib = 1; this.calRes = null;
+  }
+  /* 測っているあいだ、cancel のあとに呼ぶ。マイクの音をためて、鳴らす音を out に書く。終わったら 1 を返す */
+  calRun(mic, e, out, n) {
+    const L = this.cL, pr = this.cP, fd = this.cFade;
+    for (let i = 0; i < n; i++) {
+      const t = this.cT + i, d = mic ? mic[i] : 0, end = this.cEnd;
+      if (!end) {
+        // 1回目は捨てる。2回目からを、かわりばんこに2つの箱へためる
+        const q = (t / L) | 0;
+        if (q >= 1) { if (q & 1) this.cA[t - q * L] += d; else this.cB[t - q * L] += d; }
+        if (t > 0 && (t + 1) % L === 0 && q >= 2) { this.cK = q; if (this._calEnough() || q >= 8) { this.cEnd = t + 1; this._calSolve(); } }
+      } else if (t >= end + 2 * B) { this.cSd += d * d; this.cSe += e[i] * e[i]; this.cSn++; }
+      let v = 0;
+      if (!end || t < end + fd) v = pr[t % L] * (t < fd ? t / fd : end && t >= end ? 1 - (t - end) / fd : 1);
+      out[i] = v;
+    }
+    this.cT += n;
+    if (this.cEnd && this.cT >= this.cEnd + this.cTail) { this._calFinish(); return 1; }
+    return 0;
+  }
+  /* ためた回数で、雑音より十分に上か（重ねたあとで 20dB） */
+  _calEnough() {
+    const L = this.cL, K = this.cK, nA = (K + 1) >> 1, nB = K >> 1;
+    let pe = 0, pn = 0;
+    for (let i = 0; i < L; i += 4) { const a = this.cA[i] / nA, b = this.cB[i] / nB, m = (this.cA[i] + this.cB[i]) / K; pe += m * m; pn += (a - b) * (a - b); }
+    pn /= (1 / nA + 1 / nB);
+    return pe > 100 * pn / K;
+  }
+  _calSolve() {
+    const L = this.cL, P = this.P, F = this.F, fs = this.fs;
+    const dr = new Float64Array(L), di = new Float64Array(L), xr = new Float64Array(L), xi = new Float64Array(L);
+    const K = this.cK, nA = (K + 1) >> 1, nB = K >> 1;
+    let pe = 0, pn = 0, px = 0;
+    for (let i = 0; i < L; i++) {
+      const a = this.cA[i] / nA, b = this.cB[i] / nB, m = (this.cA[i] + this.cB[i]) / K;
+      dr[i] = m; xr[i] = this.cP[i]; pe += m * m; pn += (a - b) * (a - b); px += this.cP[i] * this.cP[i];
+    }
+    // pn：マイクに入っている雑音の大きさ（1標本あたり）。pm：重ねたあとに残る雑音
+    pe /= L; pn /= L * (1 / nA + 1 / nB); px /= L;
+    const pm = pn / K;
+    this.cPe = pe; this.cPn = pn; this.cPx = px;
+    fftN(dr, di, L); fftN(xr, xi, L);
+    // 道すじ = マイクの音 ÷ 鳴らした音（鳴らしていない周波数は 0）
+    const top = Math.min(20000, 0.45 * fs, (F - 1) * fs / M);
+    for (let k = 0; k <= L / 2; k++) {
+      const f = k * fs / L, a = xr[k], b = xi[k], q = a * a + b * b;
+      let hr = 0, hi = 0;
+      if (f >= 60 && f <= top && q > 1e-12) { hr = (dr[k] * a + di[k] * b) / q; hi = (di[k] * a - dr[k] * b) / q; }
+      // 逆変換のために、共役をとって置く
+      dr[k] = hr; di[k] = -hi;
+      if (k > 0 && k < L / 2) { dr[L - k] = hr; di[L - k] = hi; }
+    }
+    fftN(dr, di, L);
+    const h = dr;
+    for (let i = 0; i < L; i++) h[i] /= L;
+    // 写せる長さの中と外に、どれだけあるか
+    let ein = 0, eall = 0, bi = 0, bv = 0;
+    for (let i = 0; i < L; i++) {
+      const v = h[i] * h[i]; eall += v;
+      if (i >= B && i < (P + 1) * B) { ein += v; if (v > bv) { bv = v; bi = i; } }
+    }
+    this.cIn = ein / (eall + 1e-30); this.cDelay = bi / fs; this.cGain = eall;
+    // 回りこみが雑音に埋もれているなら、何も写さない
+    this.cFound = pe > 4 * pm && eall > 1e-7 ? 1 : 0;
+    const re = this.re, im = this.im, Wr = this.Wr, Wi = this.Wi, Pp = this.Pp;
+    // 写しの確かさ：部屋の雑音からくるぶん＋スピーカーのひずみなど、測りきれないぶん（−20dB とみる）
+    const pu = B * pm / (L * px + 1e-30);
+    // 道すじのある区切りだけを使う（強さの 99.9% が入る範囲に、前後2つの余裕）。計算が軽くなる
+    if (this.cFound) {
+      const ep = new Float64Array(P); let tot = 0;
+      for (let p = 0; p < P; p++) { let e = 0; for (let i = 0; i < B; i++) { const v = h[B + p * B + i]; e += v * v; } ep[p] = e; tot += e; }
+      let a = 0, b = P, acc = 0;
+      while (a < P - 1 && acc + ep[a] < 0.0005 * tot) acc += ep[a++];
+      acc = 0;
+      while (b > a + 1 && acc + ep[b - 1] < 0.0005 * tot) acc += ep[--b];
+      this.pa = Math.max(0, a - 2); this.pb = Math.min(P, b + 2);
+    }
+    for (let p = 0; p < P; p++) {
+      re.fill(0); im.fill(0);
+      if (this.cFound && p >= this.pa && p < this.pb) for (let i = 0; i < B; i++) re[i] = h[B + p * B + i];
+      fft(re, im);
+      for (let f = 0; f < F; f++) {
+        const a = re[f], b = im[f];
+        Wr[p * F + f] = a; Wi[p * F + f] = b;
+        Pp[p * F + f] = this.cFound ? pu + 0.01 * (a * a + b * b) + 1e-12 : 1e-9;
+      }
+    }
+  }
+  _calFinish() {
+    const db = (a, b) => a > 1e-16 && b > 1e-16 ? 10 * Math.log10(a / b) : null;
+    const sd = this.cSd / Math.max(1, this.cSn), se = this.cSe / Math.max(1, this.cSn);
+    // 鳴らし終えたあとの響きが、見積もりと合わない（＝遅れが長すぎて写せていない）なら、写しを捨てる
+    let ok = this.cFound;
+    if (ok && sd > 4 * this.cPn && se > 0.5 * sd) ok = 0;
+    if (ok && this.cIn < 0.5) ok = 0;
+    this.calRes = {
+      found: this.cFound, ok, erl: db(this.cGain, 1), delay: this.cDelay, inside: this.cIn,
+      snr: db(this.cPe, this.cPn / this.cK), tail: db(sd, se), times: this.cK + 1
+    };
+    if (!ok) { this.Wr.fill(0); this.Wi.fill(0); this.Pp.fill(this.cFound ? P0 : 1e-9); this.pa = 0; this.pb = this.P; }
+    this.calib = 0; this.cA = null; this.cB = null;
+    this.gateExt = 0; this.pd = this.pe = this.py = 0;
+  }
+  /* 画面に出すための数。erl：出した音に対する回りこみの大きさ(dB)。erle：消せている量(dB)。delay：いちばん強い道すじの遅れ(秒) */
+  info() {
+    const P = this.P, F = this.F, re = this.re, im = this.im;
+    let bp = 0, be = 0, tot = 0;
+    for (let p = 0; p < P; p++) {
+      let e = 0;
+      for (let f = 0; f < F; f++) { const a = this.Wr[p * F + f], b = this.Wi[p * F + f]; e += a * a + b * b; }
+      tot += e;
+      if (e > be) { be = e; bp = p; }
+    }
+    let delay = 0;
+    if (be > 0) {
+      const wo = bp * F;
+      re.fill(0); im.fill(0);
+      for (let f = 0; f < F; f++) {
+        re[f] = this.Wr[wo + f]; im[f] = -this.Wi[wo + f];
+        if (f > 0 && f < M / 2) { re[M - f] = this.Wr[wo + f]; im[M - f] = this.Wi[wo + f]; }
+      }
+      fft(re, im);
+      let bi = 0, bv = 0;
+      for (let i = 0; i < B; i++) { const a = Math.abs(re[i]); if (a > bv) { bv = a; bi = i; } }
+      delay = (B + bp * B + bi) / this.fs;
+    }
+    const db = (a, b) => a > 1e-14 && b > 1e-14 ? 10 * Math.log10(a / b) : null;
+    return { erl: db(this.py, this.px), erle: db(this.pd, this.pe), delay, path: tot, resets: this.resets, lost: this.lost, span: (P + 1) * B / this.fs, used: this.pb - this.pa };
+  }
+}
+
+/* エンジンの前に回りこみ消しをつなぎ、128標本ずつ回す */
+class VCChain {
+  constructor(fs, params, Engine) {
+    const E = Engine || root.VCEngine;
+    this.fs = fs;
+    this.e = new E(fs, params);
+    this.a = null;
+    this.aec = 0; this.mon = 1; this.calSeq = 0;
+    this.buf = new Float32Array(128); this.zero = new Float32Array(128);
+  }
+  set(o) {
+    if (o.aec != null) {
+      this.aec = o.aec ? 1 : 0;
+      if (this.aec && !this.a) this.a = new VCAec(this.fs);
+      if (!this.aec) { this.e.gateExt = 0; if (this.a) this.a.calib = 0; }
+    }
+    if (o.mon != null) this.mon = o.mon ? 1 : 0;
+    // 響きを測る：1 秒ほど、ザーという音を出す
+    if (o.cal && this.aec && this.mon) this.a.calBegin();
+  }
+  process(inp, L, R, n) {
+    if (!this.aec) { this.e.process(inp, L, R, n); return; }
+    const a = this.a, e = this.e, buf = this.buf;
+    for (let o = 0; o < n; o += 128) {
+      const c = Math.min(128, n - o), whole = o === 0 && c === n;
+      const i1 = inp ? (whole ? inp : inp.subarray(o, o + c)) : null;
+      const l1 = whole ? L : L.subarray(o, o + c), r1 = R ? (whole ? R : R.subarray(o, o + c)) : null;
+      a.cancel(i1, buf, c);
+      if (a.calib) {
+        // 測っているあいだ：エンジンには無音を入れ、出力は測る音にする
+        e.gateExt = 0;
+        e.process(this.zero, l1, r1, c);
+        if (a.calRun(i1, buf, l1, c)) this.calSeq++;
+        if (r1) r1.set(c === l1.length ? l1 : l1.subarray(0, c));
+      } else {
+        e.gateExt = a.gateExt;
+        e.process(buf, l1, r1, c);
+        // 高さがほとんど変わらないときは、出した音が自分の声とそっくりになる。
+        // そのまま学ぶと自分の声まで消しにいくので、歩幅をしぼる
+        const fi = e.curFi, fo = e.curFo;
+        a.hold = (e.p.bypass || (fi > 0 && fo > 0 && Math.abs(Math.log2(fo / fi)) < 0.06)) ? 0.05 : 1;
+      }
+      a.pushRef(l1, r1, c, this.mon);
+    }
+  }
+  info() {
+    if (!this.aec || !this.a) return null;
+    const i = this.a.info();
+    i.cal = this.a.calib ? 1 : 0; i.calSeq = this.calSeq; i.calRes = this.a.calRes || null;
+    return i;
+  }
+}
+
+VCAec.B = B;
+if (typeof module !== 'undefined' && module.exports) module.exports = { VCAec, VCChain };
+else { root.VCAec = VCAec; root.VCChain = VCChain; }
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
 
 class KowairoProcessor extends AudioWorkletProcessor {
   constructor(o) {
     super();
     const po = (o && o.processorOptions) || {};
-    this.e = new VCEngine(sampleRate, po.params || {});
-    this.rec = 0; this.n = 0; this.mono = new Float32Array(128); this.rl = []; this.rr = []; this.rn = 0;
+    this.c = new VCChain(sampleRate, po.params || {}); this.e = this.c.e;
+    this.rec = 0; this.n = 0; this.mono = new Float32Array(128); this.rl = []; this.rr = []; this.rn = 0; this.lipOn = 0; this.ln = 0;
     this.port.onmessage = ev => {
       const d = ev.data || {};
       if (d.p) this.e.setParams(d.p);
+      if (d.aec) this.c.set(d.aec);
+      if (d.auto != null) this.e.resetAuto(+d.auto || 0);
+      if (d.lip != null) this.lipOn = d.lip ? 1 : 0;
       if (d.rec != null) { this.rec = d.rec ? 1 : 0; if (!this.rec) this.flush(); }
     };
   }
@@ -989,9 +1509,11 @@ class KowairoProcessor extends AudioWorkletProcessor {
         src = m;
       } else src = inp[0];
     }
-    this.e.process(src, L, R, n);
+    this.c.process(src, L, R, n);
+    // 口や体の動きの手がかりは、こまめに送る（128標本ごと＝約3ミリ秒）
+    if (this.lipOn) { const a = this.e.lip(new Float32Array(8)); this.port.postMessage({ lip: a }, [a.buffer]); }
     if (this.rec) { this.rl.push(L.slice()); this.rr.push(R ? R.slice() : L.slice()); this.rn += n; if (this.rn >= 8192) this.flush(); }
-    if (++this.n >= 6) { this.n = 0; const tr = this.e.drain(); this.port.postMessage({ tr, st: this.e.status() }, [tr.buffer]); }
+    if (++this.n >= 6) { this.n = 0; const tr = this.e.drain(), st = this.e.status(); st.aec = this.c.info(); this.port.postMessage({ tr, st }, [tr.buffer]); }
     return true;
   }
 }
