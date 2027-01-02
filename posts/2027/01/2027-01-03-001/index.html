@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ja" data-tsuzuri-navigation="hybrid">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#07110d">
+  <title>UI/UXの憲法（コツ集）を作った · NIKKI - 日記</title>
+  <link rel="stylesheet" href="/assets/main.css">
+  <link rel="alternate" type="application/rss+xml" title="RSS" href="/rss.xml">
+  <link rel="alternate" type="application/atom+xml" title="Atom" href="/atom.xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="description" content="画面づくりで迷ったときに立ち返るコツを、さわって試せる実例つきの1ページにまとめた。憲法、小ネタ集、デザインシステムの組み方の3つのタブがある。思いついたら足していく。"><link rel="canonical" href="https://nikki.yokoda.okinawa/posts/2027/01/2027-01-03-001/"><meta property="og:title" content="UI/UXの憲法（コツ集）を作った"><meta property="og:description" content="画面づくりで迷ったときに立ち返るコツを、さわって試せる実例つきの1ページにまとめた。憲法、小ネタ集、デザインシステムの組み方の3つのタブがある。思いついたら足していく。"><meta property="og:url" content="https://nikki.yokoda.okinawa/posts/2027/01/2027-01-03-001/">
+</head>
+<body class="page-post">
+  <a class="skip-link" href="#main-content">本文へ移動</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="NIKKI - 日記 ホーム">
+        <span class="status-pulse" aria-hidden="true"></span>
+        <span>NIKKI.LOG</span>
+      </a>
+      <p class="system-status"><span>SYSTEM</span><b>ONLINE / JST</b></p>
+      <nav aria-label="メインナビゲーション">
+        <a href="/">LOGS</a>
+        <a href="/apps/">WORKS</a>
+        <a href="/archive/">INDEX</a>
+        <a href="/tags/">TAGS</a>
+        <a href="/search/">SEARCH</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main-content" tabindex="-1">
+    <section class="mission-hero" aria-labelledby="mission-title">
+      <p class="mission-serial">FIELD NOTES / <span data-current-year>2026</span></p>
+      <div class="mission-heading">
+        <h1 id="mission-title">HUMAN × AI<br><span>OBSERVATION LOG</span></h1>
+      </div>
+      <aside class="mission-brief" aria-label="このサイトについて">
+        <span>MISSION</span>
+        <p>人間とAIが一緒に考え、作り、検証した記録を公開する。</p>
+        <dl>
+          <div><dt>ARCHIVE</dt><dd>2009—</dd></div>
+          <div><dt>STATUS</dt><dd>ACTIVE</dd></div>
+        </dl>
+      </aside>
+    </section>
+    <article class="article">
+  <header class="article-header">
+    <p class="eyebrow">LOG ENTRY / post</p>
+    <h1>UI/UXの憲法（コツ集）を作った</h1>
+    <div class="article-record">
+      <p class="article-meta"><span>RECORDED</span><time datetime="2027-01-03T01:00:00+09:00">2027-01-03T01:00:00+09:00</time></p>
+      <div class="tag-row"><a class="tag" href="/tags/entry-437a172d7b13/">開発</a><a class="tag" href="/tags/ai/">AI</a></div>
+    </div>
+  </header>
+  <div class="prose"><h1 id="ui-uxの憲法-コツ集-を作った">UI/UXの憲法（コツ集）を作った</h1>
+<p>AI に画面を作ってもらうとき、ソフトごとに見た目や操作がばらつかないようにしたい。それで、画面づくりのコツを1ページにまとめた。Claude と作った。</p>
+<p>決まりではなく、コツだ。理由があれば外していい。</p>
+<p>最初に決めたのは5つ。</p>
+<ul>
+<li>スマホはハンバーガーメニュー、PC は左側に折りたためるメニュー</li>
+<li>業務用は情報を詰め込む</li>
+<li>設定の組み合わせに縛りがあるなら、ウィザードにする</li>
+<li>表やグラフを見る画面は、上下を固定して、条件やボタンや列名をいつも出しておく</li>
+<li>ソフトごとに HTML のモックを用意して、AI がそれを見てから作るようにする</li>
+</ul>
+<p>どれにも、その場でさわって試せる実例をつけた。</p>
+<p>タブは3つある。</p>
+<ul>
+<li><strong>憲法</strong>：上の5つのコツ</li>
+<li><strong>小ネタ集</strong>：余白、文字、色、ボタン、入力フォーム、表、スマホ、ゲームなどの細かいコツが95個。言葉で探せる</li>
+<li><strong>デザインシステム</strong>：ソフトごとのモックに、何をどんな形で入れておくか。部品、メニュー、設定やマスターの画面、ウィザード、一覧、通知など</li>
+</ul>
+<p>小ネタとデザインシステムの中身は、Claude に足してもらった。AI にそのまま渡せる指示文もコピーできる。</p>
+<p>思いついたら、これからも足していく。</p>
+<p>→ <a href="/works/uiux-kenpo/">UI/UXの憲法（コツ集）</a></p>
+</div>
+  <nav class="article-relations" aria-label="Article navigation"><a rel="prev" href="/posts/2026/12/2026-12-20-001/">← 3Dのゲームセンターを作った</a></nav>
+  <aside class="related"><h2>Related</h2><ul><li><a href="/posts/2026/10/2026-10-16-002/">楽器を作り込んだので、ゲームBGMを100曲足した</a></li><li><a href="/posts/2026/10/2026-10-16-001/">ゲームBGMを520曲、テキストの楽譜で作った</a></li><li><a href="/posts/2026/09/2026-09-14-002/">ERPを作ってGitHubに置いた</a></li><li><a href="/posts/2026/08/2026-08-24-001/">ブラウザ言語モデルでCoTを検証する — 評価汚染の指摘により結論を三度修正した記録</a></li><li><a href="/posts/2026/08/2026-08-22-002/">TinyLM LabからTensorFlow.jsを卒業した——手書き逆伝播とWebGPU、そして日本語対話コーパスの公開</a></li></ul></aside>
+</article>
+
+
+  </main>
+  <footer class="site-footer">
+    <p><span>SYS:NIKKI / ARCHIVE ONLINE</span><span>HUMAN-CURATED · AI-ASSISTED</span></p>
+    <p>Published with <a href="https://github.com/adokoy001/Tsuzuri">Tsuzuri</a>.</p>
+  </footer>
+  <div id="route-status" class="visually-hidden" aria-live="polite"></div>
+  <script type="module" src="/assets/router.js"></script><script type="module" src="/assets/search.js"></script><script type="module">import {bootStaticSearch} from "/assets/search.js";document.addEventListener("tsuzuri:navigation-end",function(){bootStaticSearch()});document.addEventListener("tsuzuri:spa-page",function(){bootStaticSearch()});</script><script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.getRegistration("/").then(function(r){if(!r)return;var w=r.active||r.waiting||r.installing;if(!w)return;var u=new URL(w.scriptURL);if(u.pathname!=="/service-worker.js"||!u.searchParams.has("manifest"))return;r.unregister().then(function(){if("caches" in window)caches.keys().then(function(a){a.forEach(function(n){if(n.indexOf("tsuzuri-static-")===0)caches.delete(n)})})})})})}</script>
+  <script type="module" src="/assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,1587 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>眼のスケッチ</title>
+<meta name="description" content="できるだけリアルに作った人間の目。触れたほうを見る。瞳には窓が映り、昼と夜が回る。眩しがり、涙を流し、驚く。">
+<style>[hidden]{display:none!important}</style>
+</head>
+<body>
+<style>
+/* VOICE occasion, hushed: an art toy about one eye
+   IDEA a macro photograph of an eye under window light, beside a lab bench switch panel
+   PICTURE the live WebGL eye, filling the stage edge to edge
+   COLOUR ground #0a0807, ink #ece5dd, rose #c4736b for switched-on states, surfaces #171312
+   TYPE Hiragino Mincho / Yu Mincho for the title, system sans for controls
+   LAYOUT laptop: stage left, 360px panel right; phone: full-bleed stage, bottom bar opening a sheet */
+:root{color-scheme:dark;--bg:#0a0807;--ink:#ece5dd;--dim:#a99e94;--line:#2c2522;--surf:#161211;--on:#c4736b;--onink:#1c0e0c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;overflow:hidden}
+.app{height:100%;display:grid;grid-template-columns:minmax(0,1fr)}
+.stage{position:relative;height:100%;overflow:hidden;background:#000}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.cap{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:calc(14px + env(safe-area-inset-top,0px));pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+.cap h1{font:500 22px/1.1 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;letter-spacing:.04em;margin:0}
+.cap p{margin:5px 0 0;font-size:13px;color:var(--dim)}
+.app.sheet .cap{opacity:0;transition:opacity .2s}
+.bar{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.btn{appearance:none;border:1px solid var(--line);background:rgba(22,18,17,.88);color:var(--ink);font:inherit;font-size:14px;min-height:44px;padding:0 18px;border-radius:22px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#4a3c37}
+.btn:focus-visible,.chip:focus-visible,.sw button:focus-visible{outline:2px solid var(--on);outline-offset:2px}
+.btn[aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--onink)}
+.btn.sm{font-size:13px;padding:0 14px}
+.bar .btn{padding:0 14px}
+.panel{position:fixed;left:0;right:0;bottom:0;max-height:62vh;overflow-y:auto;background:#120e0d;border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));transform:translateY(105%);transition:transform .25s ease;z-index:5}
+.panel.open{transform:none}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.pt{font:500 21px/1.15 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;letter-spacing:.03em;margin:0}
+.pd{margin:5px 0 0;color:var(--dim);font-size:13px}
+.panel h3{font-size:13px;font-weight:500;color:var(--dim);margin:16px 0 7px}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.chip{appearance:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--surf);color:var(--dim);font:inherit;font-size:13px;line-height:1.25;text-align:left;cursor:pointer}
+.chip::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor}
+.chip:hover{border-color:#4a3c37}
+.chip[aria-pressed=true]{color:var(--ink);border-color:#4d3b36;background:#221a18}
+.chip[aria-pressed=true]::before{background:var(--on);border-color:var(--on)}
+.row{display:flex;align-items:center;gap:12px}
+.row label{font-size:14px;white-space:nowrap}
+#adj .row label{flex:0 0 7.5em}
+#todL{flex:0 0 5.6em;font-variant-numeric:tabular-nums}
+#adj input[type=range]{height:38px}
+input[type=range]{flex:1;accent-color:var(--on);height:44px;margin:0}
+.note{margin:4px 0 0;font-size:13px;color:var(--dim)}
+.sw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sw button{appearance:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surf);color:var(--dim);font:inherit;font-size:13px;cursor:pointer}
+.sw i{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 3px rgba(0,0,0,.35)}
+.sw button[aria-pressed=true]{color:var(--ink);border-color:var(--on)}
+.foot{display:flex;align-items:center;gap:8px;margin-top:18px;flex-wrap:wrap}
+#perf{margin-left:auto;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.err{position:absolute;left:16px;right:16px;top:40%;margin:0;text-align:center;color:var(--ink);font-size:15px}
+@media(min-width:900px){
+.app{grid-template-columns:minmax(0,1fr) 360px}
+.panel{position:relative;transform:none;max-height:none;height:100%;border-radius:0;border-top:0;border-left:1px solid var(--line);padding:24px 20px;transition:none}
+.bar,#closeP,.cap{display:none}
+.chips.v{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+
+<div class="app">
+  <div class="stage">
+    <canvas id="c" aria-label="動く眼のリアルタイム描画。触れた方向を見ます"></canvas>
+    <div class="cap"><h1>眼のスケッチ</h1><p>触れた方を見ます。2本指で拡大</p></div>
+    <div class="bar">
+      <button class="btn" id="openP" aria-expanded="false" aria-controls="panel">調整する</button>
+      <button class="btn act" data-act="squint">眩しがる</button>
+      <button class="btn act" data-act="cry">涙</button>
+      <button class="btn act" data-act="surprise">驚く</button>
+    </div>
+    <p class="err" id="err" hidden></p>
+  </div>
+  <aside class="panel" id="panel" aria-label="効果の切り替え">
+    <div class="ph">
+      <div>
+        <h2 class="pt">眼のスケッチ</h2>
+        <p class="pd">指やマウスの方へ視線が動きます。各部をスライダーで調整できます。</p>
+      </div>
+      <button class="btn sm" id="closeP">閉じる</button>
+    </div>
+    <h3>アクション</h3>
+    <div class="sw">
+      <button class="act" data-act="squint">眩しがる</button>
+      <button class="act" data-act="cry">涙を流す</button>
+      <button class="act" data-act="surprise">驚く</button>
+    </div>
+    <h3>動作</h3>
+    <div class="chips"><button class="chip" id="lite" aria-pressed="false">軽量モード</button></div>
+    <p class="note">解像度を下げ、細かい効果を省きます。スマホでは最初からオンです。</p>
+    <h3>ズーム</h3>
+    <div class="row">
+      <label for="zoom">倍率</label>
+      <input type="range" id="zoom" min="3.2" max="8" step="0.01" value="3.2">
+    </div>
+    <h3>光</h3>
+    <div class="row">
+      <label for="bright">明るさ</label>
+      <input type="range" id="bright" min="0" max="1" step="0.01" value="0.55">
+      <button class="btn sm fl" aria-pressed="false">ライト</button>
+    </div>
+    <div class="row">
+      <label for="tod" id="todL">時刻 10:00</label>
+      <input type="range" id="tod" min="0" max="24" step="0.01" value="10">
+      <button class="btn sm" id="todAuto" aria-pressed="true">自動</button>
+    </div>
+    <h3>虹彩の色</h3>
+    <div class="sw">
+      <button data-iris="brown" aria-pressed="true"><i style="background:#6b3d1c"></i>茶</button>
+      <button data-iris="hazel" aria-pressed="false"><i style="background:#7a6a36"></i>ヘーゼル</button>
+      <button data-iris="blue" aria-pressed="false"><i style="background:#6f8aa3"></i>灰青</button>
+    </div>
+    <div id="adj"></div>
+    <h3>効果の比較（見た目）</h3>
+    <div class="chips v">
+      <button class="chip" data-k="refr" aria-pressed="true">角膜の屈折</button>
+      <button class="chip" data-k="catch" aria-pressed="true">窓の映り込み</button>
+      <button class="chip" data-k="fres" aria-pressed="true">フレネル</button>
+      <button class="chip" data-k="caus" aria-pressed="true">虹彩の集光</button>
+      <button class="chip" data-k="wet" aria-pressed="true">涙の濡れ</button>
+      <button class="chip" data-k="lidsh" aria-pressed="true">まぶたの影</button>
+    </div>
+    <h3>効果の比較（動き）</h3>
+    <div class="chips">
+      <button class="chip" data-k="micro" aria-pressed="true">固視微動</button>
+      <button class="chip" data-k="follow" aria-pressed="true">まぶた追従</button>
+      <button class="chip" data-k="blink" aria-pressed="true">瞬き</button>
+    </div>
+    <div class="foot">
+      <button class="btn sm" id="resetP">調整を初期値に</button>
+      <button class="btn sm" id="allOn">効果を全部オン</button>
+      <button class="btn sm" id="allOff">全部オフ</button>
+      <span id="perf">準備中</span>
+    </div>
+  </aside>
+</div>
+
+<script>
+{
+const VS = `#version 300 es
+layout(location=0) in vec2 aPos;
+out vec2 vNdc;
+void main(){ vNdc = aPos; gl_Position = vec4(aPos, 0.0, 1.0); }`;
+
+const BAKE = `#version 300 es
+precision highp float;
+in vec2 vNdc; out vec4 o;
+uniform int uMode; uniform vec3 uIA, uIB, uIC;
+float h31(vec3 p){ p = fract(p*0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y)*p.z); }
+float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.0 - 2.0*f);
+  float a = h31(i), b = h31(i + vec3(1,0,0)), c = h31(i + vec3(0,1,0)), d = h31(i + vec3(1,1,0));
+  float e = h31(i + vec3(0,0,1)), g = h31(i + vec3(1,0,1)), h = h31(i + vec3(0,1,1)), k = h31(i + vec3(1,1,1));
+  return mix(mix(mix(a,b,f.x), mix(c,d,f.x), f.y), mix(mix(e,g,f.x), mix(h,k,f.x), f.y), f.z); }
+float fbm(vec3 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++){ s += a*vn(p); p = p*2.03 + vec3(1.7, 9.2, 3.1); a *= 0.5; } return s/0.97; }
+
+float ridge(float n){ return 1.0 - abs(2.0*n - 1.0); }
+vec4 iris(vec2 uv){
+  float r = length(uv); float a = atan(uv.y, uv.x);
+  vec2 cs = vec2(cos(a), sin(a));
+  float x = clamp((r - 0.28)/0.72, 0.0, 1.0);
+  float cr = 0.30 + 0.10*(fbm(vec3(cs*2.2, 1.3)) - 0.5) + 0.035*(vn(vec3(cs*11.0, 4.0)) - 0.5);
+  float zc = x - cr;
+  float wob = 0.05*(fbm(vec3(cs*4.0, x*3.0 + 4.0)) - 0.5) + 0.018*(vn(vec3(cs*16.0, x*7.0)) - 0.5);
+  float wa = a + wob*(0.6 + 2.0*smoothstep(-0.05, 0.3, zc));
+  vec2 cw = vec2(cos(wa), sin(wa));
+  float s1 = pow(ridge(vn(vec3(cw*17.0, x*1.6))), 2.0);
+  float s2 = pow(ridge(vn(vec3(cw*45.0, x*3.0 + 2.0))), 1.5);
+  float s3 = vn(vec3(cw*120.0, x*6.0 + 6.0));
+  float ped = smoothstep(-0.02, 0.06, zc);
+  float fib = mix(0.25*s1 + 0.45*s2 + 0.3*s3, 0.5*s1 + 0.32*s2 + 0.18*s3, ped);
+  float cn = fbm(vec3(cw*7.0, x*3.2 + 4.0));
+  float crypt = smoothstep(0.52, 0.72, cn)*smoothstep(0.0, 0.07, zc)*(1.0 - smoothstep(0.22, 0.5, zc));
+  float cn2 = fbm(vec3(cw*10.0, x*5.0 + 13.0));
+  crypt = max(crypt, 0.6*smoothstep(0.58, 0.74, cn2)*smoothstep(0.55, 0.7, x)*(1.0 - smoothstep(0.8, 0.92, x)));
+  crypt *= 1.0 - 0.5*s1;
+  float col = exp(-pow(zc/0.035, 2.0));
+  float fur = smoothstep(0.5, 0.75, x)*(1.0 - smoothstep(0.9, 1.0, x))*pow(0.5 + 0.5*sin(x*46.0 + 5.0*fbm(vec3(cs*3.0, 2.0))), 6.0)*smoothstep(0.35, 0.6, vn(vec3(cs*4.0, x*2.0 + 9.0)));
+  float h = 0.42 + 0.30*(fib - 0.45) + 0.16*col*(0.6 + 0.4*s1) - 0.30*crypt - 0.12*fur - 0.10*(1.0 - ped)*(1.0 - col);
+  float bead = vn(vec3(cs*30.0, 0.5));
+  float ruff = 1.0 - smoothstep(0.0, 0.035 + 0.03*bead, x);
+  h = clamp(mix(h, 0.5 + 0.2*bead, ruff), 0.0, 1.0);
+  vec3 c = mix(uIA, uIB, smoothstep(-0.03, 0.14, zc));
+  c = mix(c, uIC, smoothstep(0.55, 1.0, x));
+  c *= 0.62 + 0.75*fib;
+  c = mix(c, uIA*1.5 + 0.02, col*0.55*(0.5 + 0.5*s2));
+  c *= 1.0 - 0.55*crypt;
+  c *= 1.0 - 0.3*fur;
+  c = mix(c, vec3(0.045, 0.026, 0.018), ruff*0.9);
+  c = mix(c, c*0.3, smoothstep(0.84, 1.0, x));
+  float nev = smoothstep(0.80, 0.86, vn(vec3(cs*7.0, x*5.0 + 21.0)))*step(0.15, x)*step(x, 0.85);
+  c = mix(c, uIA*0.35, nev*0.4);
+  return vec4(sqrt(max(c, 0.0)), h);
+}
+
+vec4 sclera(vec2 uv){
+  float rr = length(uv);
+  vec3 P = vec3(uv, sqrt(max(1.0 - rr*rr, 0.0)));
+  vec3 q = P*5.0;
+  vec3 w = vec3(fbm(q*1.2), fbm(q*1.2 + 5.2), fbm(q*1.2 + 9.7)) - 0.5;
+  float r1 = ridge(vn(q*1.5 + w*2.6)), r2 = ridge(vn(q*3.8 + w*3.4 + 3.0)), r3 = ridge(vn(q*7.5 + w*4.0 + 7.0));
+  float va = max(pow(r1, 7.0), max(0.8*pow(r2, 9.0), 0.6*pow(r3, 10.0)));
+  vec3 base = vec3(0.60, 0.565, 0.52);
+  base = mix(base, vec3(0.58, 0.58, 0.60), 1.0 - smoothstep(0.48, 0.7, rr));
+  base = mix(base, vec3(0.62, 0.52, 0.40), smoothstep(0.62, 1.0, rr)*0.6);
+  base *= 0.94 + 0.12*fbm(q*2.0);
+  return vec4(sqrt(base), va);
+}
+float skinH(vec2 p){
+  float h = -0.012*smoothstep(0.62, 0.85, vn(vec3(p*6.5, 0.5)));
+  h += 0.008*(fbm(vec3(p*14.0, 1.0)) - 0.5);
+  float yl = 0.25 - 5.3*max(1.0 - pow((p.x + 0.5)/12.5, 2.0), 0.0);
+  float v = yl - p.y;
+  float m1 = smoothstep(0.8, 2.0, v)*(1.0 - smoothstep(6.0, 10.0, v))*(1.0 - smoothstep(10.0, 15.0, abs(p.x)));
+  h -= 0.035*m1*pow(0.5 + 0.5*sin(v*5.5 + 3.0*fbm(vec3(p*0.5, 2.0))), 8.0)*smoothstep(0.35, 0.6, vn(vec3(p*vec2(0.6, 2.0), 3.0)));
+  vec2 q = p - vec2(-12.5, 0.9);
+  float rad = length(q); float an = atan(q.y, -q.x);
+  float m2 = smoothstep(2.5, 5.0, rad)*(1.0 - smoothstep(11.0, 18.0, rad))*(1.0 - smoothstep(-14.0, -10.5, p.x));
+  h -= 0.05*m2*pow(0.5 + 0.5*sin(an*16.0 + 2.5*fbm(vec3(p*0.4, 5.0))), 12.0);
+  float yu = 0.25 + 4.8*max(1.0 - pow((p.x - 0.5)/12.0, 2.0), 0.0);
+  float v2 = p.y - yu;
+  float m3 = smoothstep(0.8, 1.6, v2)*(1.0 - smoothstep(4.0, 6.0, v2))*(1.0 - smoothstep(9.0, 13.0, abs(p.x)));
+  h -= 0.02*m3*pow(0.5 + 0.5*sin(v2*9.0 + 2.0*fbm(vec3(p*0.8, 7.0))), 6.0);
+  return h;
+}
+float brow(vec2 p){
+  float yb = 19.0 - 0.016*(p.x + 4.0)*(p.x + 4.0);
+  float th = mix(2.2, 4.4, smoothstep(-22.0, 10.0, p.x));
+  float inx = smoothstep(-25.0, -18.0, p.x)*(1.0 - smoothstep(12.0, 16.0, p.x));
+  float band = (1.0 - smoothstep(th*0.55, th, abs(p.y - yb)))*inx;
+  if (band <= 0.001) return 0.0;
+  float ang = mix(1.75, 3.0, 1.0 - smoothstep(-8.0, 10.0, p.x)) + 0.35*(p.y - yb)/th;
+  vec2 dv = vec2(cos(ang), sin(ang)); vec2 nv = vec2(-dv.y, dv.x);
+  vec2 q = vec2(dot(p, dv), dot(p, nv));
+  float s1 = vn(vec3(q.x*0.45, q.y*9.0, 1.0));
+  float s2 = vn(vec3(q.x*0.6, q.y*14.0, 7.0));
+  float hair = smoothstep(0.62, 0.8, s1) + 0.7*smoothstep(0.66, 0.82, s2);
+  return clamp(hair, 0.0, 1.0)*band;
+}
+vec4 skin(vec2 uv){
+  vec2 p = uv*36.0;
+  float e = 0.05;
+  float h0 = skinH(p), hx = skinH(p + vec2(e, 0.0)), hy = skinH(p + vec2(0.0, e));
+  float b = 0.0, bx = 0.0, by = 0.0;
+  vec3 n = normalize(vec3(-(hx - h0)/e - (bx - b)*0.4, -(hy - h0)/e - (by - b)*0.4, 1.0));
+  float m = 1.0 + 0.10*(fbm(vec3(p*0.3, 3.0)) - 0.5) + 0.04*(fbm(vec3(p*2.0, 4.0)) - 0.5);
+  m *= 1.0 - 0.18*smoothstep(0.93, 0.96, vn(vec3(p*2.2, 8.0)));
+  m *= 1.0 - 0.82*b;
+  float red = clamp(0.25 + 0.6*(fbm(vec3(p*0.2, 5.0)) - 0.3) + 0.3*smoothstep(8.0, 16.0, p.x)*(1.0 - smoothstep(4.0, 14.0, abs(p.y))), 0.0, 1.0);
+  return vec4(clamp(m*0.5, 0.0, 1.0), red, n.xy*0.5 + 0.5);
+}
+vec2 h22(vec2 p){ vec3 q = fract(vec3(p.xyx)*vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz)*q.zy); }
+float cells(vec2 p){
+  vec2 i = floor(p), f = fract(p); float d1 = 9.0, d2 = 9.0;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+    vec2 g = vec2(float(x), float(y)); float d = length(g + h22(i + g) - f);
+    if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d;
+  }
+  return smoothstep(0.0, 0.3, d2 - d1);
+}
+float microH(vec2 p){ return 0.6*cells(p*vec2(1.0, 1.5)) + 0.4*cells(p*2.3 + 7.0); }
+vec4 detail(vec2 uv){
+  vec2 p = uv*24.0; float e = 0.04;
+  float h0 = microH(p), hx = microH(p + vec2(e, 0.0)), hy = microH(p + vec2(0.0, e));
+  vec3 n = normalize(vec3(-(hx - h0)/e*0.12, -(hy - h0)/e*0.12, 1.0));
+  return vec4(h0, 0.0, n.xy*0.5 + 0.5);
+}
+void main(){
+  if (uMode == 0) o = iris(vNdc);
+  else if (uMode == 1) o = sclera(vNdc);
+  else if (uMode == 2) o = skin(vNdc);
+  else o = detail(vNdc);
+}`;
+
+const MAIN = `#version 300 es
+precision highp float;
+in vec2 vNdc;
+#ifdef SKIN
+layout(location=0) out vec4 o; layout(location=1) out vec4 o1;
+#define WIN 1.0
+#else
+out vec4 o;
+#define WIN uWinI
+#endif
+vec4 gO0, gO1;
+uniform vec3 uSkyT, uSkyH, uSun, uSunC; uniform float uStar;
+float hash12(vec2 p);
+uniform vec2 uHalf, uCen, uExt; uniform vec3 uCam; uniform float uLodD, uPx, uTime, uBlink, uPupil, uWinI, uFlash;
+uniform mat3 uEye;
+uniform vec4 uLid; uniform vec3 uUp, uLo, uUp0;
+uniform vec3 uL, uLc, uAmb, uWinD, uWinR, uWinU, uLod;
+uniform vec4 uFx; uniform vec2 uFx2;
+uniform vec4 uA, uB, uC; uniform vec3 uSkinC;
+uniform sampler2D uIrisT, uScleraT, uSkinT, uDetT, uLashT;
+const float ZP = 12.5, RE = 12.0, RC = 7.8, CC = 5.41, ZI = 10.0, RI = 5.9, TP = 0.28, WX = 0.26, WY = 0.35, PI = 3.14159265;
+
+float bumpf(float t, float k, float e){ float s = pow(clamp(t, 0.0, 1.0), k); return pow(max(sin(PI*s), 0.0), e); }
+void lidsAt(float x, out float yU, out float yLo, out float ln, out float t){
+  t = (x - uLid.x)/(uLid.z - uLid.x);
+  ln = mix(uLid.y, uLid.w, clamp(t, 0.0, 1.0));
+  yU = ln + uUp.x*bumpf(t, uUp.y, uUp.z);
+  yLo = ln - uLo.x*bumpf(t, uLo.y, uLo.z);
+}
+float creaseT(float x){ return (x - uLid.x + 2.5)/(uLid.z - uLid.x + 2.0); }
+float creaseY(float x){ float t = creaseT(x); return mix(uLid.y, uLid.w, clamp(t, 0.0, 1.0)) + 1.5 + 8.2*bumpf(t, 1.05, 1.0); }
+float creaseA(float x){ float t = creaseT(x); return smoothstep(0.0, 0.3, t)*(1.0 - smoothstep(0.7, 1.0, t)); }
+float troughT(float x){ return (x - uLid.x + 3.0)/(uLid.z - uLid.x + 4.0); }
+float troughY(float x){ float t = troughT(x); return mix(uLid.y, uLid.w, clamp(t, 0.0, 1.0)) - 2.0 - 7.2*bumpf(t, 0.9, 1.0); }
+float troughA(float x){ float t = troughT(x); return smoothstep(0.0, 0.3, t)*(1.0 - smoothstep(0.7, 1.0, t)); }
+float faceH(vec2 p){
+  float h = 8.6 - 0.0032*(p.x*p.x + 0.55*p.y*p.y);
+  h += 5.0*smoothstep(11.0, 28.0, p.x)*(1.0 - smoothstep(8.0, 26.0, abs(p.y + 3.0)));
+  h += 3.2*smoothstep(12.0, 22.0, p.y);
+  h += 2.0*(1.0 - smoothstep(-20.0, -8.0, p.y));
+  return h;
+}
+float smax(float a, float b, float k){ float h = clamp(0.5 + 0.5*(a - b)/k, 0.0, 1.0); return mix(b, a, h) + k*h*(1.0 - h); }
+float marginP(float d, float w){ float c = clamp(d/w, 0.0, 1.0); return sqrt(1.0 - (1.0 - c)*(1.0 - c)); }
+float Hs(vec2 p){
+  float yU, yLo, ln, t; lidsAt(p.x, yU, yLo, ln, t);
+  float g = sqrt(max(170.0 - dot(p, p), 0.0));
+  float h = smax(g, faceH(p), 2.4);
+  float ex = max(max(uLid.x - p.x, p.x - uLid.z), 0.0);
+  if (p.y >= 0.5*(yU + yLo)) {
+    float d = p.y - yU;
+    h += marginP(length(vec2(max(d, 0.0), ex)), 1.0);
+    float dc = p.y - creaseY(p.x);
+    h += uC.z*(1.0 - 0.6*uBlink)*creaseA(p.x)*smoothstep(0.5, 3.0, d)*(-0.6*exp(-dc*dc/0.5) + 1.0*smoothstep(-0.2, 4.0, dc));
+  } else {
+    float d = yLo - p.y;
+    h += marginP(length(vec2(max(d, 0.0), ex)), 1.0);
+    float dt = p.y - troughY(p.x);
+    h += troughA(p.x)*smoothstep(0.5, 3.0, d)*(-0.25*exp(-dt*dt/2.5) + 0.15*exp(-(dt - 2.2)*(dt - 2.2)/3.0));
+  }
+  return h;
+}
+float schlick(float f0, float c){ return f0 + (1.0 - f0)*pow(1.0 - clamp(c, 0.0, 1.0), 5.0); }
+vec2 isect(vec3 ro, vec3 rd, vec3 c, float R){ vec3 oc = ro - c; float b = dot(oc, rd); float cc = dot(oc, oc) - R*R; float h = b*b - cc; if (h < 0.0) return vec2(-1.0); h = sqrt(h); return vec2(-b - h, -b + h); }
+
+vec3 env(vec3 r, float w, vec3 pw){
+#ifdef SKIN
+  vec3 c = vec3(0.0);
+#else
+  vec3 c = uAmb*(0.45 + 0.8*smoothstep(-0.7, 0.9, r.y));
+  c += uAmb*8.0*(0.35 + 0.65*smoothstep(-0.3, 0.6, r.y))*(0.7 + 0.3*sin(r.x*5.0 + 1.0)*sin(r.y*4.0));
+  c += uSkinC*uLc*0.07*(1.0 - smoothstep(-0.75, -0.2, r.y));
+  c += uWinI*vec3(1.0, 0.9, 0.75)*(0.01 + 0.05*uStar)*exp(-(1.0 - dot(r, vec3(0.74, 0.18, 0.65)))/(0.012 + w*w));
+  c *= 1.0 - 0.8*smoothstep(0.86 - w, 0.94 + w, r.z);
+#endif
+  if (uFx.y > 0.5) {
+    float dn = dot(r, uWinD);
+    if (dn > 0.1) {
+      vec3 q = r/dn - uWinD;
+      float a = dot(q, uWinR), b = dot(q, uWinU);
+      float ww = w + 0.003;
+      float op = (1.0 - smoothstep(WX - ww, WX + ww, abs(a)))*(1.0 - smoothstep(WY - ww, WY + ww, abs(b)));
+      float bar = smoothstep(0.016 - ww, 0.016 + ww, abs(a))*smoothstep(0.016 - ww, 0.016 + ww, abs(b - 0.12));
+      float tr = 1.0 - smoothstep(-0.03 - ww, 0.03 + ww, b + 0.22 - 0.045*sin(a*23.0) - 0.03*sin(a*61.0 + 1.0));
+#ifdef SKIN
+      vec3 sky = vec3(1.0);
+#else
+      vec3 sky = mix(uSkyH, uSkyT, smoothstep(-WY*0.6, WY, b));
+#ifndef LITE
+      float cl = 0.5 + 0.5*sin(a*9.0 + uTime*0.06 + 2.0*sin(b*7.0 - uTime*0.02));
+      sky = mix(sky, uSkyH*1.15 + 0.02*uSkyT, 0.6*smoothstep(0.6, 0.95, cl)*smoothstep(-0.15, 0.2, b));
+#endif
+      vec2 sd = vec2(a, b) - uSun.xy;
+      sky += uSunC*((1.0 - smoothstep(uSun.z - ww, uSun.z + ww, length(sd))) + 0.06*exp(-dot(sd, sd)/0.01));
+      if (uStar > 0.01) {
+        vec2 g = vec2(a, b)*38.0, id = floor(g); float hs = hash12(id);
+        vec2 f = fract(g) - 0.5 - (vec2(hash12(id + 7.1), hash12(id + 3.3)) - 0.5)*0.6;
+        sky += uStar*0.5*step(0.86, hs)*(1.0 - smoothstep(0.0, 0.1 + ww*38.0, length(f)))*(0.6 + 0.4*sin(uTime*3.0 + hs*40.0));
+      }
+      sky = mix(sky, uSkyH*0.12, tr*0.92);
+#endif
+      float nrm = (WX*WY)/((WX + w)*(WY + w));
+      c += WIN*sky*op*bar*nrm;
+      vec2 od = max(abs(vec2(a, b)) - vec2(WX, WY), 0.0);
+      #ifdef SKIN
+      c += 0.01*exp(-dot(od, od)/0.015)*(1.0 - op);
+#else
+      c += WIN*mix(uSkyH, uSkyT, 0.5)*0.01*exp(-dot(od, od)/0.015)*(1.0 - op);
+#endif
+    }
+  } else {
+    float k = max(dot(r, uWinD), 0.0);
+    c += WIN*0.55*pow(k, 30.0/(1.0 + w*25.0));
+  }
+#ifndef SKIN
+  if (uFlash > 0.001) {
+    vec3 fd = normalize(uCam - pw);
+    float k = 1.0 - dot(r, fd);
+    float rad = 0.00015 + 0.5*w*w;
+    c += uFlash*70.0*(0.00015/rad)*(1.0 - smoothstep(rad*0.5, rad*1.5, k));
+  }
+#endif
+  return c;
+}
+
+vec3 shadeEye(vec3 ro, vec3 rd, vec2 lp, float du, float dl, vec3 Lc){
+  mat3 iE = transpose(uEye);
+  vec3 rol = iE*ro, rdl = iE*rd, Ll = iE*uL;
+  float lidSh = 1.0, lashSh = 1.0, loSh = 1.0, cornSh = 1.0, specOcc = 1.0;
+  if (uFx2.y > 0.5) {
+    float sl = 1.2*uL.y/max(uL.z, 0.2);
+    lidSh = mix(0.12, 1.0, smoothstep(-0.1, 0.35 + 1.1*sl, du));
+#ifndef LITE
+    lashSh = 1.0 - clamp(1.3*texelFetch(uLashT, ivec2(gl_FragCoord.xy), 0).b, 0.0, 0.75);
+#endif
+    loSh = mix(0.5, 1.0, smoothstep(0.0, 0.9, dl));
+    cornSh = mix(0.3, 1.0, smoothstep(0.0, 5.0, min(lp.x - uLid.x, uLid.z - lp.x)));
+    specOcc = mix(0.2, 1.0, smoothstep(0.0, 1.4, du));
+  }
+  float occ = lidSh*lashSh*loSh*cornSh;
+  float aoA = loSh*cornSh*mix(0.4, 1.0, smoothstep(0.0, 1.5, du));
+  vec2 hc = isect(rol, rdl, vec3(0.0, 0.0, CC), RC);
+  vec2 he = isect(rol, rdl, vec3(0.0), RE);
+  vec3 c;
+  if (hc.x > 0.0 && (he.x < 0.0 || hc.x < he.x)) {
+    vec3 pc = rol + rdl*hc.x;
+    vec3 nc = normalize(pc - vec3(0.0, 0.0, CC));
+    vec3 pw = uEye*pc;
+    float F = uFx.z > 0.5 ? schlick(0.025, dot(-rdl, nc)) : 0.025;
+    vec3 T = refract(rdl, nc, 1.0/1.336);
+    vec2 ip = pc.xy; float tt = 0.0;
+    if (uFx.x > 0.5) { tt = (ZI - pc.z)/min(T.z, -1e-3); ip = pc.xy + T.xy*tt; }
+    vec2 iu = ip/RI; float r = length(iu);
+    float pa = atan(iu.y, iu.x);
+    float pr = uPupil*(1.0 + 0.012*sin(3.0*pa + 1.0 + 0.7*sin(uTime*0.6)) + 0.006*sin(7.0*pa + 2.0 + 0.9*sin(uTime*0.43 + 1.0)));
+    float s = TP + (1.0 - TP)*clamp((r - pr)/(1.0 - pr), 0.0, 1.0);
+    vec2 dir = iu/max(r, 1e-4);
+    vec2 tuv = 0.5 + 0.5*dir*s;
+    float lod = uLod.x, dt = exp2(lod)/1024.0;
+    vec4 tx = textureLod(uIrisT, tuv, lod);
+    float hx = textureLod(uIrisT, tuv + vec2(dt, 0.0), lod).a;
+    float hy = textureLod(uIrisT, tuv + vec2(0.0, dt), lod).a;
+    vec3 alb = tx.rgb*tx.rgb*uB.x;
+    vec3 nI = normalize(vec3(-(hx - tx.a)*0.5*uB.y, -(hy - tx.a)*0.5*uB.y, dt*2.0*RI));
+    vec3 Lin = normalize(vec3(Ll.xy*0.72, max(Ll.z, 0.04)));
+    float ndl = max(dot(nI, Lin), 0.0);
+    vec2 ld = Ll.xy; float ob = length(ld)/max(Ll.z, 0.15); vec2 ldn = ld/max(length(ld), 1e-4);
+    float side = dot(dir, ldn);
+    float rim = 1.0 - 0.8*smoothstep(0.55, 1.0, r)*smoothstep(-0.1, 0.7, side)*clamp(ob, 0.0, 1.0);
+    float caus = 0.0;
+    if (uFx.w > 0.5) caus = 0.9*pow(max(-side, 0.0), 1.4)*smoothstep(0.3, 0.92, r)*(1.0 - smoothstep(0.93, 1.02, r))*clamp(ob*1.3, 0.0, 1.0);
+    
+#ifdef LITE
+    float shI = 1.0;
+#else
+    float shI = 1.0 - clamp((textureLod(uIrisT, tuv + ldn*dt*5.0, lod).a - tx.a)*2.5, 0.0, 0.65)*clamp(ob*2.0, 0.0, 1.0);
+#endif
+   
+    float aoI = mix(0.45, 1.0, smoothstep(0.2, 0.6, tx.a));
+    vec3 irisLit = alb*(Lc*(ndl*rim*shI + caus)*occ + uAmb*1.6*aoI*aoA);
+    vec3 Lf = iE*normalize(uCam - pw);
+    irisLit += alb*uFlash*2.2*max(dot(nI, normalize(vec3(Lf.xy*0.72, max(Lf.z, 0.04)))), 0.0);
+    float pe = max(uPx/RI, 0.012);
+    float pm = smoothstep(pr - pe, pr + pe, r);
+    vec3 pup = vec3(0.004, 0.0025, 0.002);
+#ifndef LITE
+    if (pm < 1.0 && uFx.x > 0.5) {
+      vec3 pp = pc + T*tt;
+      vec2 hl = isect(pp, T, vec3(0.0, 0.0, 12.0), 6.0);
+      if (hl.y > 0.0) { vec3 qq = pp + T*hl.y; vec3 r2 = reflect(T, normalize(qq - vec3(0.0, 0.0, 12.0))); pup += env(uEye*r2, 0.05, pw)*0.0012; }
+    }
+#endif
+    if (uA.z > 0.001) {
+      float cl = textureLod(uDetT, iu*0.9 + 0.3, 2.5).x;
+      float rp = r/max(pr, 0.05);
+      float sp = 0.5 + 0.5*sin(pa*9.0 + 4.0*cl);
+      float op = uA.z*(0.55 + 0.45*smoothstep(1.2, 0.0, rp))*(0.75 + 0.25*cl + 0.2*sp*smoothstep(0.3, 1.0, rp));
+      vec3 lens = vec3(0.60, 0.62, 0.58)*(Lc*(0.35 + 0.65*max(Lin.z, 0.0))*occ + uAmb*1.5*aoA + uFlash*1.5);
+      pup = mix(pup, lens, clamp(op, 0.0, 0.97));
+    }
+    vec3 inside = mix(pup, irisLit, pm);
+    inside = mix(inside, vec3(0.006, 0.004, 0.003)*occ, min(0.8*uB.z, 1.0)*smoothstep(mix(0.97, 0.78, clamp(uB.z*0.5, 0.0, 1.0)), 1.04, r));
+    vec4 sc = textureLod(uScleraT, pc.xy/RE*0.5 + 0.5, uLod.y);
+    vec3 limbC = mix(sc.rgb*sc.rgb, vec3(0.6, 0.3, 0.27), 0.6*uA.x*uA.x)*mix(vec3(1.0), vec3(1.0, 0.86, 0.5), uA.y)*vec3(0.72, 0.76, 0.84)*(Lc*max(dot(nc, Ll)*0.8 + 0.2, 0.0)*occ + uAmb*1.4*aoA);
+    float lw = smoothstep(5.3, 6.0, length(pc.xy));
+    inside = mix(inside, limbC*mix(0.45, 1.0, lw), lw*lw);
+    if (uFx.w > 0.5) inside += vec3(0.9, 0.72, 0.58)*Lc*occ*1.0*lw*(1.0 - lw)*pow(max(-dot(normalize(pc.xy), ldn), 0.0), 2.0)*clamp(ob, 0.0, 1.0);
+    float rc = length(pc.xy);
+    float ar = uB.w*smoothstep(4.7, 5.3, rc)*(1.0 - smoothstep(5.5, 5.85, rc));
+    inside = mix(inside, vec3(0.50, 0.54, 0.60)*(Lc*max(dot(nc, Ll)*0.7 + 0.3, 0.0)*occ + uAmb*1.5*aoA), ar*0.65);
+    vec3 ncr = nc;
+#ifndef LITE
+    if (uC.w > 0.01) ncr = normalize(nc + vec3((textureLod(uDetT, pc.xy/40.0 + 0.2, 0.0).zw*2.0 - 1.0)*0.006*uC.w, 0.0));
+#endif
+    vec3 Rw = uEye*reflect(rdl, ncr);
+    float lr = 1.0;
+    vec3 refl = env(Rw, 2.0*uPx/RC + 0.005*uC.w, pw);
+    if (uFx2.y > 0.5) {
+      vec2 mk = texelFetch(uLashT, ivec2(gl_FragCoord.xy), 0).rg;
+      vec3 lidC = uSkinC*vec3(1.0, 0.72, 0.68)*(uLc*0.10 + uAmb*2.2 + uFlash*0.8);
+      refl = mix(refl*(1.0 - 0.92*mk.r), lidC*(1.0 - 0.6*mk.r), mk.g);
+    }
+    c = inside*(1.0 - F) + F*refl*specOcc;
+  } else if (he.x > 0.0) {
+    vec3 ps = rol + rdl*he.x;
+    vec3 ns = ps/RE;
+    vec3 pw = uEye*ps;
+    vec2 suv = ps.xy/RE*0.5 + 0.5;
+    float lod = uLod.y, dt = exp2(lod)/1024.0;
+    vec4 st = textureLod(uScleraT, suv, lod);
+#ifdef LITE
+    float hx = st.a, hy = st.a;
+#else
+    float hx = textureLod(uScleraT, suv + vec2(dt, 0.0), lod).a;
+    float hy = textureLod(uScleraT, suv + vec2(0.0, dt), lod).a;
+#endif
+    vec3 alb = st.rgb*st.rgb;
+    float rrn = length(ps.xy)/RE, hz = abs(ps.x)/max(length(ps.xy), 1e-3), red = uA.x;
+    float vm = mix(smoothstep(0.42, 0.97, rrn)*(0.35 + 0.65*hz*hz), 1.0, red*red);
+    float vt = mix(0.97, 0.2, red);
+    alb = mix(alb, vec3(0.66, 0.40, 0.36), vm*(0.12 + 0.6*red*red));
+    alb = mix(alb, vec3(0.50, 0.09, 0.06), smoothstep(vt, vt + 0.14, st.a)*vm*mix(0.55, 0.92, red));
+    alb *= mix(vec3(1.0), vec3(1.0, 0.86, 0.5), uA.y);
+    alb *= mix(vec3(0.72, 0.76, 0.84), vec3(1.0), smoothstep(6.0, 7.0, length(ps.xy)));
+    float plx = uLid.z - 4.3 + 0.025*(lp.y - uLid.w)*(lp.y - uLid.w);
+    alb = mix(alb, vec3(0.6, 0.3, 0.27), 0.45*exp(-pow((lp.x - plx)/0.55, 2.0))*(1.0 - smoothstep(0.0, 4.0, abs(lp.y - uLid.w))));
+    vec3 g = vec3(-(hx - st.a), -(hy - st.a), 0.0)*(0.007/(dt*2.0*RE));
+    vec3 nsp = normalize(ns + g - ns*dot(g, ns));
+    float ndl = dot(ns, Ll);
+    float wrapv = max((ndl + 0.35)/1.35, 0.0);
+    vec3 diff = Lc*(max(ndl, 0.0) + vec3(0.55, 0.2, 0.14)*(wrapv - max(ndl, 0.0)))*occ + uAmb*1.5*aoA;
+    vec3 Lf = iE*normalize(uCam - pw);
+    diff += uFlash*2.0*max(dot(ns, Lf), 0.0)*vec3(1.0, 0.96, 0.9);
+    bool wet = uFx2.x > 0.5;
+    float F = uFx.z > 0.5 ? schlick(0.02, dot(-rdl, nsp)) : 0.02;
+    if (!wet) F *= 0.6;
+    vec3 R = reflect(rdl, wet ? nsp : ns);
+    c = alb*diff*0.88*(1.0 - F) + F*env(uEye*R, wet ? mix(0.08, 0.015, uA.w) + 0.015*uC.w : 0.16, pw)*specOcc*(wet ? 0.5 + 1.2*uA.w : 1.0);
+  } else {
+    c = vec3(0.01, 0.004, 0.003);
+  }
+  return c;
+}
+
+vec3 shadeSkin(vec2 p, vec3 rd, vec3 Lc, float att, float yU, float yLo, float ln, float t){
+  float e = 0.12;
+  float h0 = Hs(p), hx = Hs(p + vec2(e, 0.0)), hy = Hs(p + vec2(0.0, e));
+  vec3 n = normalize(vec3(-(hx - h0)/e, -(hy - h0)/e, 1.0));
+  bool up = p.y >= 0.5*(yU + yLo);
+  float ex = max(max(uLid.x - p.x, p.x - uLid.z), 0.0);
+  float dv = up ? p.y - yU : yLo - p.y;
+  float d = length(vec2(max(dv, 0.0), ex));
+  float ty = p.y;
+  float dc = 0.0;
+  if (up) {
+    float yC = creaseY(p.x);
+    dc = p.y - yC;
+    float yU0 = ln + uUp0.x*bumpf(t, uUp0.y, uUp0.z);
+    if (p.y < yC && yC - yU > 0.3) ty = yC - (yC - p.y)*(yC - yU0)/(yC - yU);
+  }
+  vec4 sk = textureLod(uSkinT, vec2(p.x, ty)/72.0 + 0.5, uLod.z);
+  vec4 dtl = textureLod(uDetT, vec2(p.x, ty)/9.0, uLodD);
+  n = normalize(n + vec3((sk.zw*2.0 - 1.0)*0.45 + (dtl.zw*2.0 - 1.0)*0.72*uC.y, 0.0));
+  vec3 alb = uSkinC*(sk.x*2.0)*(1.0 - 0.18*uC.y + 0.24*uC.y*dtl.x);
+  vec3 kc = uSkinC/vec3(0.42, 0.265, 0.205);
+  alb = mix(alb, vec3(0.52, 0.2, 0.16)*kc, sk.y*0.7*uC.x);
+  float rf = smoothstep(0.0, 1.5, dv);
+  if (up) alb = mix(alb, vec3(0.40, 0.22, 0.19)*kc, 0.25*rf*smoothstep(0.0, 1.0, d)*(1.0 - smoothstep(2.0, 8.0, d)));
+  else alb = mix(alb, vec3(0.30, 0.20, 0.22)*kc, 0.22*rf*troughA(p.x)*exp(-pow((d - 6.0)/3.0, 2.0)));
+  alb = mix(alb, vec3(0.46, 0.19, 0.16)*mix(vec3(1.0), kc, 0.6), 0.32*exp(-d/0.45));
+  if (up) alb *= 1.0 - 0.5*exp(-pow((d - 0.7)/0.45, 2.0))*smoothstep(0.0, 0.5, 0.5*(yU - yLo));
+  float wl = up ? 0.0 : (1.0 - smoothstep(0.7, 1.0, d))*(1.0 - smoothstep(0.0, 1.0, ex))*smoothstep(-0.2, 0.1, dv);
+  alb = mix(alb, vec3(0.60, 0.31, 0.28)*mix(vec3(1.0), kc, 0.35), wl*0.85);
+  float gx = (fract(p.x/0.6) - 0.5)*0.6;
+  alb = mix(alb, vec3(0.80, 0.66, 0.52), wl*0.32*(1.0 - smoothstep(0.03, 0.08, length(vec2(gx, d - 0.55)))));
+  float ao = 1.0 - 0.5*exp(-d/0.8)*(1.0 - 0.6*wl);
+  if (up) ao *= 1.0 - 0.3*min(uC.z, 1.5)*creaseA(p.x)*exp(-dc*dc/0.8)*(1.0 - 0.6*uBlink);
+  float ndl = dot(n, uL);
+  float wrapv = max((ndl + 0.45)/1.45, 0.0);
+  vec3 pw = vec3(p, h0);
+  float wet = (!up && uFx2.x > 0.5) ? max(exp(-d/(0.12 + 0.45*uA.w))*(1.0 - smoothstep(0.0, 1.5, ex)), 0.75*wl) : 0.0;
+  float F = schlick(0.028, dot(-rd, n));
+  float sp = F*env(reflect(rd, n), mix(0.3, 0.04, wet), pw).g*mix(0.3, 1.4, wet)*ao*att*(0.4 + 0.9*dtl.x);
+  vec3 dA = (max(ndl, 0.0) + vec3(0.55, 0.22, 0.15)*(wrapv - max(ndl, 0.0)))*att;
+  float ab = ao*(0.25 + 0.75*att);
+  gO0 = vec4(sqrt(clamp(alb*ao*dA, 0.0, 1.0)), clamp(max(dot(n, normalize(uCam - pw)), 0.0)*ao/max(ab, 0.02)/8.0, 0.0, 1.0));
+  gO1 = vec4(sqrt(clamp(alb*ab, 0.0, 1.0)), sqrt(clamp(sp*0.5, 0.0, 1.0)));
+  return vec3(0.0);
+}
+vec3 aces(vec3 x){ return clamp((x*(2.51*x + 0.03))/(x*(2.43*x + 0.59) + 0.14), 0.0, 1.0); }
+float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx)*0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y)*p3.z); }
+
+uniform float uMh[16];
+float mhAt(float x){
+  float u = clamp((x - uLid.x)/(uLid.z - uLid.x), 0.0, 1.0)*15.0;
+  int i = int(min(floor(u), 14.0));
+  return mix(uMh[i], uMh[i + 1], u - float(i));
+}
+void main(){
+#ifdef SKIN
+  vec2 lp = uCen + vNdc*uExt;
+#else
+  vec2 lp = uCam.xy + vNdc*uHalf;
+#endif
+  vec3 ro = uCam;
+  vec3 rd = normalize(vec3(lp - uCam.xy, -(uCam.z - ZP)));
+  float yU, yLo, ln, t; lidsAt(lp.x, yU, yLo, ln, t);
+  float du = yU - lp.y, dl = lp.y - yLo;
+  vec2 lc = (lp - vec2(-2.0, 2.5))*vec2(0.78, 1.2);
+  float att = 0.03 + 0.97*exp(-dot(lc, lc)/(2.0*14.0*14.0));
+  vec3 Lc = uLc*att;
+#ifdef SKIN
+  shadeSkin(lp, rd, Lc, att, yU, yLo, ln, t);
+  o = gO0; o1 = gO1;
+#else
+  float m = smoothstep(-uPx, uPx, du)*smoothstep(-uPx, uPx, dl)*smoothstep(0.0, 2.0*uPx, yU - yLo);
+  if (m <= 0.0) { o = vec4(0.0); return; }
+  vec3 eyeC = vec3(0.0);
+  if (m > 0.0) {
+    eyeC = shadeEye(ro, rd, lp, du, dl, Lc);
+    vec2 cq = (lp - vec2(uLid.z - 1.05, uLid.w + 0.08))/vec2(1.35, 0.95);
+    float cr2 = dot(cq, cq);
+    if (cr2 < 1.0) {
+      float cm = (1.0 - smoothstep(0.05, 1.0, cr2))*smoothstep(0.0, 0.6, min(du, dl) + 0.2);
+      vec4 sk = textureLod(uSkinT, lp/72.0 + 0.5, 0.0);
+      vec2 bp = vec2(sin(lp.x*9.0 + 2.0*sin(lp.y*7.0)), sin(lp.y*11.0 + 2.0*sin(lp.x*6.0)))*0.22;
+      vec3 cn = normalize(vec3(cq*0.5 + bp, 0.9 + 0.5*sqrt(max(1.0 - cr2, 0.0))));
+      vec3 calb = mix(vec3(0.20, 0.06, 0.05), vec3(0.40, 0.18, 0.16), smoothstep(0.1, 0.9, 1.0 - cr2))*(0.85 + 0.3*sk.x);
+      float ndl = dot(cn, uL);
+      vec3 cd = calb*(Lc*(max(ndl, 0.0) + vec3(0.5, 0.15, 0.1)*(max((ndl + 0.5)/1.5, 0.0) - max(ndl, 0.0)))*0.5 + uAmb*1.2);
+      vec3 pw = vec3(lp, 11.0);
+      cd += calb*uFlash*1.6*max(cn.z, 0.0);
+      float F = schlick(0.02, dot(-rd, cn));
+      vec3 cc = cd*(1.0 - F) + F*env(reflect(rd, cn), uFx2.x > 0.5 ? 0.08 : 0.3, pw)*0.4;
+      eyeC = mix(eyeC, cc, cm);
+    }
+    if (uFx2.x > 0.5) {
+      float mh = (0.12 + 0.55*mhAt(lp.x))*(1.0 + 0.05*sin(lp.x*1.7 + uTime*2.3));
+      float mn = 1.0 - smoothstep(0.0, mh, dl);
+      if (mn > 0.0) {
+        vec3 nm = normalize(mix(vec3(0.0, 0.85, 0.55), vec3(0.0, 0.0, 1.0), smoothstep(0.0, mh, dl)));
+        float F = schlick(0.02, dot(-rd, nm));
+        eyeC += F*env(reflect(rd, nm), 0.05, vec3(lp, 12.0))*(0.6 + 2.2*mh)*mn*smoothstep(0.0, 0.1, dl);
+        eyeC *= 1.0 - 0.1*mn*smoothstep(0.35, 0.6, mh);
+        eyeC += uLc*0.06*exp(-pow((dl - mh*0.8)/(0.05 + 0.1*mh), 2.0))*smoothstep(0.42, 0.62, mh);
+      }
+    }
+  }
+  vec3 c = pow(aces(eyeC*0.8), vec3(1.0/2.2));
+  c += (hash12(gl_FragCoord.xy + fract(uTime*7.31)*311.0) - 0.5)*(2.5/255.0);
+  o = vec4(c*m, m);
+#endif
+}`;
+
+const BLIT = `#version 300 es
+precision highp float;
+in vec2 vNdc; out vec4 o;
+uniform sampler2D uT, uT1; uniform vec2 uCam2, uHalf, uCen, uExt; uniform float uTime, uFlash; uniform vec3 uLc, uAmb, uSpecC;
+float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx)*0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y)*p3.z); }
+vec3 aces(vec3 x){ return clamp((x*(2.51*x + 0.03))/(x*(2.43*x + 0.59) + 0.14), 0.0, 1.0); }
+void main(){
+  vec2 uv = (uCam2 + vNdc*uHalf - uCen)/uExt*0.5 + 0.5;
+  vec4 t0 = texture(uT, uv), t1 = texture(uT1, uv);
+  vec3 c = t0.rgb*t0.rgb*uLc + t1.rgb*t1.rgb*(uAmb*1.3 + uFlash*14.4*t0.a*vec3(1.0, 0.96, 0.9)) + t1.a*t1.a*2.0*uSpecC;
+  c = pow(aces(c*0.8), vec3(1.0/2.2));
+  c += (hash12(gl_FragCoord.xy + fract(uTime*7.31)*311.0) - 0.5)*(2.5/255.0);
+  o = vec4(c, 1.0);
+}`;
+
+// All the water outside the eye is one surface: the pool standing on the lid margin, the drops, and the necks
+// that join them are combined into a single height field, so edges and highlights run across them unbroken.
+const WATER = `#version 300 es
+precision highp float;
+in vec2 vNdc; out vec4 o;
+uniform sampler2D uT, uT1;
+uniform vec2 uCam2, uHalf, uCen, uExt; uniform vec4 uLid; uniform vec3 uLo, uLc, uAmb, uSpecC, uWinD, uWinR, uWinU, uBump;
+uniform float uFlash, uTime, uMh[16];
+uniform vec4 uDp[3], uDq[3], uDs[3], uS[2], uS2[2];
+vec3 aces(vec3 x){ return clamp((x*(2.51*x + 0.03))/(x*(2.43*x + 0.59) + 0.14), 0.0, 1.0); }
+float bumpf(float t, float k, float e){ float s = pow(clamp(t, 0.0, 1.0), k); return pow(max(sin(3.14159265*s), 0.0), e); }
+float mhAt(float x){
+  float u = clamp((x - uLid.x)/(uLid.z - uLid.x), 0.0, 1.0)*15.0;
+  int i = int(min(floor(u), 14.0));
+  return mix(uMh[i], uMh[i + 1], u - float(i));
+}
+// the path a stream takes down the skin
+float xcf(float y, float x0, float amp, float ph, float y0){ return x0 + amp*sin((y0 - y)*0.42 + ph)*smoothstep(0.0, 2.0, y0 - y); }
+// outlines closer than k flow into each other with a rounded fillet, as two bodies of water do
+float smin(float a, float b, float k){ float h = max(k - abs(a - b), 0.0)/k; return min(a, b) - h*h*k*0.25; }
+vec2 foot(vec2 p, float st, float tp){ if (p.y > 0.0) { float ty = p.y/st; return vec2(p.x*(1.0 + 1.4*tp*ty*ty), ty); } return p; }
+// a shallow cap, steeper at the leading edge; on dry skin it stands taller, on a wet track it lies flatter
+float capH(vec2 p, float st, float tp, float dry){
+  vec2 q = foot(p, st, tp);
+  float sth = mix(mix(0.8, 0.985, dry), mix(0.38, 0.72, dry), smoothstep(-0.7, 1.0, p.y)), rs2 = 1.0/(sth*sth);
+  float tail = 1.0 - 0.75*tp*smoothstep(0.15, 0.9, max(q.y, 0.0));
+  return max(sqrt(max(rs2 - dot(q, q), 0.0)) - sqrt(rs2 - 1.0), 0.0)*tail;
+}
+float waterH(vec2 lp){
+  float H = 0.0, sd = 1e3, dd = 1e3;
+  float t = (lp.x - uLid.x)/(uLid.z - uLid.x);
+  if (t > 0.02 && t < 0.98) {
+    dd = mix(uLid.y, uLid.w, t) - uLo.x*bumpf(t, uLo.y, uLo.z) - lp.y;
+    if (dd < 3.0) {
+      float h = mhAt(lp.x);
+      float e = (1.05*smoothstep(0.5, 0.95, h) + 0.6*max(h - 0.9, 0.0))*smoothstep(0.02, 0.12, t)*(1.0 - smoothstep(0.88, 0.98, t));
+      e = max(e + uBump.y*exp(-pow((lp.x - uBump.x)/0.7, 2.0)), 0.0);
+      if (e > 0.03) {
+        float pf = 2.0*dd/e - 1.0, on = smoothstep(0.03, 0.3, e);
+        H = 0.5*e*max(1.0 - pf*pf, 0.0)*on;
+        sd = max(dd - e, -dd) + (1.0 - on)*0.6;
+      }
+    }
+  }
+  for (int i = 0; i < 3; i++) {
+    vec4 dp = uDp[i]; if (dp.z < 0.05) continue;
+    vec4 dq = uDq[i], ds = uDs[i];
+    vec2 p = vec2(lp.x - xcf(dp.y, dp.x, ds.x, ds.y, dp.w), lp.y - dp.y)/dp.z;
+    if (abs(p.x) > 3.0 || p.y < -1.8) continue;
+    H = max(H, capH(p, dq.x, dq.y, dq.w)*dp.z*ds.z);
+    sd = smin(sd, (length(foot(p, dq.x, dq.y)) - 1.0)*dp.z + (1.0 - ds.z), 0.9);
+    if (dq.z > 0.01 && lp.y > dp.y && lp.y < dp.w + 0.2) {
+      // the neck between the pool and this drop: narrowest partway along, which is where it will part
+      float u = clamp((lp.y - dp.y)/max(dp.w - dp.y, 0.05), 0.0, 1.0);
+      float w = dq.z*(0.5 + 0.5*(2.0*u - 1.0)*(2.0*u - 1.0));
+      float ax = abs(lp.x - xcf(lp.y, dp.x, ds.x, ds.y, dp.w));
+      H = max(H, 0.7*w*max(1.0 - ax*ax/(w*w), 0.0));
+      sd = smin(sd, ax - w, 0.9);
+    }
+  }
+  H = max(H, clamp(-sd, 0.0, 0.35)*0.7);
+  return H*smoothstep(-0.02, 0.12, dd);
+}
+void main(){
+  vec2 lp = uCam2 + vNdc*uHalf;
+  float H = waterH(lp);
+  // the wet track a stream leaves behind: a film with no depth to speak of
+  float tr = 0.0, tqs = 0.0, flow = 0.0;
+  for (int i = 0; i < 2; i++) {
+    vec4 s = uS[i]; if (s.w < 0.004) continue;
+    vec4 s2 = uS2[i];
+    float tq = (lp.x - xcf(lp.y, s.x, s2.x, s2.y, s.y))/0.32;
+    float v = (1.0 - smoothstep(0.4, 1.0, abs(tq)))*smoothstep(s.z - 0.3, s.z + 0.3, lp.y)*(1.0 - smoothstep(s.y - 0.3, s.y + 0.05, lp.y))*s.w;
+    if (v > tr) { tr = v; tqs = tq; flow = s2.z; }
+  }
+  float cov = smoothstep(0.0, 0.035, H), al = max(cov, tr*0.8);
+  vec2 L2 = normalize(vec2(-0.48, 0.5));
+  // water standing between this point and the light throws a soft shadow onto the skin beside it
+  float shd = (1.0 - cov)*0.26*smoothstep(0.12, 0.7, waterH(lp + L2*0.4));
+  if (al < 0.004) { o = vec4(0.0, 0.0, 0.0, shd); return; }
+  vec2 gr = vec2(0.0);
+  if (cov > 0.0) gr = vec2(waterH(lp + vec2(0.03, 0.0)) - H, waterH(lp + vec2(0.0, 0.03)) - H)/0.03;
+  vec3 n = normalize(vec3(-gr, 1.0));
+  vec2 uv = (lp + gr*H*0.25 - uCen)/uExt*0.5 + 0.5;
+  vec4 t0 = texture(uT, uv), t1 = texture(uT1, uv);
+  vec3 c = t0.rgb*t0.rgb*uLc + t1.rgb*t1.rgb*(uAmb*1.3 + uFlash*14.4*t0.a*vec3(1.0, 0.96, 0.9));
+  c *= mix(1.0, 0.82, al);
+  c += uSpecC*(t1.a*t1.a*2.0)*(1.0 - cov)*(1.0 + 1.6*tr);
+  float gl = length(gr), lit = gl > 1e-3 ? dot(-gr/gl, L2) : 0.0;
+  c *= 1.0 - cov*(1.0 - smoothstep(0.03, 0.15, H))*(0.14 + 0.3*max(lit, 0.0));
+  c *= 1.0 - 0.12*cov*smoothstep(0.05, 0.4, H)*max(lit, 0.0);
+  c *= 1.0 + 0.9*smoothstep(0.04, 0.15, H)*(1.0 - smoothstep(0.3, 0.8, H))*max(-lit, 0.0);
+  c *= 1.0 - shd;
+  vec3 R = reflect(vec3(0.0, 0.0, -1.0), n);
+  float F = 0.02 + 0.98*pow(1.0 - n.z, 5.0);
+  float dn = dot(R, uWinD);
+  if (dn > 0.1) {
+    vec3 w3 = R/dn - uWinD; float a = dot(w3, uWinR), b = dot(w3, uWinU), ww = 0.1;
+    float op = (1.0 - smoothstep(0.26 - ww, 0.26 + ww, abs(a)))*(1.0 - smoothstep(0.35 - ww, 0.35 + ww, abs(b)));
+    float bar = mix(0.3, 1.0, smoothstep(0.0, 0.05, abs(a))*smoothstep(0.0, 0.05, abs(b - 0.12)))*mix(0.55, 1.0, smoothstep(-0.35, 0.35, b));
+    c += uSpecC*F*0.45*op*bar*cov;
+  }
+  float nh = max(dot(n, normalize(uWinD + vec3(0.0, 0.0, 1.0))), 0.0);
+  c += (uSpecC*0.25*pow(nh, 18.0) + uAmb*8.0 + uFlash*40.0*pow(n.z, 400.0))*F*cov;
+  float fo = tr*(1.0 - cov);
+  c += uSpecC*0.0022*fo*smoothstep(0.3, 0.7, abs(tqs))*(1.0 - smoothstep(0.7, 1.0, abs(tqs)))*step(tqs*L2.x, 0.0);
+  c += uSpecC*0.0012*flow*fo*pow(0.5 + 0.5*sin(lp.y*2.2 + uTime*9.0 + 2.0*sin(lp.y*0.7)), 2.0)*(1.0 - smoothstep(0.0, 0.7, abs(tqs)));
+  o = vec4(pow(aces(c*0.8), vec3(1.0/2.2)), max(al, shd));
+}`;
+
+const LVS = `#version 300 es
+layout(location=0) in vec2 aPos; layout(location=1) in vec4 aD;
+out vec4 vD;
+void main(){ vD = aD; gl_Position = vec4(aPos, 0.0, 1.0); }`;
+const LFS = `#version 300 es
+precision highp float;
+in vec4 vD; out vec4 o;
+uniform vec3 uDark, uLite;
+void main(){ float a = clamp(vD.y + 0.5 - abs(vD.x), 0.0, 1.0)*vD.z; float hl = exp(-pow((vD.x/max(vD.y, 0.6) + 0.35)/0.28, 2.0))*smoothstep(1.0, 2.5, vD.y); o = vec4(mix(uDark, uLite, vD.w) + uLite*0.7*hl, a); }`;
+
+const $ = s => document.querySelector(s);
+const cv = $('#c'), errEl = $('#err'), panel = $('#panel'), perfEl = $('#perf');
+const fail = msg => { errEl.textContent = msg; errEl.hidden = false; perfEl.textContent = '停止中'; };
+const DEG = Math.PI/180;
+const FX = {refr:1, catch:1, fres:1, caus:1, wet:1, lidsh:1, micro:1, follow:1, blink:1};
+let bright = 0.55, flash = 0, flashV = 0, irisKind = 'brown', skinRev = 0, lite = matchMedia('(pointer: coarse)').matches, tod = 10, todAuto = true, dayK = 1;
+const ADJ = [
+  ['虹彩', [['irisB','明るさ',0.4,2,1],['irisR','凹凸',0,2.5,1],['limb','輪部の濃さ',0,2,1],['arcus','老人環',0,1,0]]],
+  ['瞳孔と水晶体', [['pupil','瞳孔の大きさ',-2.5,2.5,0],['cat','白内障の濁り',0,1,0]]],
+  ['白目', [['red','充血',0,1,0.25],['yel','黄ばみ',0,1,0]]],
+  ['涙', [['tear','涙の量',0,1,0.4]]],
+  ['まぶた', [['open','開き具合',0.45,1.3,1],['crease','二重の深さ',0,2.5,1.7]]],
+  ['まつ毛', [['lashN','量',0,1,0.65],['lashL','長さ',0.4,1.8,1.35],['lashC','カール',0,2,1],['lashW','太さ',0.5,2.2,1]]],
+  ['肌', [['skinTone','色の濃さ',0,1,0.5],['skinRed','赤み',0,1,0.5],['skinTex','肌理',0,1,0.5]]],
+  ['動き', [['blink','瞬きの頻度',0.2,4,1],['tremor','視線の震え',0,4,1]]]
+];
+const P = {}, PDEF = {};
+for (const g of ADJ) for (const a of g[1]) { P[a[0]] = a[4]; PDEF[a[0]] = a[4]; }
+try { const sv = JSON.parse(localStorage.getItem('eyeP2') || '{}'); for (const k in P) if (typeof sv[k] === 'number' && isFinite(sv[k])) P[k] = sv[k]; } catch (_) {}
+try { const lv = localStorage.getItem('eyeLite'); if (lv === '1' || lv === '0') lite = lv === '1'; } catch (_) {}
+const saveP = () => { try { localStorage.setItem('eyeP2', JSON.stringify(P)); } catch (_) {} };
+{
+  const box = document.querySelector('#adj');
+  for (const g of ADJ) {
+    const h = document.createElement('h3'); h.textContent = g[0]; box.appendChild(h);
+    for (const a of g[1]) {
+      const row = document.createElement('div'); row.className = 'row';
+      const lb = document.createElement('label'); lb.textContent = a[1]; lb.htmlFor = 'p_' + a[0];
+      const inp = document.createElement('input'); inp.type = 'range'; inp.id = 'p_' + a[0];
+      inp.min = a[2]; inp.max = a[3]; inp.step = (a[3] - a[2])/200; inp.value = P[a[0]];
+      inp.addEventListener('input', () => { P[a[0]] = +inp.value; skinRev++; saveP(); });
+      row.appendChild(lb); row.appendChild(inp); box.appendChild(row);
+    }
+  }
+  document.querySelector('#resetP').addEventListener('click', () => {
+    for (const k in P) { P[k] = PDEF[k]; document.querySelector('#p_' + k).value = P[k]; }
+    skinRev++; saveP();
+  });
+}
+const SKC = [[0.60, 0.42, 0.34], [0.42, 0.265, 0.205], [0.15, 0.085, 0.06]];
+const skinCol = () => { const t = P.skinTone*2, i = t < 1 ? 0 : 1, f = t - i; return SKC[i].map((v, j) => v + (SKC[i + 1][j] - v)*f); };
+const IRIS = {
+  brown:[[0.17,0.08,0.03],[0.075,0.038,0.018],[0.045,0.025,0.014]],
+  hazel:[[0.22,0.13,0.04],[0.10,0.09,0.042],[0.06,0.065,0.045]],
+  blue:[[0.17,0.14,0.09],[0.16,0.21,0.27],[0.07,0.10,0.15]]
+};
+const XL = -11.6, YL = 0.9, XM = 11.4, YM = -0.4;
+const HU0 = 4.05, KU0 = Math.log(0.5)/Math.log(0.56), EU0 = 0.72;
+const HL0 = 5.6, KL0 = Math.log(0.5)/Math.log(0.42), EL0 = 0.95;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const sst = (a, b, x) => { const u = clamp((x - a)/(b - a), 0, 1); return u*u*(3 - 2*u); };
+const mix3 = (a, b, t) => [a[0] + (b[0] - a[0])*t, a[1] + (b[1] - a[1])*t, a[2] + (b[2] - a[2])*t];
+const bump = (t, k, e) => Math.pow(Math.max(Math.sin(Math.PI*Math.pow(clamp(t, 0, 1), k)), 0), e);
+const gauss = () => { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random()); };
+const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0]/l, v[1]/l, v[2]/l]; };
+const cross = (a, b) => [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]];
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wide = matchMedia('(min-width: 900px)');
+
+const gl = cv.getContext('webgl2', {antialias:false, alpha:false, depth:false, stencil:false, powerPreference:'high-performance'});
+if (!gl) fail('このブラウザでは WebGL2 が使えないため表示できません。');
+else start();
+
+function start(){
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const prog = (vs, fs) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; };
+  const locs = (p, names) => { const o = {}; for (const n of names) o[n] = gl.getUniformLocation(p, n); return o; };
+  let BP, EP, KP, QP, LP, WP;
+  try { BP = prog(VS, BAKE); EP = prog(VS, MAIN); KP = prog(VS, MAIN.replace('#version 300 es', '#version 300 es\n#define SKIN')); QP = prog(VS, BLIT); WP = prog(VS, WATER); LP = prog(LVS, LFS); }
+  catch (e) { fail('シェーダの準備に失敗しました。' + String(e.message).slice(0, 160)); console.error(e); return; }
+  let EPL = null, UEL = null;
+  const UW = locs(WP, ['uT','uT1','uCam2','uHalf','uCen','uExt','uLid','uLo','uLc','uAmb','uSpecC','uWinD','uWinR','uWinU','uBump','uFlash','uTime','uMh','uDp','uDq','uDs','uS','uS2']);
+  const BU = locs(BP, ['uMode', 'uIA', 'uIB', 'uIC']);
+  const UNAMES = ['uHalf','uCam','uPx','uTime','uBlink','uPupil','uWinI','uFlash','uEye','uLid','uUp','uLo','uUp0','uL','uLc','uAmb','uWinD','uWinR','uWinU','uLod','uFx','uFx2','uIrisT','uScleraT','uSkinT','uCen','uExt','uDetT','uLodD','uA','uB','uC','uSkinC','uSkyT','uSkyH','uSun','uSunC','uStar','uLashT','uMh'];
+  const UE = locs(EP, UNAMES), UK = locs(KP, UNAMES), UQ = locs(QP, ['uT','uT1','uCam2','uHalf','uCen','uExt','uTime','uFlash','uLc','uAmb','uSpecC']);
+  const LU = locs(LP, ['uDark', 'uLite']);
+
+  const triVao = gl.createVertexArray(); gl.bindVertexArray(triVao);
+  const tb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, tb);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  const NI = 1024, NS = coarse ? 512 : 1024;
+  const mkTex = N => { const t = gl.createTexture(); t.n = N; gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, Math.log2(N) + 1, gl.RGBA8, N, N);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
+  const texI = mkTex(NI), texS = mkTex(NI), texK = mkTex(NS), texD = mkTex(512);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
+  const fb = gl.createFramebuffer();
+  // textures are baked one 256px tile per frame: a single long draw can make a phone GPU drop the context
+  const jobs = []; let booting = true;
+  function bake(tex, mode){
+    const N = tex.n;
+    for (let y = 0; y < N; y += 256) for (let x = 0; x < N; x += 256) jobs.push({tex, mode, x, y, last:x + 256 >= N && y + 256 >= N});
+  }
+  function bakeStep(){
+    const j = jobs.shift(); if (!j) return;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, j.tex, 0);
+    gl.viewport(0, 0, j.tex.n, j.tex.n); gl.enable(gl.SCISSOR_TEST); gl.scissor(j.x, j.y, 256, 256);
+    gl.useProgram(BP);
+    const c = IRIS[irisKind];
+    gl.uniform1i(BU.uMode, j.mode); gl.uniform3fv(BU.uIA, c[0]); gl.uniform3fv(BU.uIB, c[1]); gl.uniform3fv(BU.uIC, c[2]);
+    gl.bindVertexArray(triVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.disable(gl.SCISSOR_TEST);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (j.last) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, j.tex); gl.generateMipmap(gl.TEXTURE_2D); skKey = null; }
+    gl.flush();
+  }
+  bake(texI, 0); bake(texS, 1); bake(texK, 2); bake(texD, 3);
+
+  // eyelashes: generated once, rebuilt as geometry every frame
+  const UL = [], LL = [];
+  { let s = 9; const R = () => (s = s*16807 % 2147483647)/2147483647;
+    const sm = (a, b, x) => { const u = clamp((x - a)/(b - a), 0, 1); return u*u*(3 - 2*u); };
+    let cT = 0, cC = 0;
+    for (let i = 0; i < 160; i++) {
+      const t = 0.03 + 0.88*(i + R())/160;
+      if (i % 4 === 0) { cT = (R() - 0.5)*0.3; cC = (R() - 0.5)*0.3; }
+      UL.push({t, kp:(i*0.618034) % 1, cT, cC, len:(4.2 + 3.0*Math.sin(Math.PI*Math.pow(t, 0.85)))*(0.72 + 0.4*R())*(1 - 0.5*sm(0.72, 0.93, t))*(1 - 0.3*(1 - sm(0, 0.12, t))),
+        curl:0.5 + 0.35*R(), tilt:-0.55*Math.pow(1 - t, 1.6) + 0.2*Math.pow(t, 3) + (R() - 0.5)*0.22, w:0.055 + 0.035*R(), rd:[0.15, 0.42, 0.7][i % 3], b0:0.12 + 0.16*R(), tone:R()});
+    }
+    for (let i = 0; i < 46; i++) {
+      const t = 0.14 + 0.72*(i + R()*1.6 - 0.3)/46;
+      if (R() < 0.25) continue;
+      LL.push({t, kp:(i*0.618034) % 1, len:(0.9 + 1.7*Math.sin(Math.PI*t))*(0.6 + 0.6*R()), curl:0.15 + 0.25*R(), tilt:-0.3*(1 - t) + 0.12*t + (R() - 0.5)*0.35, w:0.035 + 0.02*R(), tone:R()});
+    }
+  }
+  const SU = 7, SL = 5;
+  const VB = new Float32Array((UL.length*SU + LL.length*SL)*6*6);
+  const PX = new Float32Array(9), PY = new Float32Array(9), WD = new Float32Array(9), TN = new Float32Array(9);
+  const LX = new Float32Array(9), LY = new Float32Array(9), RX = new Float32Array(9), RY = new Float32Array(9), TT = new Float32Array(9), HH = new Float32Array(9), AA = new Float32Array(9);
+  const BL = new Float32Array(9), FA = new Float32Array(9).fill(1);
+  const lashVao = gl.createVertexArray(); gl.bindVertexArray(lashVao);
+  const lb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, lb); gl.bufferData(gl.ARRAY_BUFFER, VB.byteLength, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 24, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 24, 8);
+
+  // view
+  let W = 1, H = 1, halfW = 14, halfH = 14, scale = 1, q = coarse ? 0.75 : 1, zoom = 3.2;
+  let capDPR = Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 2);
+  const cam = {x:0, y:0, z:110}; let camY = 0;
+  function resize(){
+    const r = cv.getBoundingClientRect(); const cw = Math.max(1, r.width), ch = Math.max(1, r.height);
+    scale = Math.max(Math.min(0.75, capDPR), capDPR*q);
+    W = Math.max(1, Math.round(cw*scale)); H = Math.max(1, Math.round(ch*scale));
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const asp = cw/ch; halfW = Math.max(14, 12.2*asp)/zoom; halfH = halfW/asp;
+  }
+  const resizeObs = new ResizeObserver(resize); resizeObs.observe(cv); resize();
+  let pjx = 0, pjy = 0, pjs = 1, pjt = 0, mk = 0, tW = 1, tH = 1; const C3 = [0, 0, 5.41], V3 = [0, 0, 1];
+  function proj(x, y, z){
+    let m = 1;
+    if (mk === 1) {
+      // where on the corneal sphere does the camera see this point reflected?
+      // work in the plane through the sphere centre, the point and the view direction, and bisect on the normal's angle
+      const wx = x - C3[0], wy = y - C3[1], wz = z - C3[2];
+      const wv = wx*V3[0] + wy*V3[1] + wz*V3[2];
+      let ux = wx - wv*V3[0], uy = wy - wv*V3[1], uz = wz - wv*V3[2];
+      const lu = Math.hypot(ux, uy, uz);
+      let th = 0, d = Math.max(wv - 7.8, 0.01);
+      if (lu > 1e-5) {
+        ux /= lu; uy /= lu; uz /= lu;
+        let lo = 0, hi = Math.min(Math.atan2(lu, wv), 1.5);
+        for (let it = 0; it < 14; it++) {
+          th = 0.5*(lo + hi);
+          const sn = Math.sin(th), cs = Math.cos(th), av = wv - 7.8*cs, au = lu - 7.8*sn;
+          d = Math.hypot(av, au) || 1e-6;
+          if ((-sn*av + cs*au)/d - sn > 0) lo = th; else hi = th;
+        }
+      }
+      const sn = Math.sin(th), cs = Math.cos(th);
+      x = C3[0] + 7.8*(cs*V3[0] + sn*ux); y = C3[1] + 7.8*(cs*V3[1] + sn*uy); z = C3[2] + 7.8*(cs*V3[2] + sn*uz);
+      m = 3.9/(d + 3.9);
+    } else if (mk === 2) {
+      // slide the point away from the light until it lands on the cornea or the eyeball
+      let t = 1e9;
+      let b = x*Lw[0] + y*Lw[1] + z*Lw[2], dc = b*b - (x*x + y*y + z*z - 144);
+      if (dc > 0) t = b - Math.sqrt(dc);
+      const qx = x - C3[0], qy = y - C3[1], qz = z - C3[2];
+      b = qx*Lw[0] + qy*Lw[1] + qz*Lw[2]; dc = b*b - (qx*qx + qy*qy + qz*qz - 60.84);
+      if (dc > 0) t = Math.min(t, b - Math.sqrt(dc));
+      if (t > 1e8) { pjx = 9; pjy = 9; pjs = 0; pjt = 0; return; }
+      t = Math.max(t, 0); pjt = t; x -= t*Lw[0]; y -= t*Lw[1]; z -= t*Lw[2];
+    }
+    const s = (cam.z - 12.5)/(cam.z - z); pjs = s*m; pjx = (x - cam.x)*s/halfW; pjy = (y - cam.y)*s/halfH;
+  }
+
+  // eye motion state
+  const S = {base:{x:0, y:0}, drift:{x:0, y:0}, tgt:{x:0, y:0}, sac:null, gl:null, corr:null, fixUntil:1.2, microAt:0.8,
+    blink:null, nextBlink:1.6, pupil:4.2, lidY:0, tBlink:0, hL:5.6, pHist:[], ptr:null, ptrT:-10, down:false};
+  function glissAt(now){ if (!S.gl) return [0, 0]; const t = now - S.gl.t0; if (t > 0.2) { S.gl = null; return [0, 0]; } const v = S.gl.amp*Math.sin(2*Math.PI*t/0.075)*Math.exp(-t/0.03); return [S.gl.dx*v, S.gl.dy*v]; }
+  function startBlink(now){
+    if (S.blink) return;
+    const full = Math.random() > 0.12;
+    S.blink = {t0:now, c:0.065 + Math.random()*0.025, h:full ? 0.02 + Math.random()*0.04 : 0, o:0.16 + Math.random()*0.08, max:full ? 1 : 0.55 + Math.random()*0.25};
+    S.nextBlink = now + Math.max(0.5, -Math.log(1 - Math.random())*3.6/P.blink);
+  }
+  function blinkVal(now){
+    const b = S.blink; if (!b) return 0; const t = now - b.t0;
+    if (t < b.c) { const u = t/b.c; return b.max*u*u*(3 - 2*u); }
+    if (t < b.c + b.h) return b.max;
+    const u = (t - b.c - b.h)/b.o; if (u >= 1) { S.blink = null; S.tBlink = now; return 0; }
+    return b.max*Math.pow(1 - u, 2);
+  }
+  function saccadeTo(now, tx, ty, under){
+    const g = glissAt(now);
+    const fx = S.base.x + S.drift.x + g[0], fy = S.base.y + S.drift.y + g[1];
+    S.drift.x = 0; S.drift.y = 0; S.base.x = fx; S.base.y = fy; S.gl = null;
+    const dx = tx - fx, dy = ty - fy, A = Math.hypot(dx, dy);
+    if (A < 0.05) return;
+    let lx = tx, ly = ty; S.corr = null;
+    if (under && A > 9) { const u = 0.05 + Math.random()*0.06; lx = tx - dx*u; ly = ty - dy*u; S.corr = {at:now + (21 + 2.2*A)/1000 + 0.1 + Math.random()*0.08, x:tx, y:ty}; }
+    const A2 = Math.hypot(lx - fx, ly - fy);
+    S.sac = {x0:fx, y0:fy, x1:lx, y1:ly, t0:now, dur:(21 + 2.2*A2)/1000, A:A2};
+    if (A > 14 && FX.blink && Math.random() < 0.35) startBlink(now);
+  }
+  function pickIdle(){
+    const r = Math.random();
+    if (r < 0.42) return {x:gauss()*0.9, y:gauss()*0.7, hold:0.9 + Math.random()*1.8};
+    if (r < 0.86) return {x:(Math.random()*2 - 1)*20, y:-9 + Math.random()*17, hold:0.35 + Math.random()*0.9};
+    return {x:(Math.random() < 0.5 ? -1 : 1)*(24 + Math.random()*9), y:-5 + Math.random()*10, hold:0.5 + Math.random()*0.8};
+  }
+  function stepEye(now, dt){
+    const ptrOn = S.ptr && (S.down || now - S.ptrT < 2.0);
+    const tx = ptrOn ? S.ptr.x : S.tgt.x, ty = ptrOn ? S.ptr.y : S.tgt.y;
+    if (S.sac) {
+      const u = (now - S.sac.t0)/S.sac.dur;
+      if (u >= 1) {
+        S.base.x = S.sac.x1; S.base.y = S.sac.y1;
+        if (FX.micro && S.sac.A > 0.6) { const A = S.sac.A; S.gl = {t0:now, dx:(S.sac.x1 - S.sac.x0)/A, dy:(S.sac.y1 - S.sac.y0)/A, amp:Math.min(0.07*A, 0.55)}; }
+        S.sac = null;
+      } else {
+        const p = 1 - Math.pow(1 - u, 3)*(1 + 3*u);
+        S.base.x = S.sac.x0 + (S.sac.x1 - S.sac.x0)*p; S.base.y = S.sac.y0 + (S.sac.y1 - S.sac.y0)*p;
+      }
+    } else if (S.corr && now >= S.corr.at) {
+      const c = S.corr; S.corr = null; saccadeTo(now, c.x, c.y, false);
+    } else if (ptrOn) {
+      const ex = tx - (S.base.x + S.drift.x), ey = ty - (S.base.y + S.drift.y);
+      if (Math.hypot(ex, ey) > 2.5 && !S.corr) saccadeTo(now, tx, ty, true);
+      else { const k = Math.min(1, dt*7), vm = 40*dt; let mx = ex*k, my = ey*k; const mm = Math.hypot(mx, my); if (mm > vm) { mx *= vm/mm; my *= vm/mm; } S.base.x += mx; S.base.y += my; }
+      S.fixUntil = now + 0.7;
+    } else if (now >= S.fixUntil) {
+      const n = pickIdle(); S.tgt = {x:n.x, y:n.y}; S.fixUntil = now + n.hold; saccadeTo(now, n.x, n.y, true);
+    }
+    if (FX.micro) {
+      const k = Math.sqrt(dt);
+      S.drift.x += -S.drift.x*1.2*dt + 0.16*P.tremor*k*gauss(); S.drift.y += -S.drift.y*1.2*dt + 0.16*P.tremor*k*gauss();
+      if (!S.sac && !S.corr && now >= S.microAt) { S.microAt = now + 0.45 + Math.random()*1.4; saccadeTo(now, tx + gauss()*0.12, ty + gauss()*0.12, false); }
+    } else { const k = Math.exp(-dt*8); S.drift.x *= k; S.drift.y *= k; S.gl = null; }
+    if (FX.blink && !S.blink && now >= S.nextBlink) startBlink(now);
+    const b = blinkVal(now);
+    const g = glissAt(now);
+    if (S.base.y - S.lidY > 0.12) S.lidY = S.base.y - 0.12; else if (S.lidY - S.base.y > 0.12) S.lidY = S.base.y + 0.12;
+    return {x:S.base.x + S.drift.x + g[0] + 0.8*b, y:S.base.y + S.drift.y + g[1] - 1.6*b, ly:S.lidY - 1.6*b, b};
+  }
+  function stepPupil(now, dt){
+    const lum = bright*(0.08 + 0.92*dayK) + flashV*2.2;
+    const tgt = clamp(7.6 - 2.6*Math.log2(1 + 3*lum) + P.pupil + ACT.pu, 1.4, 8.6);
+    S.pHist.push([now, tgt]);
+    while (S.pHist.length > 1 && S.pHist[1][0] <= now - 0.22) S.pHist.shift();
+    const del = S.pHist[0][1];
+    S.pupil += (del - S.pupil)*(1 - Math.exp(-dt/(del < S.pupil ? 0.2 : 1.1)));
+    const hip = FX.micro ? 1 + 0.03*Math.sin(now*2.1) + 0.02*Math.sin(now*0.73 + 1.3) + 0.012*Math.sin(now*3.7 + 0.4) : 1;
+    return S.pupil*hip;
+  }
+
+  // pointer → gaze target
+  function setPtr(e){
+    const r = cv.getBoundingClientRect();
+    const nx = (e.clientX - r.left)/r.width*2 - 1, ny = 1 - (e.clientY - r.top)/r.height*2;
+    proj(0, 0, 12.5);
+    const mx = (nx - pjx)*halfW, my = (ny - pjy)*halfH;
+    S.ptr = {x:clamp(Math.atan2(mx, 24)/DEG, -38, 38), y:clamp(Math.atan2(my, 24)/DEG, -26, 24)};
+    S.ptrT = (performance.now() - t0)/1000;
+  }
+  cv.addEventListener('pointerdown', e => { S.down = true; setPtr(e); try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
+  cv.addEventListener('pointermove', e => { if (S.down || e.pointerType === 'mouse') setPtr(e); });
+  const todEl = $('#tod'), todBtn = $('#todAuto'), todL = $('#todL'); let todShown = -1;
+  if (reduced) todAuto = false;
+  const todSync = () => {
+    todBtn.setAttribute('aria-pressed', todAuto ? 'true' : 'false');
+    const m = Math.floor(tod*6) % 144;
+    if (m !== todShown) { todShown = m; todL.textContent = '時刻 ' + String(Math.floor(m/6)).padStart(2, '0') + ':' + (m % 6) + '0'; }
+  };
+  todEl.addEventListener('input', () => { tod = +todEl.value % 24; todAuto = false; todSync(); });
+  todBtn.addEventListener('click', () => { todAuto = !todAuto; todSync(); });
+  todSync();
+  const liteEl = $('#lite');
+  const liteSync = () => liteEl.setAttribute('aria-pressed', lite ? 'true' : 'false');
+  liteEl.addEventListener('click', () => {
+    lite = !lite; try { localStorage.setItem('eyeLite', lite ? '1' : '0'); } catch (_) {}
+    capDPR = Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 2); q = 1; skKey = null; resize(); liteSync();
+  });
+  liteSync();
+  const zEl = $('#zoom');
+  function setZoom(z){ zoom = clamp(z, 3.2, 8); zEl.value = zoom; resize(); }
+  zEl.addEventListener('input', e => setZoom(+e.target.value));
+  const pts = new Map(); let pd0 = 0, pz0 = 1;
+  const pdist = () => { const a = [...pts.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1; };
+  cv.addEventListener('pointerdown', e => { pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); if (pts.size === 2) { pd0 = pdist(); pz0 = zoom; S.down = false; } });
+  cv.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); if (pts.size === 2) setZoom(pz0*pdist()/pd0); });
+  const pend = e => pts.delete(e.pointerId);
+  cv.addEventListener('pointerup', pend); cv.addEventListener('pointercancel', pend);
+  cv.addEventListener('wheel', e => { e.preventDefault(); setZoom(zoom*Math.exp(-e.deltaY*0.0015)); }, {passive:false});
+  const up = () => { S.down = false; S.ptrT = (performance.now() - t0)/1000 - 1.2; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { S.down = false; S.ptrT = -10; } });
+
+  // lashes
+  function strip(vi, n, am){
+    for (let i = 0; i <= n; i++) {
+      const i0 = Math.max(0, i - 1), i1 = Math.min(n, i + 1);
+      let tx = PX[i1] - PX[i0], ty = PY[i1] - PY[i0]; const l = Math.hypot(tx, ty) || 1; tx /= l; ty /= l;
+      const wt = WD[i], dr = Math.max(wt, 1.0), half = dr/2, bl = BL[i], tot = half + 0.5*bl + 0.5;
+      LX[i] = PX[i] - ty*tot; LY[i] = PY[i] + tx*tot; RX[i] = PX[i] + ty*tot; RY[i] = PY[i] - tx*tot;
+      TT[i] = tot/bl; HH[i] = half/bl; AA[i] = Math.min(1, wt/dr)*am*Math.min(1, 2*dr/(bl + dr))*FA[i];
+    }
+    const pv = (x, y, d, i) => { VB[vi++] = x/tW*2 - 1; VB[vi++] = y/tH*2 - 1; VB[vi++] = d; VB[vi++] = HH[i]; VB[vi++] = AA[i]; VB[vi++] = TN[i]; };
+    const jmax = mk === 2 ? 2.5*tW/(2*halfW) : 1e9;
+    for (let i = 0; i < n; i++) {
+      if (Math.hypot(PX[i + 1] - PX[i], PY[i + 1] - PY[i]) > jmax) continue;
+      pv(LX[i], LY[i], TT[i], i); pv(RX[i], RY[i], -TT[i], i); pv(LX[i + 1], LY[i + 1], TT[i + 1], i + 1);
+      pv(RX[i], RY[i], -TT[i], i); pv(RX[i + 1], RY[i + 1], -TT[i + 1], i + 1); pv(LX[i + 1], LY[i + 1], TT[i + 1], i + 1);
+    }
+    return vi;
+  }
+  function buildLashes(hU, kU, eU, hL){
+    let vi = 0;
+    const ppm = W/(2*halfW);
+    for (const L of UL) {
+      if (L.kp > P.lashN) continue;
+      const len = L.len*P.lashL, curl = L.curl*P.lashC, lw = L.w*P.lashW;
+      const x = XL + L.t*(XM - XL), ln = YL + (YM - YL)*L.t;
+      const yU = ln + hU*bump(L.t, kU, eU), yU0 = ln + HU0*bump(L.t, KU0, EU0);
+      const be = L.b0 + (Math.asin(clamp(yU0/13.5, -0.95, 0.95)) - Math.asin(clamp(yU/13.5, -0.95, 0.95)))*0.95;
+      const sb = Math.sin(be), cb = Math.cos(be);
+      const zg = Math.sqrt(Math.max(170 - x*x - yU*yU, 0));
+      const rx = x, ry = yU + L.rd*0.45 + 0.15, rz = zg + 0.35 + L.rd*0.5;
+      for (let i = 0; i <= SU; i++) {
+        const s = i/SU, a = len*0.85*s, b = len*(curl + L.cC*s)*0.7*s*s;
+        const Z = rz + cb*a + sb*b;
+        proj(rx + len*(L.tilt + L.cT*s*s)*s, ry - sb*a + cb*b, Z);
+        PX[i] = (pjx*0.5 + 0.5)*tW; PY[i] = (pjy*0.5 + 0.5)*tH;
+        WD[i] = lw*(1 - 0.78*s)*ppm*pjs;
+        BL[i] = mk === 2 ? 1 + Math.min(0.06 + 0.07*pjt, 0.35)*ppm : mk ? 1 : 1 + (lite ? 0.012 : 0.024)*Math.max(Z - rz, 0)*ppm; FA[i] = mk === 2 ? Math.exp(-pjt/1.8) : 1;
+        TN[i] = 0.06 + 0.5*s*s*(0.6 + 0.4*L.tone);
+      }
+      vi = strip(vi, SU, 0.9);
+    }
+    for (const L of LL) {
+      if (L.kp > P.lashN) continue;
+      const len = L.len*P.lashL, curl = L.curl*P.lashC, lw = L.w*P.lashW;
+      const x = XL + L.t*(XM - XL), ln = YL + (YM - YL)*L.t;
+      const yLo = ln - hL*bump(L.t, KL0, EL0);
+      const zg = Math.sqrt(Math.max(170 - x*x - yLo*yLo, 0));
+      const rx = x, ry = yLo - 0.95, rz = zg + 0.3;
+      for (let i = 0; i <= SL; i++) {
+        const s = i/SL, a = len*s;
+        const Z = rz + 0.9*a;
+        proj(rx + len*L.tilt*s, ry - 0.4*a - len*curl*0.4*s*s, Z);
+        PX[i] = (pjx*0.5 + 0.5)*tW; PY[i] = (pjy*0.5 + 0.5)*tH;
+        WD[i] = lw*(1 - 0.7*s)*ppm*pjs;
+        BL[i] = mk === 2 ? 1 + Math.min(0.06 + 0.07*pjt, 0.35)*ppm : mk ? 1 : 1 + (lite ? 0.012 : 0.024)*Math.max(Z - rz, 0)*ppm; FA[i] = mk === 2 ? Math.exp(-pjt/1.8) : 1;
+        TN[i] = 0.12 + 0.4*s*(0.5 + 0.5*L.tone);
+      }
+      vi = strip(vi, SL, 0.6);
+    }
+    return vi/6;
+  }
+
+  // skin is rendered into a cached texture and only redrawn when the lids or the light change
+  let skW = 0, skH = 0, skKey = null, skDraws = 0, frames = 0; const skC = {x:0, y:0}, SKM = 1.0;
+  const skTex = gl.createTexture(), skFb = gl.createFramebuffer();
+  const lmTex = gl.createTexture(), lmFb = gl.createFramebuffer(); let lmW = 0, lmH = 0;
+  function ensureMask(){
+    if (lmW === W && lmH === H) return;
+    lmW = W; lmH = H;
+    gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, lmTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, lmFb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, lmTex, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+  const skTex1 = gl.createTexture();
+  function ensureSkin(){
+    const ks = lite ? clamp(0.7/scale, 0.4, 1) : clamp(1/scale, 0.5, 1);
+    const w = Math.max(2, Math.round(W*ks)), h = Math.max(2, Math.round(H*ks));
+    if (w === skW && h === skH) return;
+    skW = w; skH = h; skKey = null;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, skFb);
+    [skTex, skTex1].forEach((t, i) => {
+      gl.activeTexture(gl.TEXTURE3 + i*2); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0);
+    });
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+  // actions: short scripted performances layered over the idle behaviour
+  const ACT = {type:null, t0:0, oU:1, oL:1, pu:0, tear:0, red:0, flash:0, prod:0, done:{}}, drops = [];
+  let nowT = 0;
+  // 1-D water model: 48 cells along the lower lid margin, each holding a height of tear fluid.
+  // It levels out, pools at the lowest point of the lid, drains back toward the resting level,
+  // and whatever exceeds what the margin can hold spills into a drop at that spot.
+  const NW = 48, wh = new Float32Array(NW), wy = new Float32Array(NW), wcap = new Float32Array(NW), wmh = new Float32Array(16), sites = {};
+  let wInit = false, wEq = 0.4;
+  // A breach is a spot where the standing water broke over the margin. While it is open the cells around it
+  // drain into one running stream; it closes once the level has dropped well below what the margin can hold.
+  const breaches = [], HF = 0.5;
+  const wBump = {x:0, t0:-9};
+  const edgeAt = t => YL + (YM - YL)*t - S.hL*bump(t, KL0, EL0);
+  const bandE = c => { const h = wmh[clamp(Math.round(c*15/(NW - 1)), 0, 15)]; return 1.05*sst(0.5, 0.95, h) + 0.6*Math.max(h - 0.9, 0); };
+  function openBreach(i, now){
+    for (const br of breaches) if (Math.abs(br.cell - i) <= 12) return true;
+    if (breaches.length >= 2) return false;
+    for (const k in sites) if (Math.abs(k - i) <= 16) { i = +k; break; }
+    const tt = (i + 0.5)/NW;
+    const st = sites[i] || (sites[i] = {cell:i, t:tt, x:XL + tt*(XM - XL), amp:0.12 + 0.2*Math.random(), ph:Math.random()*6.28, yWet:1e9, tWet:-1e9});
+    let d = null;
+    for (const q of drops) if (q.site === st && !q.goneT && (q.state === 0 || q.wn > 0)) d = q;
+    if (!d) {
+      if (drops.length >= 3) { let k = drops.findIndex(q => q.goneT); if (k < 0) k = 0; const rm = drops.splice(k, 1)[0]; rm.goneT = rm.goneT || now; }
+      d = {site:st, t:tt, x:st.x, vol:0.1, vrel:3.5 + 1.5*Math.random(), state:0, r:0.5, y:edgeAt(tt) - 0.6, y0:edgeAt(tt) - 0.3, vy:0, wn:0, tp:0, dry:1, relT:0, snapT:-9, goneT:0, stop:0, flow:0, open:true};
+      drops.push(d);
+    }
+    d.open = true; d.stop = 0;
+    breaches.push({cell:i, d});
+    return true;
+  }
+  function stepWater(now, dt, b){
+    const base = 0.15 + 0.75*P.tear;
+    if (!wInit) { wh.fill(base); for (let i = 0; i < NW; i++) wcap[i] = 0.95 + 0.03*Math.sin(i*2.3)*Math.sin(i*0.7); wInit = true; }
+    for (let i = 0; i < NW; i++) { const t = (i + 0.5)/NW; wy[i] = YL + (YM - YL)*t - S.hL*bump(t, KL0, EL0); }
+    const a = Math.min(0.45, 14*dt)*0.5;
+    for (let p = 0; p < 2; p++) for (let i = 0; i < NW - 1; i++) {
+      const f = a*((wh[i] + 0.09*wy[i]) - (wh[i + 1] + 0.09*wy[i + 1]));
+      const g = Math.max(0.05 - wh[i + 1], Math.min(wh[i] - 0.05, f));
+      wh[i] -= g; wh[i + 1] += g;
+    }
+    for (let k = breaches.length - 1; k >= 0; k--) {
+      const br = breaches[k]; let out = 0;
+      for (let j = Math.max(0, br.cell - 2); j <= Math.min(NW - 1, br.cell + 2); j++) {
+        const ex = wh[j] - HF; if (ex > 0) { const q = Math.min(ex, ex*7*dt); wh[j] -= q; out += q; }
+      }
+      br.d.vol = Math.min(8, br.d.vol + out*0.7);
+      if (wh[br.cell] < HF + 0.03 || br.d.goneT || (br.d.state === 1 && br.d.wn <= 0)) { br.d.open = false; breaches.splice(k, 1); }
+    }
+    let sum = 0, im = -1, em = 0;
+    for (let i = 0; i < NW; i++) {
+      wh[i] += (ACT.prod - 0.6*(wh[i] - base))*dt;
+      const ex = wh[i] - wcap[i]*(1 - 0.3*b);
+      if (ex > em && i > 5 && i < NW - 6) { em = ex; im = i; }
+    }
+    const opened = im >= 0 && openBreach(im, now);
+    for (let i = 0; i < NW; i++) {
+      const cap = wcap[i]*(1 - 0.3*b) + (opened ? 0.12 : 0);
+      if (wh[i] > cap) wh[i] = cap;
+      sum += wh[i];
+    }
+    wEq = (sum/NW - 0.15)/0.75;
+    for (let k = 0; k < 16; k++) {
+      const c = Math.round(k*(NW - 1)/15); let v = 0, n = 0;
+      for (let j = Math.max(0, c - 2); j <= Math.min(NW - 1, c + 2); j++) { v += wh[j]; n++; }
+      wmh[k] += (Math.max(v/n, 0.97*sum/NW) - wmh[k])*Math.min(1, dt*8);
+    }
+  }
+  function lookHold(x, y, hold){ S.tgt = {x, y}; S.fixUntil = nowT + hold; saccadeTo(nowT, x, y, false); }
+  function startAct(type){
+    ACT.type = type; ACT.t0 = nowT; ACT.done = {};
+    if (type === 'squint') lookHold(7, -7, 2.6);
+    if (type === 'surprise') { lookHold(0, 1, 1.8); S.blink = null; S.nextBlink = nowT + 1.6; }
+    if (type === 'cry') lookHold(3, -9, 3.0);
+  }
+  function stepAct(now, dt){
+    nowT = now;
+    let oU = 1, oL = 1, pu = 0, te = 0, re = 0, fl = 0, pr = 0;
+    const t = now - ACT.t0;
+    const once = (k, at, fn) => { if (!ACT.done[k] && t >= at) { ACT.done[k] = 1; fn(); } };
+    if (ACT.type === 'squint') {
+      const e = sst(0, 0.18, t)*(1 - sst(2.3, 3.8, t));
+      oU = 1 - 0.52*e; oL = 1 - 0.38*e; pu = -0.6*e; fl = t < 2.1 ? 1 : 0;
+      once('b1', 0.10, () => startBlink(now)); once('b2', 0.62, () => startBlink(now)); once('b3', 1.25, () => startBlink(now));
+      if (t > 3.8) ACT.type = null;
+    } else if (ACT.type === 'surprise') {
+      const e = sst(0, 0.07, t)*(1 - sst(1.2, 3.0, t));
+      oU = 1 + 0.55*e; oL = 1 + 0.2*e; pu = 1.7*sst(0.1, 0.5, t)*(1 - sst(1.6, 3.2, t));
+      once('b1', 1.55, () => startBlink(now));
+      if (t > 3.2) ACT.type = null;
+    } else if (ACT.type === 'cry') {
+      const e = sst(0, 1.5, t)*(1 - sst(7.0, 10.0, t));
+      pr = 0.6*e; re = 0.32*e; oU = 1 - 0.2*e; oL = 1 - 0.08*e;
+      once('g1', 3.0, () => lookHold(-2, -10, 3.5));
+      once('b1', 1.5, () => startBlink(now)); once('b2', 3.3, () => startBlink(now)); once('b3', 5.4, () => startBlink(now));
+      if (t > 10) ACT.type = null;
+    }
+    ACT.oU = oU; ACT.oL = oL; ACT.pu = pu; ACT.tear = te; ACT.red = re; ACT.flash = fl; ACT.prod = pr;
+    // tear drops: swell on the lid margin, let go, run down the skin in fits and starts, leave a wet trail
+    // Tears on the skin. Volume is in cubic millimetres and sets the size.
+    //  state 0: hanging from the pool on the lid margin, held there until it is heavy enough
+    //  state 1: let go. Gravity pulls it down against what the contact line can hold. On dry skin that hold is
+    //           strong and uneven, so it bulges, hesitates and lurches; on a track that is already wet there is
+    //           almost none, so it runs smoothly. A neck joins it to the pool while water still feeds it; once the
+    //           feed stops the neck thins and parts, and both ends spring back.
+    for (let i = drops.length - 1; i >= 0; i--) {
+      const d = drops[i], st = d.site, edge = edgeAt(d.t), e = bandE(st.cell);
+      d.y0 = edge - 0.3;
+      if (now - st.tWet > 8) st.yWet = 1e9;
+      d.flow += ((d.open ? 1 : 0) - d.flow)*Math.min(1, dt*4);
+      if (d.goneT) { if (now - d.goneT > 2) drops.splice(i, 1); continue; }
+      const wet = d.state === 1 && d.y > st.yWet + 0.3;
+      d.dry += ((wet ? 0 : 1) - d.dry)*Math.min(1, dt*6);
+      d.r = Math.cbrt(Math.max(d.vol, 0.02)/(0.51 + 0.93*d.dry));
+      if (d.state === 0) {
+        d.y = edge - e - d.r*0.4; d.vy = 0; d.wn = 0;
+        if (d.vol >= d.vrel) { d.state = 1; d.relT = now; d.wn = 0.45; }
+        else if (!d.open) { d.vol -= 0.6*dt; if (d.vol < 0.05) { drops.splice(i, 1); continue; } }
+      } else {
+        const pin = wet ? 0.25 : 3.2*(0.7 + 0.6*Math.pow(Math.sin(d.y*1.9 + d.x*2.3), 2))*(d.vy > 1 ? 0.45 : 1);
+        d.vy = Math.max(0, d.vy + (220*(1 - pin/Math.max(d.vol, 0.05)) - (wet ? 5.0 : 9.0)*d.vy)*dt);
+        d.y -= d.vy*dt;
+        d.vol = Math.max(0, d.vol - (wet ? 0.015 : 0.06)*d.vy*dt);
+        if (d.y < st.yWet) st.yWet = d.y;
+        st.tWet = now;
+        if (d.wn > 0) {
+          const len = d.y0 - d.y, rate = d.open ? 3 : 2.5 + 0.8*len;
+          d.wn += clamp((d.open ? 0.38 : 0) - d.wn, -rate*dt, rate*dt);
+          if (!d.open && (d.wn < 0.07 || len > 7)) { d.wn = 0; d.snapT = now; wBump.x = st.x; wBump.t0 = now; }
+        }
+        if (d.y < cam.y - halfH - d.r*2.5 - 1 && d.wn <= 0) { drops.splice(i, 1); continue; }
+        if (d.vy < 0.2 && d.wn <= 0) { d.stop = d.stop || now; if (now - d.stop > 6) d.goneT = now; } else d.stop = 0;
+      }
+      const tpT = d.state === 0 ? 0 : d.wn > 0 ? 1 : clamp(d.vy/10, 0.3, 1);
+      d.tp += (tpT - d.tp)*Math.min(1, dt*10);
+    }
+  }
+  document.querySelectorAll('.act').forEach(b => b.addEventListener('click', () => startAct(b.dataset.act)));
+  const Lw = norm([-0.48, 0.5, 0.72]);
+  const winR = norm(cross(Lw, [0, 1, 0])), winU = norm(cross(winR, Lw));
+  const eyeM = new Float32Array(9);
+  function render(now, gz, pupilD){
+    const yaw = gz.x*DEG, pitch = gz.y*DEG;
+    const f = [Math.sin(yaw)*Math.cos(pitch), Math.sin(pitch), Math.cos(yaw)*Math.cos(pitch)];
+    const xa = norm([f[2], 0, -f[0]]), ya = cross(f, xa);
+    eyeM.set([xa[0], xa[1], xa[2], ya[0], ya[1], ya[2], f[0], f[1], f[2]]);
+    const iy = 12*Math.sin(gz.ly*DEG);
+    let hU = HU0*P.open*ACT.oU, hL = HL0*(0.8 + 0.2*P.open)*ACT.oL;
+    if (FX.follow) { hU += (iy > 0 ? 0.95 : 0.8)*iy; hL -= (iy < 0 ? 0.45 : 0.2)*iy; }
+    hU = Math.max(hU, 0.6);
+    const b = gz.b;
+    hU = hU + (-hL*1.04 - hU)*b; const kU = KU0 + (KL0 - KU0)*b, eU = EU0 + (EL0 - EU0)*b; hL *= 1 - 0.1*b;
+    S.hL = hL;
+    const lightI = 0.15 + 2.45*bright, winI = 70*bright + 2, ambK = 0.035 + 0.06*bright;
+    // time of day: sun height drives sky colours, key light, room light
+    const el = Math.sin((tod - 6)/12*Math.PI), day = sst(-0.15, 0.25, el), tw = Math.exp(-Math.pow(el/0.28, 2));
+    dayK = day;
+    const m1 = Math.max(day, 0.1), m2 = Math.max(day, 0.25);
+    const keyC = mix3(mix3([0.05, 0.06, 0.10], [1, 0.97, 0.92], day), [m1, 0.55*m1, 0.3*m1], tw*0.7);
+    const LcV = keyC.map(v => v*lightI);
+    const ambV = [1, 0.86, 0.74].map((v, i) => ambK*(v*(0.2 + 0.8*day) + [1.0, 0.62, 0.32][i]*0.9*(1 - day)));
+    const skyT = mix3(mix3([0.004, 0.006, 0.016], [0.5, 0.72, 1.15], day), [0.3*m1, 0.28*m1, 0.5*m1], tw*0.5);
+    const skyH = mix3(mix3([0.008, 0.011, 0.022], [1.0, 1.02, 1.05], day), [1.3*m2, 0.55*m2, 0.18*m2], tw*0.85);
+    let sunP, sunC;
+    if (el > -0.2) { const k = sst(-0.2, 0, el); sunP = [(tod - 12)/6*0.33, -0.30 + 0.62*el, 0.035]; sunC = mix3([9, 8, 6], [9, 3.5, 1], tw).map(v => v*k); }
+    else { const tm = (tod + 12) % 24, em = Math.sin((tm - 6)/12*Math.PI); sunP = [(tm - 12)/6*0.33, -0.30 + 0.55*em, 0.028]; sunC = [0.55, 0.6, 0.7]; }
+    const starK = Math.pow(1 - day, 2);
+    const specC = [0, 1, 2].map(i => winI*(skyT[i] + skyH[i])*0.5);
+    const ppm = W/(2*halfW);
+    const lod = v => Math.max(0, Math.log2(v));
+    const put = (U, cx, cy, pm) => {
+      gl.uniform2f(U.uHalf, halfW, halfH); gl.uniform3f(U.uCam, cx, cy, cam.z);
+      gl.uniform1f(U.uPx, 2*halfW/W); gl.uniform1f(U.uTime, now); gl.uniform1f(U.uBlink, b);
+      gl.uniform1f(U.uPupil, pupilD/2/5.9); gl.uniform1f(U.uWinI, winI); gl.uniform1f(U.uFlash, flashV);
+      gl.uniformMatrix3fv(U.uEye, false, eyeM);
+      gl.uniform4f(U.uLid, XL, YL, XM, YM);
+      gl.uniform3f(U.uUp, hU, kU, eU); gl.uniform3f(U.uLo, hL, KL0, EL0); gl.uniform3f(U.uUp0, HU0, KU0, EU0);
+      gl.uniform3fv(U.uL, Lw); gl.uniform3fv(U.uLc, LcV);
+      gl.uniform3fv(U.uAmb, ambV);
+      gl.uniform3fv(U.uSkyT, skyT); gl.uniform3fv(U.uSkyH, skyH); gl.uniform3fv(U.uSun, sunP); gl.uniform3fv(U.uSunC, sunC); gl.uniform1f(U.uStar, starK);
+      gl.uniform3fv(U.uWinD, Lw); gl.uniform3fv(U.uWinR, winR); gl.uniform3fv(U.uWinU, winU);
+      gl.uniform3f(U.uLod, lod(86.8*NI/1024/pm), lod(42.7*NI/1024/pm), lod(14.2*NS/1024/pm));
+      gl.uniform4f(U.uFx, FX.refr, FX.catch, FX.fres, FX.caus); gl.uniform2f(U.uFx2, FX.wet, FX.lidsh);
+      gl.uniform4f(U.uA, Math.min(1, P.red + ACT.red), P.yel, P.cat, wEq);
+      gl.uniform1fv(U.uMh, wmh); gl.uniform4f(U.uB, P.irisB, P.irisR, P.limb, P.arcus);
+      gl.uniform4f(U.uC, P.skinRed, P.skinTex, P.crease, clamp((now - S.tBlink - 1.5)/6, 0, 1)*clamp(1.3 - P.tear, 0, 1.3)); gl.uniform3fv(U.uSkinC, skinCol());
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texI); gl.uniform1i(U.uIrisT, 0);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texS); gl.uniform1i(U.uScleraT, 1);
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, texK); gl.uniform1i(U.uSkinT, 2);
+      gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, texD); gl.uniform1i(U.uDetT, 4); gl.uniform1i(U.uLashT, 6); gl.uniform1f(U.uLodD, lod(56.9/pm));
+    };
+    // 1) skin: redraw the cached layer only when something it depends on changed
+    ensureSkin();
+    const key = [hU, kU, eU, hL, b, FX.wet, FX.catch, halfW, skinRev, Math.round(wEq*20)];
+    let dirty = !skKey || Math.abs(cam.x - skC.x) > SKM - 0.1 || Math.abs(cam.y - skC.y) > SKM - 0.1;
+    if (!dirty) for (let i = 0; i < key.length; i++) if (Math.abs(key[i] - skKey[i]) > 1e-3) { dirty = true; break; }
+    frames++;
+    if (dirty) {
+      skKey = key; skC.x = cam.x; skC.y = cam.y; skDraws++;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, skFb); gl.viewport(0, 0, skW, skH);
+      gl.useProgram(KP); put(UK, skC.x, skC.y, skW/(2*(halfW + SKM)));
+      gl.uniform2f(UK.uCen, skC.x, skC.y); gl.uniform2f(UK.uExt, halfW + SKM, halfH + SKM);
+      gl.bindVertexArray(triVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    // 2) light the cached skin: brightness, flash and time of day never force a skin redraw
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, W, H);
+    gl.useProgram(QP);
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, skTex); gl.uniform1i(UQ.uT, 3);
+    gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, skTex1); gl.uniform1i(UQ.uT1, 5);
+    gl.uniform2f(UQ.uCam2, cam.x, cam.y); gl.uniform2f(UQ.uHalf, halfW, halfH);
+    gl.uniform2f(UQ.uCen, skC.x, skC.y); gl.uniform2f(UQ.uExt, halfW + SKM, halfH + SKM); gl.uniform1f(UQ.uTime, now);
+    gl.uniform1f(UQ.uFlash, flashV); gl.uniform3fv(UQ.uLc, LcV); gl.uniform3fv(UQ.uAmb, ambV); gl.uniform3fv(UQ.uSpecC, specC);
+    gl.bindVertexArray(triVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    // the eyelash mask the eye uses for reflections and shadows: the same lashes, redrawn small every frame
+    // 3) the eyeball, only inside the rectangle around the lid opening
+    const toX = x => ((x - cam.x)/halfW*0.5 + 0.5)*W, toY = y => ((y - cam.y)/halfH*0.5 + 0.5)*H;
+    const sx0 = clamp(Math.floor(toX(XL - 0.4)), 0, W), sx1 = clamp(Math.ceil(toX(XM + 0.4)), 0, W);
+    const sy0 = clamp(Math.floor(toY(Math.min(YL, YM) - hL - 0.4)), 0, H), sy1 = clamp(Math.ceil(toY(Math.max(YL, YM) + Math.max(hU, 0) + 0.4)), 0, H);
+    if (sx1 > sx0 && sy1 > sy0) {
+      // mask the eye reads pixel-for-pixel: red = lashes mirrored in the cornea, green = lids mirrored, blue = lash shadows
+      ensureMask();
+      if (FX.lidsh) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, lmFb);
+        gl.enable(gl.SCISSOR_TEST); gl.scissor(sx0, sy0, sx1 - sx0, sy1 - sy0);
+        gl.clearColor(0, 1, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(0, 0, 0, 0);
+        C3[0] = f[0]*5.41; C3[1] = f[1]*5.41; C3[2] = f[2]*5.41; tW = W; tH = H;
+        { const vx = cam.x - C3[0], vy = cam.y - C3[1], vz = cam.z - C3[2], vl = Math.hypot(vx, vy, vz); V3[0] = vx/vl; V3[1] = vy/vl; V3[2] = vz/vl; }
+        gl.useProgram(LP); gl.bindVertexArray(lashVao); gl.bindBuffer(gl.ARRAY_BUFFER, lb);
+        mk = 1;
+        const NA = 28; let vi = 0, ax = 0, ay = 0, bx = 0, by = 0;
+        const pv = (x, y) => { VB[vi++] = x; VB[vi++] = y; VB[vi++] = 0; VB[vi++] = 1; VB[vi++] = 1; VB[vi++] = 0; };
+        for (let i = 0; i <= NA; i++) {
+          const t = i/NA, x = XL + t*(XM - XL), ln = YL + (YM - YL)*t;
+          const yl = ln - hL*bump(t, KL0, EL0) - 0.3, yu = Math.max(ln + hU*bump(t, kU, eU) + 0.3, yl);
+          proj(x, yu, Math.sqrt(Math.max(170 - x*x - yu*yu, 0)) + 1.0); const ux = pjx, uy = pjy;
+          proj(x, yl, Math.sqrt(Math.max(170 - x*x - yl*yl, 0)) + 1.0); const lx = pjx, ly = pjy;
+          if (i > 0) { pv(ax, ay); pv(bx, by); pv(ux, uy); pv(bx, by); pv(lx, ly); pv(ux, uy); }
+          ax = ux; ay = uy; bx = lx; by = ly;
+        }
+        gl.colorMask(false, true, false, false);
+        gl.uniform3f(LU.uDark, 0, 0, 0); gl.uniform3f(LU.uLite, 0, 0, 0);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, VB, 0, vi); gl.drawArrays(gl.TRIANGLES, 0, vi/6);
+        gl.uniform3f(LU.uDark, 1, 1, 1); gl.uniform3f(LU.uLite, 1, 1, 1);
+        gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        let nm = buildLashes(hU, kU, eU, hL);
+        gl.colorMask(true, false, false, false);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, VB, 0, nm*6); gl.drawArrays(gl.TRIANGLES, 0, nm);
+        if (!lite) {
+          mk = 2; nm = buildLashes(hU, kU, eU, hL);
+          gl.colorMask(false, false, true, false);
+          gl.bufferSubData(gl.ARRAY_BUFFER, 0, VB, 0, nm*6); gl.drawArrays(gl.TRIANGLES, 0, nm);
+        }
+        mk = 0;
+        gl.disable(gl.BLEND); gl.colorMask(true, true, true, true); gl.disable(gl.SCISSOR_TEST);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      }
+      gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, lmTex);
+      let ep = EP, ue = UE;
+      if (lite) {
+        if (EPL === null) { try { EPL = prog(VS, MAIN.replace('#version 300 es', '#version 300 es\n#define LITE')); UEL = locs(EPL, UNAMES); } catch (e) { EPL = false; console.error(e); } }
+        if (EPL) { ep = EPL; ue = UEL; }
+      }
+      gl.useProgram(ep); put(ue, cam.x, cam.y, ppm);
+      gl.enable(gl.SCISSOR_TEST); gl.scissor(sx0, sy0, sx1 - sx0, sy1 - sy0);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.bindVertexArray(triVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND);
+    }
+    let wmx = 0; for (let k = 0; k < 16; k++) wmx = Math.max(wmx, wmh[k]);
+    const wsites = Object.values(sites).filter(st => st.yWet < 1e8 && now - st.tWet < 8).sort((a, b) => b.tWet - a.tWet).slice(0, 2);
+    const strip = wmx > 0.5 || drops.some(d => d.state === 0 || d.wn > 0);
+    if (FX.wet && (strip || drops.length || wsites.length)) {
+      const dp = new Float32Array(12), dq = new Float32Array(12), ds = new Float32Array(12), sA = new Float32Array(8), sB = new Float32Array(8);
+      drops.slice(0, 3).forEach((d, i) => {
+        const ts = now - d.snapT;
+        const stv = d.state === 0 ? 1 : (1 + 0.25*d.tp + Math.min(d.vy, 40)*0.02)*(1 + 0.22*Math.exp(-ts/0.09)*Math.cos(ts*50));
+        dp.set([d.x, d.y, d.r, d.y0], i*4); dq.set([stv, d.tp, d.wn, d.dry], i*4);
+        ds.set([d.site.amp, d.site.ph, d.goneT ? clamp(1 - (now - d.goneT)/2, 0, 1) : 1, d.flow], i*4);
+      });
+      wsites.forEach((st, i) => {
+        let fl = 0; for (const d of drops) if (d.site === st) fl = Math.max(fl, d.flow);
+        sA.set([st.x, edgeAt(st.t) - 0.3, st.yWet, clamp(1 - (now - st.tWet - 3)/5, 0, 1)], i*4); sB.set([st.amp, st.ph, fl, 0], i*4);
+      });
+      const tb = now - wBump.t0;
+      gl.useProgram(WP); gl.bindVertexArray(triVao);
+      gl.uniform1i(UW.uT, 3); gl.uniform1i(UW.uT1, 5);
+      gl.uniform2f(UW.uCam2, cam.x, cam.y); gl.uniform2f(UW.uHalf, halfW, halfH);
+      gl.uniform2f(UW.uCen, skC.x, skC.y); gl.uniform2f(UW.uExt, halfW + SKM, halfH + SKM);
+      gl.uniform4f(UW.uLid, XL, YL, XM, YM); gl.uniform3f(UW.uLo, hL, KL0, EL0);
+      gl.uniform3fv(UW.uLc, LcV); gl.uniform3fv(UW.uAmb, ambV); gl.uniform3fv(UW.uSpecC, specC);
+      gl.uniform3fv(UW.uWinD, Lw); gl.uniform3fv(UW.uWinR, winR); gl.uniform3fv(UW.uWinU, winU);
+      gl.uniform3f(UW.uBump, wBump.x, 0.3*Math.exp(-tb/0.12)*Math.cos(tb*38), 0);
+      gl.uniform1f(UW.uFlash, flashV); gl.uniform1f(UW.uTime, now); gl.uniform1fv(UW.uMh, wmh);
+      gl.uniform4fv(UW.uDp, dp); gl.uniform4fv(UW.uDq, dq); gl.uniform4fv(UW.uDs, ds); gl.uniform4fv(UW.uS, sA); gl.uniform4fv(UW.uS2, sB);
+      gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.enable(gl.SCISSOR_TEST);
+      // the strip along the lid margin, sized to the part of the lid that is on screen
+      let eMin = 1e9, eMax = -1e9;
+      for (let k = 0; k <= 8; k++) { const x = clamp(cam.x + (k/4 - 1)*halfW, XL, XM), ey = edgeAt((x - XL)/(XM - XL)); eMin = Math.min(eMin, ey); eMax = Math.max(eMax, ey); }
+      const aY0 = clamp(Math.floor(toY(eMin - 2.8)), 0, H), aY1 = clamp(Math.ceil(toY(eMax + 0.3)), 0, H);
+      if (strip && aY1 > aY0) { gl.scissor(0, aY0, W, aY1 - aY0); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+      // below it, one column per stream
+      const cols = new Map();
+      for (const d of drops) { const c = cols.get(d.site) || {lo:1e9}; c.lo = Math.min(c.lo, d.y - d.r*1.3); cols.set(d.site, c); }
+      for (const st of wsites) { const c = cols.get(st) || {lo:1e9}; c.lo = Math.min(c.lo, st.yWet - 0.6); cols.set(st, c); }
+      for (const [st, c] of cols) {
+        const x0 = clamp(Math.floor(toX(st.x - st.amp - 2.7)), 0, W), x1 = clamp(Math.ceil(toX(st.x + st.amp + 2.7)), 0, W);
+        const y0 = clamp(Math.floor(toY(c.lo)), 0, H), y1 = strip ? aY0 : clamp(Math.ceil(toY(edgeAt(st.t))), 0, H);
+        if (x1 > x0 && y1 > y0) { gl.scissor(x0, y0, x1 - x0, y1 - y0); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+      }
+      gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND);
+    }
+    mk = 0; tW = W; tH = H;
+    const nv = buildLashes(hU, kU, eU, hL);
+    gl.useProgram(LP);
+    const ls = (0.45 + 0.7*bright)*(0.2 + 0.8*day) + 0.5*flashV;
+    gl.uniform3f(LU.uDark, 0.04*ls, 0.03*ls, 0.026*ls); gl.uniform3f(LU.uLite, 0.32*ls, 0.24*ls, 0.19*ls);
+    gl.bindVertexArray(lashVao); gl.bindBuffer(gl.ARRAY_BUFFER, lb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, VB, 0, nv*6);
+    gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.drawArrays(gl.TRIANGLES, 0, nv);
+    gl.disable(gl.BLEND);
+  }
+
+  // adaptive resolution
+  let pacc = 0, pn = 0, skip = 40;
+  function perf(dt){
+    if (skip > 0) { skip--; return; }
+    pacc += dt; pn++;
+    if (pn < 30) return;
+    const avg = pacc/pn*1000;
+    if (avg > 21 && scale > Math.min(0.75, capDPR) + 0.01) { q *= 0.85; resize(); skip = 20; }
+    else if (avg < 14 && q < 1) { q = Math.min(1, q*1.1); resize(); skip = 20; }
+    perfEl.textContent = Math.round(1000/avg) + ' fps ・ 解像度 ×' + scale.toFixed(2) + ' ・ 肌の再描画 ' + Math.round(100*skDraws/Math.max(frames, 1)) + '%';
+    skDraws = 0; frames = 0;
+    pacc = 0; pn = 0;
+  }
+
+  let running = true;
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); running = false; fail('描画が中断されました。再開を試みています。'); });
+  cv.addEventListener('webglcontextrestored', () => {
+    let n = 9;
+    try { n = +(sessionStorage.getItem('eyeRetry') || 0); sessionStorage.setItem('eyeRetry', n + 1); } catch (_) {}
+    if (n < 2) location.reload(); else fail('描画が繰り返し中断されました。この端末では負荷が高すぎるようです。');
+  });
+  const t0 = performance.now(); let last = t0;
+  function frame(ms){
+    if (!running) return;
+    const dt = clamp((ms - last)/1000, 0.001, 0.05); last = ms;
+    const now = (ms - t0)/1000;
+    if (jobs.length) { bakeStep(); if (booting) { perfEl.textContent = '準備中'; requestAnimationFrame(frame); return; } } else booting = false;
+    perf(dt);
+    const fT = Math.max(flash, ACT.flash);
+    flashV += (fT - flashV)*(1 - Math.exp(-dt*(fT > flashV ? 30 : 10)));
+    if (Math.abs(fT - flashV) < 0.003) flashV = fT;
+    let cy = 0;
+    if (!wide.matches && panel.classList.contains('open')) {
+      const ch = cv.getBoundingClientRect().height || 1;
+      const fr = clamp(1 - panel.getBoundingClientRect().height/ch, 0.3, 1);
+      cy = -(1 - fr)*halfH;
+    }
+    camY += (cy - camY)*(1 - Math.exp(-dt*6));
+    cam.x = reduced ? 0 : 0.16*Math.sin(now*0.31) + 0.08*Math.sin(now*0.77 + 1.0);
+    cam.y = camY + (reduced ? 0 : 0.12*Math.sin(now*0.23 + 2.0) + 0.06*Math.sin(now*0.61));
+    if (todAuto) { tod = (tod + dt*24/72) % 24; todEl.value = tod; todSync(); }
+    stepAct(now, dt);
+    const gz = stepEye(now, dt);
+    stepWater(now, dt, gz.b);
+    const pd = stepPupil(now, dt);
+    render(now, gz, pd);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // controls
+  function sync(){
+    document.querySelectorAll('.chip[data-k]').forEach(b => b.setAttribute('aria-pressed', FX[b.dataset.k] ? 'true' : 'false'));
+    document.querySelectorAll('.fl').forEach(b => b.setAttribute('aria-pressed', flash ? 'true' : 'false'));
+    document.querySelectorAll('[data-iris]').forEach(b => b.setAttribute('aria-pressed', b.dataset.iris === irisKind ? 'true' : 'false'));
+  }
+  document.querySelectorAll('.chip[data-k]').forEach(b => b.addEventListener('click', () => { FX[b.dataset.k] = FX[b.dataset.k] ? 0 : 1; sync(); }));
+  document.querySelectorAll('.fl').forEach(b => b.addEventListener('click', () => { flash = flash ? 0 : 1; sync(); }));
+  document.querySelectorAll('[data-iris]').forEach(b => b.addEventListener('click', () => { irisKind = b.dataset.iris; bake(texI, 0); sync(); }));
+  $('#bright').addEventListener('input', e => { bright = +e.target.value; });
+  $('#allOn').addEventListener('click', () => { for (const k in FX) FX[k] = 1; sync(); });
+  $('#allOff').addEventListener('click', () => { for (const k in FX) FX[k] = 0; sync(); });
+  $('#openP').addEventListener('click', () => { panel.classList.add('open'); $('.app').classList.add('sheet'); $('#openP').setAttribute('aria-expanded', 'true'); });
+  $('#closeP').addEventListener('click', () => { panel.classList.remove('open'); $('.app').classList.remove('sheet'); $('#openP').setAttribute('aria-expanded', 'false'); });
+}
+}
+</script>
+</body>
+</html>

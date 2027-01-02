@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>UI/UXの憲法（コツ集）</title>
+<meta name="description" content="画面づくりで迷ったときに立ち返るコツ集。メニュー、情報量、ウィザード、表とグラフ、HTMLモックの5つのコツを、触って試せる実例つきで示す。細かいコツ95個の小ネタ集と、製品ごとのデザインシステム（モックHTML）の組み方つき。AIに渡す指示文もコピーできる。">
+<meta name="claude:search" content="画面づくりの5つのコツを、触って試せる実例つきで示すUI/UXの指針。タブは3つ。憲法（5つのコツ）。小ネタ集（余白、文字、色、ボタン、入力フォーム、表、スマホ、ゲームなどの細かいコツを言葉で探せる）。デザインシステム（製品ごとのモックHTMLの組み方。章立て、土台、部品、枠とメニュー、基本画面、設定・マスター画面、ウィザード、一覧と閲覧、通知、状態、言葉と書式の見本と、AIに渡す指示文）。青い左メニューの構成。デザインガイドライン、デザイン原則集。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#11131a);--ink:light-dark(#14161c,#eceef4);--sub:light-dark(#555b69,#a9b0c0);
+--line:light-dark(#cfd4df,#383d4c);--soft:light-dark(#f1f3f8,#1b1e28);--pane:light-dark(#fff,#161922);
+--main:light-dark(#1f3fbf,#8fa6ff);--on:light-dark(#fff,#0d1230);--field:light-dark(#1f3fbf,#182a78);
+--fix:light-dark(#dfe6ff,#25305e);--hot:#ff5a1f;--bad:light-dark(#b3210b,#ff9a85);--ok:light-dark(#176a3a,#7fd6a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:68px}html:has(body.tips){scroll-padding-top:132px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "BIZ UDPGothic","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol{margin:0}h1,h2{line-height:1.25;text-wrap:balance;word-break:auto-phrase}h1 span{display:inline-block}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+a{color:var(--main)}
+/* このページ自身のメニュー */
+#nav{position:fixed;inset:0 auto 0 0;width:236px;background:var(--field);color:#fff;padding:12px;display:flex;flex-direction:column;gap:2px;overflow:auto;z-index:20}
+#nav a,#nav button{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border:0;border-radius:6px;background:none;color:#fff;text-decoration:none;text-align:left;white-space:nowrap;width:100%}
+#nav a:hover,#nav button:hover{background:#ffffff1f}#nav a[aria-current]{background:#fff;color:#1f3fbf;font-weight:700}
+#nav svg,.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+#nav button{margin-bottom:8px}#nav>div{display:flex;flex-direction:column;gap:2px}
+#page{margin-left:236px;padding-top:52px}
+.slim #nav{width:68px}.slim #nav span{display:none}.slim #page{margin-left:68px}.slim #bar{left:68px}
+#shade{display:none}
+/* 上の帯：憲法、小ネタ集、デザインシステムの切り替え */
+#bar{display:flex;align-items:center;gap:12px;position:fixed;inset:0 0 auto 236px;height:52px;background:var(--field);color:#fff;z-index:18;padding:0 clamp(16px,4vw,56px);border-bottom:1px solid #ffffff40}
+#burger{display:none;width:56px;height:56px;border:0;background:none;place-items:center;flex:none}
+#tabs{display:flex;gap:2px;padding:3px;border-radius:8px;background:#ffffff26;flex:none}
+#tabs button{min-height:38px;padding:0 16px;border:0;border-radius:6px;background:none;color:#fff;font-weight:700;white-space:nowrap}
+#tabs [aria-selected=true]{background:#fff;color:#1f3fbf}
+#aicopy{margin-left:auto;background:#fff;color:#1f3fbf;border:0;font-size:14px;min-height:38px}
+.band{padding:clamp(32px,5vw,64px) clamp(16px,4vw,56px)}.band>*{max-width:1120px}
+section+section{border-top:1px solid var(--line)}
+/* 冒頭 */
+header{background:var(--field);color:#fff}
+header>div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:center}
+h1{font-size:clamp(32px,4vw,48px)}header p{margin-top:16px}header ol{margin-top:20px;padding-left:1.4em}header li{margin-top:4px}
+header svg{width:100%;height:auto;display:block}header svg a:hover rect{fill:#fff}header svg a:hover text{fill:#14161c}
+h2{font-size:clamp(24px,2.8vw,34px)}h3{font-size:16px;margin-bottom:6px}
+.lead{font-size:18px;margin:10px 0 24px;max-width:42em}
+.cap{color:var(--sub);font-size:14px;margin:8px 0 0}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px;margin-top:28px}
+.notes ul{padding-left:1.2em}.notes li{margin-top:4px}.why{grid-column:1/-1;max-width:52em;color:var(--sub);font-size:15px}
+/* 実例の共通部品 */
+.scr{container-type:inline-size;border:1px solid var(--line);border-radius:8px;background:var(--pane);overflow:hidden;font-size:14px;line-height:1.5;display:flex;flex-direction:column}
+.b{min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--pane);white-space:nowrap}
+.b:hover{border-color:var(--main)}.b.p{background:var(--main);color:var(--on);border-color:var(--main);font-weight:700}.b:disabled{opacity:.5;cursor:default}
+.b[aria-pressed=true]{background:var(--main);color:var(--on);border-color:var(--main)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sp{margin-left:auto}
+.ttl{font-weight:700;margin-bottom:8px}
+.two{display:grid;gap:24px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+/* コツ1 */
+#menu .two{grid-template-columns:minmax(0,1fr) 280px}
+.dev{height:380px;position:relative}.pc{flex-direction:row}
+.pc nav{width:168px;background:var(--fix);padding:8px;flex:none}.pc.fold nav{width:56px}.pc.fold nav span{display:none}
+.scr nav button{display:flex;gap:10px;align-items:center;width:100%;min-height:40px;padding:0 10px;border:0;border-radius:6px;background:none;text-align:left}
+.scr nav button[aria-current]{background:var(--main);color:var(--on);font-weight:700}
+.body{flex:1;padding:16px;overflow:auto}.li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.ph .hd{display:flex;align-items:center;gap:6px;background:var(--fix);font-weight:700}.ph .hd button{width:48px;height:48px;border:0;background:none;display:grid;place-items:center}
+.ph .ft{padding:8px;background:var(--fix)}.ph .ft .b{width:100%;min-height:44px}
+.ph nav{position:absolute;inset:48px 64px 0 0;background:var(--pane);border-right:1px solid var(--line);padding:8px;box-shadow:0 8px 24px #0005}.ph nav button{min-height:44px}
+/* コツ2 */
+.dens{height:320px;overflow:auto}.loose .it{flex:none;display:flex;justify-content:space-between;align-items:center;height:80px;margin:0 16px;border-bottom:1px solid var(--line);font-size:16px}.loose small{display:block;color:var(--sub);font-size:13px}
+.num{font-size:28px;font-weight:700;color:var(--main)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;white-space:nowrap;padding:3px 10px;border-bottom:1px solid var(--line)}th{background:var(--fix);font-weight:700}.r{text-align:right;font-variant-numeric:tabular-nums}
+.dens th{position:sticky;top:0}.dens td{padding-block:1px}
+.st{font-size:13px}.st.待{color:var(--bad);font-weight:700}.st.済{color:var(--ok)}
+/* コツ3 */
+.wiz{display:grid;grid-template-columns:200px minmax(0,1fr)}
+.wiz ol{list-style:none;padding:16px;background:var(--fix)}.wiz ol li{padding:8px 0;color:var(--sub)}.wiz ol li[aria-current]{color:var(--ink);font-weight:700}.wiz ol small{display:block;font-weight:400}
+.wiz .in{padding:20px;min-height:380px;display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:6px;padding:10px 14px;cursor:pointer}.opt:has(:checked){border-color:var(--main);box-shadow:inset 0 0 0 1px var(--main)}.opt.no{background:var(--soft);color:var(--sub);cursor:default}
+.opt input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--main)}.opt small{display:block;font-size:13px;color:var(--sub)}.opt.no small{color:var(--bad)}
+.say{color:var(--bad);font-size:14px}
+dl{display:grid;grid-template-columns:8em minmax(0,1fr);margin:0;gap:8px 12px}dd{margin:0;font-weight:700}
+/* コツ4 */
+#dv{height:480px}.tp,.bt{padding:10px 12px;border-bottom:1px solid var(--line)}.bt{border:0;border-top:1px solid var(--line);min-height:57px}
+.paint .tp,.paint .bt{background:var(--fix)}#dv:not(.paint) th{background:var(--pane)}
+#dv select,#dv input[type=search]{height:36px;border:1px solid var(--line);border-radius:6px;background:var(--pane);padding:0 8px}#dv input[type=search]{width:150px}
+.fl{display:flex;flex-wrap:wrap;gap:8px}.fl label{display:flex;align-items:center;gap:6px}#more{display:none}
+.mid{flex:1;overflow:auto}.mid th{position:sticky;top:0;z-index:2;padding:0}.mid th button{width:100%;border:0;background:none;font-weight:700;padding:8px 10px;text-align:inherit}.mid th.ck{width:44px;padding:0 10px}
+.mid td.k,.mid th.k{position:sticky;left:0;background:var(--pane);z-index:1}.mid th.k{z-index:3}.paint .mid th{background:var(--fix)!important}
+.mid input{width:18px;height:18px;accent-color:var(--main);display:block}.mid tr:has(:checked) td{background:var(--soft)}
+.g{display:grid;grid-template-columns:9em minmax(0,1fr) 6.5em;gap:10px;align-items:center;padding:0 12px;min-height:44px}.g i{display:block;height:20px;background:var(--main);border-radius:0 3px 3px 0}.gh{position:sticky;top:0;min-height:38px;font-weight:700;background:var(--pane);border-bottom:1px solid var(--line)}.paint .gh{background:var(--fix)}
+.emp{padding:48px 16px;text-align:center}
+@container(max-width:620px){.fl:not(.on)~#csv{display:none}#more{display:inline-block}.fl:not(.on){display:none}.fl.on{width:100%}#dv input[type=search]{width:100%}.g{grid-template-columns:7em minmax(0,1fr) 5.5em}}
+/* コツ5 */
+#mock .two{grid-template-columns:300px minmax(0,1fr)}
+fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:700;padding:0;margin-bottom:6px}
+.sw{width:44px;height:44px;border-radius:6px;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line)}.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.mk{padding:16px;gap:14px;color:#14161c;background:#fff}.mk .b{border-radius:var(--radius);min-height:var(--row);background:#fff;border-color:#b9bfcc}.mk .b.p{background:var(--color-main);border-color:var(--color-main);color:#fff}
+.mk input{border:1px solid #8a91a1;border-radius:var(--radius);height:var(--row);padding:0 10px;width:180px;background:#fff}.mk .tb{border:1px solid #cfd4df;border-radius:var(--radius);overflow:auto;height:330px}.mk td,.mk th{height:var(--row);padding:0 10px;border-color:#e1e4eb}.mk th{background:color-mix(in srgb,var(--color-main) 12%,#fff)}
+.mk .emp{color:#555b69}.mk .err{color:#b3210b}.sk{display:block;height:12px;background:#e1e4eb;border-radius:4px}
+pre{margin:0;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:14px;font:14px/1.7 ui-monospace,Menlo,Consolas,"BIZ UDPGothic",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+/* 分野 */
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:24px 0}.three svg{width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--line)}figure{margin:0}figcaption{margin-top:8px}figcaption b{display:block}
+.cmp td,.cmp th{white-space:normal;vertical-align:top;padding:10px 12px}
+@media(max-width:900px){
+html{scroll-padding-top:72px}html:has(body.tips){scroll-padding-top:124px}#page,.slim #page{margin-left:0;padding-top:56px}
+#bar,.slim #bar{left:0;height:56px;padding:0 6px 0 0;gap:2px;z-index:30}#burger{display:grid;width:52px}#tabs{overflow-x:auto}#tabs button{padding:0 9px;min-height:44px;font-size:15px}#aicopy{min-height:44px}
+#nav,.slim #nav{width:272px;top:56px;visibility:hidden;transform:translateX(-100%);transition:transform .18s,visibility .18s}.slim #nav span{display:inline}#nav #slim{display:none}
+.open #nav{visibility:visible;transform:none}.open #shade{display:block;position:fixed;inset:56px 0 0;background:#0008;z-index:15}
+#mock .two,.notes{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){header>div,.two,#menu .two,.three{grid-template-columns:minmax(0,1fr)}.ph{max-width:320px}
+.wiz{grid-template-columns:minmax(0,1fr)}.wiz ol{display:flex;flex-wrap:wrap;gap:0 16px;padding:10px 16px}.wiz ol li{padding:2px 0}.wiz ol small{display:none}
+.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td,.stack th{display:block;border:0;background:none;padding:3px 0}.stack td::before{content:attr(data-l)"：";font-weight:700}}
+@media(max-width:620px){#aicopy{display:none}}
+@media(pointer:coarse){.b,.scr nav button,#dv select,#dv input[type=search]{min-height:44px}.mid td{padding-block:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="stylesheet" href="tips.css">
+<link rel="stylesheet" href="ds.css"></head><body>
+
+<div id="bar"><button id="burger" data-a="burger" aria-label="メニューを開く" aria-expanded="false" aria-controls="nav"><svg class="ic"><path d="M2 5h16M2 10h16M2 15h16"/></svg></button><div id="tabs" role="tablist" aria-label="憲法、小ネタ集、デザインシステムの切り替え"><button role="tab" id="tab-main" data-a="tab" data-v="main" aria-selected="true" aria-controls="v-main">憲法</button><button role="tab" id="tab-tips" data-a="tab" data-v="tips" aria-selected="false" aria-controls="v-tips">小ネタ集</button><button role="tab" id="tab-ds" data-a="tab" data-v="ds" aria-selected="false" aria-controls="v-ds">デザインシステム</button></div><button class="b" id="aicopy" data-a="aicopy">AI用をコピー</button></div>
+<div id="shade" data-a="burger"></div>
+<nav id="nav" aria-label="目次">
+<button id="slim" data-a="slim" aria-expanded="true" aria-label="メニューをたたむ"><svg><path d="M12 4l-6 6 6 6M17 4l-6 6 6 6"/></svg><span>メニューをたたむ</span></button>
+<div id="nv-main">
+<a href="#top" title="はじめに"><svg><path d="M3 9l7-6 7 6v8H3z"/></svg><span>はじめに</span></a>
+<a href="#menu" title="メニュー"><svg><path d="M2 3h16v14H2zM8 3v14"/></svg><span>1 メニュー</span></a>
+<a href="#density" title="情報量"><svg><path d="M2 4h16M2 8h16M2 12h16M2 16h16"/></svg><span>2 情報量</span></a>
+<a href="#wizard" title="ウィザード"><svg><path d="M2 16h5v-5h5V6h6"/></svg><span>3 ウィザード</span></a>
+<a href="#table" title="表とグラフ"><svg><path d="M2 3h16v14H2zM2 7h16M2 13h16"/></svg><span>4 表とグラフ</span></a>
+<a href="#mock" title="HTMLモック"><svg><path d="M6 5l-4 5 4 5M14 5l4 5-4 5"/></svg><span>5 HTMLモック</span></a>
+<a href="#kinds" title="分野ごとの違い"><svg><path d="M3 17V9M10 17V3M17 17v-6"/></svg><span>分野ごとの違い</span></a>
+<a href="#ai" title="AIに渡す指示文"><svg><path d="M3 3h14v10H9l-4 4v-4H3z"/></svg><span>AIに渡す指示文</span></a>
+</div><div id="nv-tips" hidden></div><div id="nv-ds" hidden></div>
+</nav>
+
+<main id="page"><div id="v-main">
+<header class="band" id="top"><div>
+<div><h1><span>UI/UXの憲法</span><span>（コツ集）</span></h1>
+<p>迷ったときに立ち返る、画面づくりの5つのコツです。義務ではなく推奨なので、理由があれば外してかまいません。迷ったら、次の順で考えます。</p>
+<ol><li>使う人の作業が速く、間違えにくくなるほうを選ぶ。</li><li>同じくらいなら、そのソフトウェアのHTMLモックに合わせる。</li><li>モックにもなければ、このコツ集に合わせる。</li></ol></div>
+<svg viewBox="0 0 600 390" role="group" aria-label="5つのコツが画面のどこに当たるかを示した図。各ラベルから説明へ移動できる">
+<rect x="10" y="20" width="580" height="350" rx="10" fill="#fff"/>
+<path d="M10 30a10 10 0 0 1 10-10h110v350H20a10 10 0 0 1-10-10z" fill="#0f1f66"/>
+<g fill="#ffffff55"><rect x="28" y="84" width="76" height="10" rx="3"/><rect x="28" y="112" width="62" height="10" rx="3"/><rect x="28" y="140" width="80" height="10" rx="3"/><rect x="28" y="168" width="56" height="10" rx="3"/></g>
+<rect x="130" y="20" width="460" height="76" fill="#dfe6ff"/><rect x="130" y="330" width="460" height="40" fill="#dfe6ff"/>
+<g fill="#8fa0d8"><rect x="146" y="76" width="50" height="9" rx="3"/><rect x="236" y="76" width="70" height="9" rx="3"/><rect x="366" y="76" width="50" height="9" rx="3"/><rect x="486" y="76" width="50" height="9" rx="3"/><rect x="146" y="346" width="90" height="9" rx="3"/></g>
+<g id="hr" fill="#c9cfdd"></g>
+<rect x="330" y="166" width="236" height="140" rx="8" fill="#00000030"/><rect x="324" y="158" width="236" height="140" rx="8" fill="#fff" stroke="#1f3fbf" stroke-width="2"/>
+<g fill="none" stroke="#1f3fbf" stroke-width="2"><path d="M350 222h184"/><circle cx="350" cy="222" r="8" fill="#1f3fbf"/><circle cx="442" cy="222" r="8" fill="#fff"/><circle cx="534" cy="222" r="8" fill="#fff"/></g>
+<rect x="474" y="256" width="70" height="26" rx="5" fill="#1f3fbf"/><rect x="396" y="256" width="70" height="26" rx="5" fill="none" stroke="#9aa3b8"/>
+<g font-size="15" font-weight="700" fill="#14161c" id="tags"></g></svg>
+</div></header>
+
+<div>
+<section class="band" id="menu"><h2>メニューは、スマホはハンバーガー、PCは左側</h2>
+<p class="lead">スマホ向け画面ではハンバーガーメニューにまとめ、PC画面では左側に折りたためるメニューを置きます。</p>
+<div class="two"><div><p class="ttl">PC</p><div class="scr dev pc" id="pc"></div><p class="cap">「たたむ」を押すと、アイコンだけが残ります。</p></div>
+<div><p class="ttl">スマホ</p><div class="scr dev ph" id="ph"></div><p class="cap">左上の三本線で開きます。</p></div></div>
+<div class="notes"><div><h3>うまくいくコツ</h3><ul><li>PCの左メニューは開いた状態から始め、開閉の状態を覚えておく。</li><li>スマホでは、よく使う操作を画面の中にも出す。上の例では下の「新規登録」。</li><li>項目の名前と並び順は、スマホとPCでそろえる。</li></ul></div>
+<div><h3>外してよいとき</h3><ul><li>行き先が2〜4個しかなく、そのまま並べて収まる。</li><li>ゲームのプレイ中など、画面全体を見せたい。</li></ul></div>
+<p class="why">メニューを隠すと内容の見つけやすさが20%以上下がり、PCでは作業時間が39%以上延びたという<a href="https://www.nngroup.com/articles/hamburger-menus/">NN/gの調査</a>があります。このページ自体も、同じ形のメニューで作っています。</p></div></section>
+
+<section class="band" id="density"><h2>業務用は詰め込む</h2>
+<p class="lead">業務用の画面は、余白の美しさより、一画面で見渡せる情報量を優先します。同じ高さに同じデータを入れて比べると、差がわかります。</p>
+<div class="two"><div><p class="ttl">ゆったり：一度に <span class="num" id="n1"></span> 件</p><div class="scr dens loose" id="d1" tabindex="0" aria-label="ゆったりした一覧"></div><p class="cap">一般向けなら、こちらが合うことも多いです。</p></div>
+<div><p class="ttl">詰め込む：一度に <span class="num" id="n2"></span> 件</p><div class="scr dens" id="d2" tabindex="0" aria-label="詰め込んだ一覧"></div><p class="cap">部門と日付も増やしたうえで、見える件数が多くなります。</p></div></div>
+<div class="notes"><div><h3>うまくいくコツ</h3><ul><li>数値は右揃え、文字は左揃え。詰めるほど、揃えが効く。</li><li>色は「承認待ち」のように、意味のあるところに絞る。</li><li>関連する項目は近くにまとめ、画面の移動を減らす。</li></ul></div>
+<div><h3>詰めても残すもの</h3><ul><li>文字の読みやすさ。</li><li>押し間違えないボタンの間隔。指で使う画面では行を高めにする。</li></ul></div></div></section>
+
+<section class="band" id="wizard"><h2>設定の組み合わせに縛りがあれば、ウィザード</h2>
+<p class="lead">「Aを選ぶとBは選べない」という設定は、順に進めてもらいます。下の例は帳票の配信設定です。配信方法を変えると、次の画面で選べる形式が変わります。</p>
+<div class="scr"><div class="wiz" id="wz"></div></div>
+<div class="notes"><div><h3>うまくいくコツ</h3><ul><li>後の選択肢を左右する項目を、先に聞く。</li><li>選べないものには理由を添える。</li><li>全体の手順と現在地を見せ、戻っても入力を消さない。前の変更で合わなくなった項目だけ選び直してもらう。</li><li>最後に、選んだ内容を一覧で確認できるようにする。</li></ul></div>
+<div><h3>一枚の画面のほうがよいとき</h3><ul><li>項目どうしに縛りがない。</li><li>毎日くり返す設定で、使う人が慣れている。</li></ul></div>
+<p class="why"><a href="https://www.nngroup.com/articles/wizards/">NN/gの解説</a>も、ウィザードは初期設定のようにたまにしか行わない作業に向き、頻繁にくり返す作業には向かないとしています。</p></div></section>
+
+<section class="band" id="table"><h2>表とグラフは、上下を固定して真ん中だけ動かす</h2>
+<p class="lead">条件、ボタン、列名などを上下に固定し、いつでも見えるようにします。スクロールや絞り込み、グラフへの切り替えを試してみてください。</p>
+<div class="scr paint" id="dv">
+<div class="tp"><div class="row"><div class="row" role="group" aria-label="表示の切り替え"><button class="b" id="vt" data-a="view" data-v="t">表</button><button class="b" id="vg" data-a="view" data-v="g">グラフ</button></div>
+<button class="b" id="more" data-a="more" aria-expanded="false">条件を変える</button>
+<div class="fl" id="fl"><label>部門<select id="fd"></select></label><label>状態<select id="fs"></select></label><input type="search" id="fq" placeholder="取引先・番号" aria-label="取引先・番号で探す"></div>
+<button class="b sp" data-a="csv" id="csv">CSVをコピー</button></div><div class="row" id="cond" style="margin-top:8px"></div></div>
+<div class="mid" id="mid" tabindex="0" aria-label="受注データ"></div>
+<div class="bt row" id="bt" aria-live="polite"></div></div>
+<p class="cap"><label class="row"><input type="checkbox" id="paint" checked style="width:20px;height:20px;accent-color:var(--main)">固定している部分に色を付ける</label></p>
+<div class="notes"><div><h3>固定しておくとよいもの</h3><ul><li><b>上：</b>今の絞り込み条件、検索、主なボタン、列名。グラフなら見出しと単位。</li><li><b>下：</b>件数、合計、選択中の件数と一括操作。</li><li><b>左：</b>横に長い表では、行を見分ける番号や名前。</li></ul></div>
+<div><h3>うまくいくコツ</h3><ul><li>表とグラフを切り替えても、条件は引き継ぐ。</li><li>条件が多いときは、適用中の条件だけを出し、詳しい条件は開いて設定する。</li><li>スマホでは固定部分を薄くし、データの見える範囲を広く残す。</li></ul></div></div></section>
+
+<section class="band" id="mock"><h2>ソフトウェアごとに、HTMLモックを入れる</h2>
+<p class="lead">色、余白、部品を1枚のHTMLにまとめ、AIがそれを見てから画面を作るようにします。値を変えると、すべての部品が一緒に変わります。これが一貫性の土台です。</p>
+<div class="two"><div id="tk"></div><div><div class="scr mk" id="mk"></div><p class="cap">見本の部品。「状態」で、読み込み中やエラーの見た目も確認できます。</p></div></div>
+<div class="notes"><div><h3>モックに入れておくもの</h3><ul><li>色、文字サイズ、余白。CSS変数で名前を付ける。</li><li>ボタン、入力欄、表、メニュー、ダイアログなどの部品。</li><li>代表的な画面を2〜3枚。スマホとPCの両方。</li><li>読み込み中、0件、エラー、選択中、操作できないときの見た目。</li><li>部品の使い分けと、コツから外した点の一行メモ。</li></ul></div>
+<div><h3>運用のコツ</h3><ul><li>置き場所を決める。たとえば <code>docs/design/mock.html</code>。</li><li>ブラウザで開くだけで見られるようにする。</li><li>足りない部品は、モックに足してから使う。</li><li>実装とずれたら、正しいほうに合わせてその場で直す。</li></ul></div>
+<p class="why">章立てや画面の見本まで含めた詳しい組み方は、<a href="#ds">「デザインシステム」のタブ</a>にまとめています。</p></div></section>
+
+<section class="band" id="kinds"><h2>業務用・一般向け・ゲームで、力の入れどころを変える</h2>
+<div class="three">
+<figure><svg viewBox="0 0 320 200" role="img" aria-label="業務用の画面例"><rect width="320" height="200" fill="#fff"/><rect width="64" height="200" fill="#1f3fbf"/><rect x="64" width="256" height="34" fill="#dfe6ff"/><rect x="64" y="176" width="256" height="24" fill="#dfe6ff"/><g id="k1" fill="#aeb6c8"></g><text x="76" y="22" font-size="13" fill="#14161c">条件：未処理</text><text x="76" y="193" font-size="13" fill="#14161c">128件</text></svg><figcaption><b>業務用</b>見渡せる量を優先する。</figcaption></figure>
+<figure><svg viewBox="0 0 320 200" role="img" aria-label="一般向けの画面例"><rect width="320" height="200" fill="#ffe3d6"/><path d="M92 200V34a16 16 0 0 1 16-16h104a16 16 0 0 1 16 16v166z" fill="#fff"/><path d="M104 36h16M104 42h16M104 48h16" stroke="#14161c" stroke-width="2"/><text x="160" y="84" text-anchor="middle" font-size="14" font-weight="700" fill="#14161c">今日の予定</text><circle cx="160" cy="116" r="18" fill="#ff5a1f"/><path d="M160 106v10l7 5" fill="none" stroke="#fff" stroke-width="3"/><rect x="108" y="152" width="104" height="32" rx="16" fill="#1f3fbf"/><text x="160" y="173" text-anchor="middle" font-size="13" fill="#fff">予定を追加</text></svg><figcaption><b>一般向け</b>一画面の目的を一つに絞る。</figcaption></figure>
+<figure><svg viewBox="0 0 320 200" role="img" aria-label="ゲームの画面例"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#3a2c7a"/><stop offset="1" stop-color="#e0719a"/></linearGradient></defs><rect width="320" height="200" fill="url(#sky)"/><circle cx="236" cy="82" r="26" fill="#ffd9a8"/><path d="M0 140q50-54 104-20t96-16 120 20v76H0z" fill="#4a2f72"/><path d="M0 168q80-26 160-8t160-10v50H0z" fill="#221640"/><g fill="#ffb648"><circle cx="120" cy="134" r="8"/><path d="M110 144h20l4 20h-28z"/></g><rect x="14" y="14" width="96" height="12" rx="6" fill="#0006"/><rect x="14" y="14" width="68" height="12" rx="6" fill="#ff5a1f"/><text x="306" y="27" text-anchor="end" font-size="14" font-weight="700" fill="#fff">残り 1:24</text></svg><figcaption><b>ゲーム</b>プレイ中は、今必要な情報だけ。</figcaption></figure></div>
+<table class="cmp stack"><thead><tr><th>コツ</th><th>業務用</th><th>一般向け</th><th>ゲーム</th></tr></thead><tbody>
+<tr><th>1 メニュー</th><td data-l="業務用">そのまま使う</td><td data-l="一般向け">そのまま使い、項目は少なめに</td><td data-l="ゲーム">プレイ中は出さず、ポーズ画面や拠点画面にまとめる</td></tr>
+<tr><th>2 情報量</th><td data-l="業務用">詰め込む</td><td data-l="一般向け">目的を絞り、余白を取る</td><td data-l="ゲーム">装備や編成の画面は詰めてもよい</td></tr>
+<tr><th>3 ウィザード</th><td data-l="業務用">縛りのある設定、初期導入</td><td data-l="一般向け">会員登録、初期設定</td><td data-l="ゲーム">キャラクター作成、初回の操作設定</td></tr>
+<tr><th>4 上下固定</th><td data-l="業務用">一覧、集計、分析</td><td data-l="一般向け">履歴、検索結果</td><td data-l="ゲーム">所持品、ランキング</td></tr>
+<tr><th>5 モック</th><td data-l="業務用">入れる</td><td data-l="一般向け">入れる</td><td data-l="ゲーム">メニュー類に入れる。プレイ画面は配置見本でもよい</td></tr></tbody></table></section>
+
+<section class="band" id="ai"><h2>AIに渡す指示文</h2>
+<p class="lead">各ソフトウェアの <code>CLAUDE.md</code> などに貼って使えます。モックの場所は、実際のパスに直してください。</p>
+<p style="margin-bottom:12px"><button class="b p" data-a="copy" data-t="prompt">指示文をコピー</button></p>
+<pre id="prompt">画面を作る・直すときは、先に docs/design/mock.html を読み、そこにある色・余白・部品を使ってください。
+以下は推奨です。作業が速く正確になるなら外してよく、そのときは理由をモックに一行残してください。
+
+- スマホはハンバーガーメニュー。よく使う操作は画面内にも出す。
+- PCは左側に折りたためるメニュー。最初は開いておく。
+- 業務用は情報を詰め込む。揃えと文字の読みやすさは保つ。
+- 設定の組み合わせに縛りがあればウィザード。縛りがなければ一枚の画面。
+- 表・グラフの閲覧画面は上下を固定し、条件・ボタン・列名・件数などを常に表示。真ん中だけスクロール。
+- モックにない部品が必要なら、モックに足してから使う。</pre>
+<p class="cap">実例に出てくる取引先や金額は、すべて架空のものです。</p></section>
+</div></div>
+
+<div id="v-tips" hidden>
+<div class="band" id="tips"><h1>小ネタ集</h1>
+<p class="lead">5つのコツより細かい、画面づくりの小さなコツです。どれも目安なので、合わない場面では使わなくてかまいません。「AI用をコピー」を押すと、表示中の小ネタをまとめてAIに渡せます。</p></div>
+<div id="tsearch"><input type="search" id="tq" placeholder="小ネタを探す　例: ボタン、余白、エラー" aria-label="小ネタを探す"><button class="b" id="tclr" data-d="clr" hidden>消す</button><span id="tn" aria-live="polite"></span><button class="b" id="tcopy" data-a="aicopy">AI用をコピー</button></div>
+<nav id="tcats" aria-label="小ネタの分野"></nav>
+<div id="tlist"></div>
+<div class="band" id="tnone" hidden><p><b>合う小ネタが見つかりませんでした。</b></p><p>言葉を短くするか、別の言い方で探してみてください。</p></div>
+<div class="band"><p class="cap">実例に出てくる名前や数字は、すべて架空のものです。</p></div>
+</div>
+<div id="v-ds" hidden></div>
+</main>
+
+<script src="tips.js"></script>
+<script src="ds.js"></script>
+<script>{
+const $=i=>document.getElementById(i),H=(i,h)=>{const f=document.activeElement?.id;$(i).innerHTML=h;if(f&&document.activeElement?.id!==f)$(f)?.focus({preventScroll:true})};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),yen=n=>n.toLocaleString('ja-JP');
+/* 架空の受注データ */
+const C=['青葉商事','北浜製作所','みなと食品','東山電機','白樺物流','川辺建設','ひかり薬品','富士見印刷','南風観光','大橋金属'],D=['営業一課','営業二課','海外'],T=['承認待ち','承認済み','出荷済み'];
+let z=7;const R=n=>(z=(z*16807)%2147483647)%n;
+const data=Array.from({length:80},(_,i)=>{const d=new Date(2026,11,25-Math.floor(i/2));return{id:'J-'+(2480-i),day:`${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`,c:C[R(10)],d:D[R(3)],s:T[R(3)],y:(R(480)+12)*1000}});
+const cls=s=>s==='承認待ち'?'待':s==='出荷済み'?'済':'';
+const S={m:0,fold:false,dr:false,step:0,w:[0,null,null],say:'',done:false,v:'t',fd:'',fs:'',fq:'',sort:'id',up:false,sel:[],ap:[],undo:[],main:'#1f3fbf',radius:4,row:36,state:'通常',tab:'main'};
+/* 冒頭の図 */
+$('hr').innerHTML=Array.from({length:12},(_,i)=>[[146,50],[236,90],[366,60],[486,70]].map(([x,w])=>`<rect x="${x}" y="${108+i*18}" width="${w}" height="8" rx="3"/>`).join('')).join('');
+$('k1').innerHTML=Array.from({length:10},(_,i)=>[[76,40],[130,70],[214,40],[268,40]].map(([x,w])=>`<rect x="${x}" y="${43+i*13}" width="${w}" height="6" rx="2"/>`).join('')).join('');
+$('tags').innerHTML=[['menu',20,34,'1 メニュー',98],['table',146,34,'4 上下を固定',116],['density',146,206,'2 詰め込む',100],['wizard',340,172,'3 ウィザード',116],['mock',440,338,'5 部品をそろえる',142]].map(([h,x,y,t,w])=>`<a href="#${h}"><rect x="${x}" y="${y}" width="${w}" height="28" rx="5" fill="#ff8a57"/><text x="${x+w/2}" y="${y+19}" text-anchor="middle">${t}</text></a>`).join('');
+/* コツ1 */
+const M=[['受注','M3 3h14v14H3zM6 8h8M6 12h5',['J-2480 青葉商事','J-2479 東山電機','J-2478 みなと食品']],['在庫','M3 7l7-4 7 4v8l-7 3-7-3zM3 7l7 3 7-3M10 10v8',['棚A 残り120','棚B 残り38','棚C 残り4']],['請求','M5 2h10v16l-2-2-3 2-3-2-2 2zM8 7h4M8 11h4',['12月分 42件','11月分 39件','10月分 41件']],['設定','M3 6h9M16 6h1M3 14h2M9 14h8M12 4v4M7 12v4',['利用者','通知','帳票の配信']]];
+const ic=p=>`<svg class="ic" aria-hidden="true"><path d="${p}"/></svg>`;
+const items=k=>M.map((m,i)=>`<button id="${k}${i}" data-a="go" data-v="${i}" title="${m[0]}" aria-label="${m[0]}" ${S.m===i?'aria-current="page"':''}>${ic(m[1])}<span>${m[0]}</span></button>`).join('');
+const list=()=>M[S.m][2].map(t=>`<div class="li"><span>${t}</span><span>›</span></div>`).join('');
+const menu=()=>{$('pc').classList.toggle('fold',S.fold);
+H('pc',`<nav aria-label="PCの例"><button id="fold" data-a="fold" aria-expanded="${!S.fold}" aria-label="メニューを${S.fold?'ひらく':'たたむ'}">${ic(S.fold?'M8 4l6 6-6 6':'M12 4l-6 6 6 6')}<span>たたむ</span></button>${items('p')}</nav><div class="body"><div class="row"><b style="font-size:18px">${M[S.m][0]}</b></div>${list()}</div>`);
+H('ph',`<div class="hd"><button id="dr" data-a="dr" aria-expanded="${S.dr}" aria-label="例のメニューを${S.dr?'閉じる':'開く'}">${ic(S.dr?'M4 4l12 12M16 4L4 16':'M2 5h16M2 10h16M2 15h16')}</button>${M[S.m][0]}</div><div class="body">${list()}</div><div class="ft"><button class="b p" data-a="dr0">新規登録</button></div>${S.dr?`<nav aria-label="スマホの例">${items('h')}</nav>`:''}`)};
+/* コツ2 */
+$('d1').innerHTML=data.slice(0,30).map(r=>`<div class="it"><div>${r.c}<small>${r.id}</small></div><div class="r">${yen(r.y)}円<small class="st ${cls(r.s)}">${r.s}</small></div></div>`).join('');
+$('d2').innerHTML=`<table style="font-size:13px"><thead><tr><th>番号<th>日付<th>取引先<th>部門<th>状態<th class="r">金額</tr></thead><tbody>${data.slice(0,30).map(r=>`<tr><td>${r.id}<td>${r.day}<td>${r.c}<td>${r.d}<td class="st ${cls(r.s)}">${r.s}<td class="r">${yen(r.y)}</tr>`).join('')}</tbody></table>`;
+const count=()=>{const a=$('d1'),b=$('d2');if(!a.clientHeight)return;$('n1').textContent=Math.floor(a.clientHeight/a.querySelector('.it').offsetHeight);$('n2').textContent=Math.floor((b.clientHeight-b.querySelector('thead').offsetHeight)/b.querySelector('tbody tr').offsetHeight)};
+/* コツ3 */
+const W=[['配信方法',[['メール','担当者に添付で送る'],['共有フォルダ','決まった場所に保存する'],['API連携','別のシステムに渡す']]],['形式',[['PDF','印刷や保管向け'],['Excel','受け取った人が加工する'],['CSV','ほかのソフトで読み込む'],['JSON','システム間の連携向け']]],['タイミング',[['毎日 8時','前日分をまとめる'],['毎月1日','前月分をまとめる'],['登録のたび','1件ずつすぐに渡す']]]];
+const no=(s,i)=>{const a=S.w[0];if(s===1&&a===2&&i<2)return'API連携では選べません。CSVかJSONを使います';if(s===1&&a!==2&&i===3)return'JSONはAPI連携のときだけ選べます';if(s===2&&i===2&&a!==2)return'登録のたびの配信は、API連携のときだけ選べます';return''};
+const wiz=()=>{const n=['配信方法','形式','タイミング','確認'],s=S.step;
+const side=n.map((t,i)=>`<li ${i===s?'aria-current="step"':''}>${i+1}. ${t}<small>${i<3?(S.w[i]==null?'未選択':W[i][1][S.w[i]][0]):'選んだ内容を見直す'}</small></li>`).join('');
+const main=s<3?`<h3>${n[s]}を選ぶ</h3>${W[s][1].map(([t,d],i)=>{const x=no(s,i);return`<label class="opt ${x?'no':''}"><input type="radio" name="w" id="w${s}${i}" data-w="${i}" ${x?'disabled':''} ${S.w[s]===i?'checked':''}><span>${t}<small>${x||d}</small></span></label>`}).join('')}`:`<h3>この内容で配信します</h3><dl>${W.map((w,i)=>`<dt>${w[0]}</dt><dd>${w[1][S.w[i]][0]}</dd>`).join('')}</dl>${S.done?'<p role="status" style="color:var(--ok);font-weight:700">設定しました（見本なので保存はされません）。</p>':''}`;
+H('wz',`<ol aria-label="手順">${side}</ol><div class="in">${main}${S.say?`<p class="say" role="status">${S.say}</p>`:''}<div class="row" style="margin-top:auto;padding-top:12px">${s?`<button class="b" id="wb" data-a="wb">戻る：${n[s-1]}</button>`:''}${s<3?`<button class="b p sp" id="wn" data-a="wn" ${S.w[s]==null?'disabled':''}>次へ：${n[s+1]}</button>`:`<button class="b p sp" id="wd" data-a="wd" ${S.done?'disabled':''}>設定する</button>`}</div></div>`)};
+/* コツ4 */
+const stat=r=>S.ap.includes(r.id)?'承認済み':r.s;
+const rows=()=>data.filter(r=>(!S.fd||r.d===S.fd)&&(!S.fs||stat(r)===S.fs)&&(!S.fq||(r.c+r.id).toLowerCase().includes(S.fq.toLowerCase()))).sort((a,b)=>{const k=S.sort,x=k==='s'?stat(a):a[k],y=k==='s'?stat(b):b[k];return(x<y?-1:x>y?1:0)*(S.up?1:-1)});
+const cols=[['id','番号'],['day','日付'],['c','取引先'],['d','部門'],['s','状態'],['y','金額（円）']];
+const view=()=>{const q=rows(),sum=q.reduce((a,r)=>a+r.y,0),g=S.v==='g';S.sel=S.sel.filter(i=>q.some(r=>r.id===i));
+$('vt').setAttribute('aria-pressed',!g);$('vg').setAttribute('aria-pressed',g);
+H('cond',`<span>適用中の条件：${esc([S.fd,S.fs,S.fq&&`「${S.fq}」`].filter(Boolean).join('、')||'なし')}</span>${S.fd||S.fs||S.fq?'<button class="b" id="clr" data-a="clr">条件を消す</button>':''}`);
+if(!q.length)H('mid','<div class="emp">条件に合う受注がありません。条件を減らしてみてください。</div>');
+else if(g){const t=C.map(c=>[c,q.filter(r=>r.c===c).reduce((a,r)=>a+r.y,0)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),mx=t[0][1];
+H('mid',`<div class="g gh"><span>取引先</span><span>受注金額</span><span class="r">千円</span></div>${t.map(([c,y])=>`<div class="g"><span>${c}</span><i style="width:${y/mx*100}%"></i><span class="r">${yen(y/1000)}</span></div>`).join('')}`)}
+else H('mid',`<table><thead><tr><th class="ck"><input type="checkbox" id="all" aria-label="表示中をすべて選ぶ" ${S.sel.length===q.length?'checked':''}></th>${cols.map(([k,t])=>`<th class="${k==='id'?'k':k==='y'?'r':''}" aria-sort="${S.sort===k?(S.up?'ascending':'descending'):'none'}"><button id="s-${k}" data-a="sort" data-v="${k}">${t}${S.sort===k?(S.up?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead><tbody>${q.map(r=>`<tr><td><input type="checkbox" id="c${r.id}" data-r="${r.id}" aria-label="${r.id}を選ぶ" ${S.sel.includes(r.id)?'checked':''}></td><td class="k">${r.id}</td><td>${r.day}</td><td>${r.c}</td><td>${r.d}</td><td class="st ${cls(stat(r))}">${stat(r)}</td><td class="r">${yen(r.y)}</td></tr>`).join('')}</tbody></table>`);
+const w=S.sel.filter(i=>stat(data.find(r=>r.id===i))==='承認待ち').length;
+H('bt',S.sel.length&&!g?`<b>${S.sel.length}件を選択中</b><button class="b p" id="ap" data-a="ap" ${w?'':'disabled'}>承認待ち${w}件を承認</button><button class="b" id="un" data-a="unsel">選択を解除</button>`:`<span><b>${q.length}件</b>（全${data.length}件）</span>${S.undo.length?`<span>${S.undo.length}件を承認しました</span><button class="b" id="ud" data-a="undo">元に戻す</button>`:''}<span class="sp">合計 <b>${yen(sum)}円</b></span>`)};
+const keep=()=>{const m=$('mid'),y=m.scrollTop,x=m.scrollLeft;view();m.scrollTop=y;m.scrollLeft=x};
+/* コツ5 */
+const seg=(t,k,o)=>`<fieldset><legend>${t}</legend><div class="row">${o.map(([v,l],i)=>`<button id="${k}${i}" data-a="tk" data-k="${k}" data-v="${v}" aria-pressed="${String(S[k])===String(v)}" ${k==='main'?`class="sw" style="background:${v}" aria-label="${l}"`:'class="b"'}>${k==='main'?'':l}</button>`).join('')}</div></fieldset>`;
+const mock=()=>{H('tk',seg('主な色','main',[['#1f3fbf','青'],['#0b6b5b','深緑'],['#8a2a5b','えんじ']])+seg('角の丸み','radius',[[0,'なし'],[4,'少し'],[14,'大きめ']])+seg('行の高さ','row',[[28,'詰める'],[36,'標準'],[44,'指で使う']])+seg('状態','state',['通常','読み込み中','0件','エラー'].map(x=>[x,x]))+`<pre id="css">:root {
+  --color-main: ${S.main};
+  --radius: ${S.radius}px;
+  --row: ${S.row}px;
+}</pre><p style="margin-top:8px"><button class="b" id="cc" data-a="copy" data-t="css">CSSをコピー</button></p>`);
+const m=$('mk');m.style.setProperty('--color-main',S.main);m.style.setProperty('--radius',S.radius+'px');m.style.setProperty('--row',S.row+'px');
+const t=S.state,b=t==='通常'?data.slice(0,12).map(r=>`<tr><td>${r.id}<td>${r.c}<td class="r">${yen(r.y)}</tr>`).join(''):t==='読み込み中'?'<tr><td><span class="sk"></span><td><span class="sk"></span><td><span class="sk"></span></tr>'.repeat(4):'';
+H('mk',`<div class="row"><input id="mq" aria-label="見本の入力欄" placeholder="取引先を入力"><button class="b p" data-a="nop">検索</button><button class="b" data-a="nop">条件を消す</button><button class="b" disabled>操作できない</button></div><div class="tb">${b?`<table aria-busy="${t==='読み込み中'}"><thead><tr><th>番号<th>取引先<th class="r">金額</tr></thead><tbody>${b}</tbody></table>`:t==='0件'?'<div class="emp">該当する受注はありません。<br>条件を減らすか、新しく登録してください。</div>':'<div class="emp"><b class="err">読み込めませんでした。</b><br>通信を確認して、もう一度試してください。<br><button class="b p" data-a="retry" style="margin-top:10px">もう一度試す</button></div>'}</div>`)};
+/* 操作 */
+const copy=(t,b)=>{const o=b.dataset.o??=b.textContent,say=x=>{b.textContent=x;setTimeout(()=>b.textContent=o,1600)};(navigator.clipboard?.writeText(t)??Promise.reject()).then(()=>say('コピーしました'),()=>say('コピーできません'))};
+const open=v=>{document.body.classList.toggle('open',v);$('burger').setAttribute('aria-expanded',v);$('burger').setAttribute('aria-label',v?'メニューを閉じる':'メニューを開く')};
+const slim=v=>{document.body.classList.toggle('slim',v);const b=$('slim');b.setAttribute('aria-expanded',!v);b.setAttribute('aria-label',v?'メニューをひらく':'メニューをたたむ');b.querySelector('path').setAttribute('d',v?'M8 4l6 6-6 6M3 4l6 6-6 6':'M12 4l-6 6 6 6M17 4l-6 6 6 6')};
+const A={burger:()=>open(!document.body.classList.contains('open')),slim(){const v=!document.body.classList.contains('slim');slim(v);try{localStorage.slim=v?1:''}catch{}},
+go(v){S.m=+v;S.dr=false;menu()},fold(){S.fold=!S.fold;menu()},dr(){S.dr=!S.dr;menu()},dr0(){S.dr=false;menu()},
+wn(){S.step++;S.say='';wiz()},wb(){S.step--;S.say='';S.done=false;wiz()},wd(){S.done=true;wiz()},
+view(v){S.v=v;view();$('mid').scrollTop=0},more(v,b){b.setAttribute('aria-expanded',$('fl').classList.toggle('on'))},clr(){S.fd=S.fs=S.fq='';fill();view()},
+sort(v){S.up=S.sort===v?!S.up:true;S.sort=v;keep()},unsel(){S.sel=[];keep()},ap(){S.undo=S.sel.filter(i=>stat(data.find(r=>r.id===i))==='承認待ち');S.ap.push(...S.undo);S.sel=[];keep()},undo(){S.ap=S.ap.filter(i=>!S.undo.includes(i));S.undo=[];keep()},
+csv(v,b){copy([cols.map(c=>c[1]).join(),...rows().map(r=>[r.id,r.day,r.c,r.d,stat(r),r.y].join())].join('\n'),b)},
+tk(v,b){const k=b.dataset.k;S[k]=typeof S[k]==='number'?+v:v;mock()},retry(){S.state='通常';mock()},nop(){},tab(v){tab(v);try{history.replaceState(null,'',{main:'#top',tips:'#tips',ds:'#ds'}[v])}catch{}},aicopy:(v,b)=>copy(S.tab==='tips'?Tips.text():S.tab==='ds'?Ds.text():$('prompt').textContent,b),copy:(v,b)=>copy($(b.dataset.t).textContent,b)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){A[b.dataset.a](b.dataset.v,b);save()}else if(e.target.closest('#nav a'))open(false);else if(e.target.closest('[data-s]'))save()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.body.classList.contains('open')){open(false);$('burger').focus()}if(S.dr){S.dr=false;menu()}}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.w){const a=+t.dataset.w;S.w[S.step]=a;S.say='';S.done=false;const lost=[1,2].filter(i=>i>S.step&&S.w[i]!=null&&no(i,S.w[i]));if(lost.length){lost.forEach(i=>S.w[i]=null);S.say=`${lost.map(i=>W[i][0]).join('と')}は、この方法では使えないため選び直しになります。`}wiz()}
+else if(t.id==='all'){S.sel=t.checked?rows().map(r=>r.id):[];keep()}else if(t.dataset.r){S.sel=t.checked?[...S.sel,t.dataset.r]:S.sel.filter(i=>i!==t.dataset.r);keep()}
+else if(t.id==='fd'||t.id==='fs'){S[t.id]=t.value;view()}else if(t.id==='paint')$('dv').classList.toggle('paint',t.checked);save()});
+$('fq').addEventListener('input',e=>{S.fq=e.target.value.trim();view();save()});
+const fill=()=>{$('fd').value=S.fd;$('fs').value=S.fs;$('fq').value=S.fq};
+$('fd').innerHTML='<option value="">すべて</option>'+D.map(x=>`<option>${x}</option>`).join('');$('fs').innerHTML='<option value="">すべて</option>'+T.map(x=>`<option>${x}</option>`).join('');
+const save=()=>window.claude?.hot?.snapshot?.(()=>({...S,q:$('tq').value,ds:Ds.get()}));
+/* 現在地 */
+let cur=-2;
+const here=()=>{const tips=S.tab==='tips',links=[...document.querySelectorAll('#nv-'+S.tab+' a')],secs=links.map(a=>$(a.hash.slice(1)));
+let i=tips?-1:0,end=-1;secs.forEach((s,j)=>{if(s.hidden)return;end=j;if(s.getBoundingClientRect().top<innerHeight*.35)i=j});
+if(scrollY>0&&scrollY+innerHeight>=document.documentElement.scrollHeight-4)i=end;
+const mark=(a,j)=>j===i?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current');links.forEach(mark);
+if(tips){const c=[...$('tcats').children];c.forEach(mark);if(i!==cur)$('tcats').scrollLeft=i<0?0:c[i].offsetLeft-16;cur=i}};
+/* 3つのタブの切り替え。タブごとにスクロール位置を覚える */
+const TABS=['main','tips','ds'],pos={main:0,tips:0,ds:0};
+const tab=(t,stay)=>{if(!TABS.includes(t))t='main';const was=TABS.includes(S.tab)?S.tab:'main';if(was!==t)pos[was]=scrollY;S.tab=t;document.body.classList.toggle('tips',t==='tips');
+TABS.forEach(k=>{$('v-'+k).hidden=$('nv-'+k).hidden=k!==t;$('tab-'+k).setAttribute('aria-selected',k===t)});
+if(was!==t&&!stay)scrollTo(0,pos[t]);if(t==='main')count();cur=-2;here()};
+const route=()=>{const el=$(decodeURIComponent(location.hash.slice(1)));if(!el)return;const t=TABS.find(k=>el.closest('#v-'+k));if(!t)return;tab(t,true);el.scrollIntoView()};
+addEventListener('hashchange',route);document.addEventListener('input',()=>{save();here()});
+addEventListener('scroll',here,{passive:true});addEventListener('resize',()=>{here();count()});
+try{slim(!!localStorage.slim)}catch{}
+const start=d=>{Object.assign(S,d||{});menu();wiz();fill();view();mock();if(S.q!=null)$('tq').value=S.q;Tips.filter();Ds.set(S.ds);delete S.ds;tab(S.tab,true);route()};
+start();window.claude?.hot?.ready?.(d=>{if(d&&Object.keys(d).length)start(d)});
+document.fonts?.ready.then(count);
+}</script></body></html>

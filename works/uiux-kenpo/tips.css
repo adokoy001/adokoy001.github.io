@@ -1,0 +1,96 @@
+/* 小ネタ集の見た目。中身は tips.js、色の変数は index.html のものを使う */
+#v-tips h1{font-size:clamp(28px,3.4vw,40px)}
+#tips{padding-bottom:12px}#tips .lead{margin-bottom:0}
+#tsearch{position:sticky;top:52px;z-index:10;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px clamp(16px,4vw,56px);background:var(--bg);border-bottom:1px solid var(--line)}
+#tq{flex:1 1 220px;max-width:440px;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--pane);padding:0 12px;font-size:16px}
+#tclr{min-height:44px}#tn{color:var(--sub)}#tcopy{display:none;min-height:44px;margin-left:auto}
+#tcats{display:none}
+#tlist .band{padding-block:clamp(28px,4vw,48px)}#tlist h2{margin-bottom:12px}
+.tip{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:12px 36px;align-items:start;padding:20px 0;border-top:1px solid var(--line)}
+.tip h3{font-size:17px;line-height:1.5;margin-bottom:6px}
+.src,.try{font-size:13px;color:var(--sub);margin-top:6px}
+
+/* 実例の枠。△ ありがち と ◎ おすすめ を並べる */
+.dm{container-type:inline-size;font-size:14px;line-height:1.5}
+.pr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@container(max-width:400px){.pr{grid-template-columns:minmax(0,1fr)}}
+.ex{display:flex;flex-direction:column;gap:8px;padding:10px 12px 12px;border-radius:8px;background:var(--soft);overflow:hidden}
+.ex>small{font-size:13px;color:var(--sub)}
+.ex.o{box-shadow:inset 0 0 0 2px var(--main)}.ex.o>small{color:var(--main);font-weight:700}
+.ex>.b,.ex>button{align-self:flex-start}.ex p{margin:0}
+
+/* 実例で使い回す小さな部品 */
+span.b{display:inline-flex;align-items:center;justify-content:center;gap:6px;pointer-events:none}
+.b.d{color:var(--bad);border-color:var(--bad)}.b.off{opacity:.45}
+.sb{color:var(--sub);font-size:13px}.lk{color:var(--main);text-decoration:underline}.er{color:var(--bad);font-weight:700}
+.tg{font-size:13px;font-weight:400;border:1px solid var(--line);border-radius:4px;padding:0 6px;margin-left:6px}
+.br{display:block;height:10px;border-radius:3px;background:var(--line);flex:none}
+.big{font-size:28px;font-weight:700;line-height:1.2}.big small{font-size:14px;font-weight:400;margin-left:3px}
+.rw{display:flex;gap:8px;align-items:center}.el{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.nw>span:first-child{white-space:nowrap;flex:none}
+pre.cd{font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;background:none;border:0;padding:0}
+kbd{font:inherit;font-size:13px;border:1px solid currentColor;border-radius:4px;padding:0 5px;margin-left:6px}
+.ts{align-self:flex-start;background:var(--ink);color:var(--bg);border-radius:6px;padding:6px 12px}
+.rw.ts{align-self:stretch}.ts .b{background:none;color:inherit;border-color:currentColor;min-height:32px}
+.pg{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.pg i{display:block;height:100%;width:0;background:var(--main)}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px}.kv span{color:var(--sub)}
+.cd2{display:grid;gap:6px;justify-items:start;padding:12px;border-radius:6px}
+
+/* 入力フォーム */
+.fm{display:grid;justify-items:start}.fm>.in,.fm>input{justify-self:stretch}.fm>:last-child{margin-bottom:0}
+.lb{display:block;font-size:13px;font-weight:700;margin-bottom:3px}
+.in{display:flex;align-items:center;min-height:32px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--pane);font-style:normal;margin-bottom:10px}
+.ex>.in,.row>.in{margin-bottom:0}
+.in.bad,.dm input.bad{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
+.ev>.lb,.ev>.in{margin-bottom:12px}.gp>.in{margin-bottom:20px}
+.dm input:not([type=range]){height:40px;width:100%;font-size:16px;border:1px solid var(--line);border-radius:6px;background:var(--pane);padding:0 10px}
+.fm>input{margin-bottom:10px}
+.dm input[type=range]{flex:1;height:44px;accent-color:var(--main)}
+
+/* レイアウト・文字・色 */
+.sc{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}.sc span{display:grid;gap:4px;justify-items:center;font-size:13px}.sc i{display:block;background:var(--main)}
+.bx{display:grid;gap:6px;padding:6px;border:1px solid var(--sub)}
+.mn{position:relative;height:92px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:repeating-linear-gradient(var(--pane) 0 15px,var(--line) 15px 16px)}
+.mn i{position:absolute;display:block}.dim{inset:0;background:#0008}.dg{inset:20px 24%;background:var(--pane);border-radius:6px}.sd{inset:0 0 0 58%;background:var(--pane);border-left:2px solid var(--main)}
+.ty{display:grid;gap:2px;line-height:1.35}
+.nm{display:grid;font-size:16px}.nm.r{text-align:right;font-variant-numeric:tabular-nums}
+.rl{display:grid;gap:6px}.rl span{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}.rl i{width:20px;height:20px;border-radius:4px;border:1px solid var(--line);flex:none}
+.pb{display:flex;height:36px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}.pb i{display:grid;place-items:center;font-style:normal;font-size:13px;white-space:nowrap}
+.dt{width:12px;height:12px;border-radius:50%;flex:none}.dt.sq{border-radius:2px}
+.ct{background:#fff;border-radius:6px;padding:14px;font-size:16px}
+
+/* ボタン・表・状態 */
+.ht{display:grid;place-items:center;border:1px dashed var(--main);border-radius:4px;flex:none;line-height:1}
+.li2{padding:4px 0;border-bottom:1px solid var(--line)}
+.tt{font-size:13px}.tt th,.tt td{padding:4px 6px}.tt .hl td,.tt.hv tr:hover td{background:var(--fix)}
+.hd4{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:13px}.hd4 span{flex:auto;text-align:center;padding:6px 5px;background:var(--fix);white-space:nowrap;border-right:1px solid var(--line)}
+.cut{overflow:hidden}.cut table{width:540px}
+.cdr{display:flex;flex-wrap:wrap;gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--line)}.cdr .sb{flex-basis:100%}
+.bc{display:flex;align-items:flex-end;gap:4px;height:80px;border-bottom:1px solid var(--line)}.bc i{flex:1;border-radius:2px 2px 0 0}
+.bl{display:flex;gap:4px;font-size:13px}.bl span{flex:1;text-align:center;white-space:nowrap}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center;font-size:13px}.g3 svg{display:block;width:72px;height:auto;margin:0 auto 4px;fill:none}
+.spn{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--main);align-self:center;margin:14px;animation:spn 1s linear infinite}
+@keyframes spn{to{transform:rotate(1turn)}}
+.ct0{text-align:center;color:var(--sub);padding:18px 0}
+.dl{display:grid;gap:10px;justify-items:center;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--pane);box-shadow:0 4px 14px #0003}
+
+/* スマホ・ゲーム・誰でも使えるように */
+.tz{display:block;width:100%;max-width:220px;height:auto}
+.mp{position:relative;display:grid;gap:10px;align-content:start;height:210px;max-width:260px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--pane);overflow:hidden}
+.sh{position:absolute;inset:auto 0 0;display:grid;gap:2px;padding:8px;background:var(--pane);border-top:1px solid var(--line);border-radius:12px 12px 0 0;box-shadow:0 -6px 18px #0004}
+.sh button{min-height:40px;border:0;border-radius:6px;background:none;text-align:left;padding:0 8px}.sh button:hover{background:var(--soft)}
+.gsv{display:block;width:100%;height:auto;border-radius:6px}
+.shp{display:block;width:100%;max-width:150px;height:auto}
+.pop{animation:pop .25s}@keyframes pop{40%{transform:scale(.88)}75%{transform:scale(1.08)}}
+.jo{position:relative;align-self:flex-start}
+.fl{animation:fl .3s}@keyframes fl{0%{color:var(--hot);transform:translateX(5px)}50%{transform:translateX(-4px)}}
+.fl::after{content:attr(data-n);position:absolute;left:100%;margin-left:8px;color:var(--hot);animation:up .6s forwards}@keyframes up{to{transform:translateY(-18px);opacity:0}}
+.nof button:focus-visible{outline:none}
+
+@media(max-width:900px){#tsearch{position:static}
+#tcats{display:flex;gap:8px;position:sticky;top:56px;z-index:10;padding:6px 16px;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto}
+#tcats a{flex:none;display:flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:20px;color:var(--ink);text-decoration:none;white-space:nowrap}
+#tcats a[aria-current]{background:var(--main);color:var(--on);border-color:var(--main);font-weight:700}}
+@media(max-width:700px){.tip{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){#tcopy{display:inline-block}}
+@media(prefers-reduced-motion:reduce){.spn,.pop,.fl,.fl::after{animation:none}.fl::after{content:none}}
